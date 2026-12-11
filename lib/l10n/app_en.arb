@@ -302,7 +302,103 @@
   "problemInUse": "It was used before, so it can only be hidden.",
   "problemMerge": "These two cannot be merged",
   "problemDefaultWallet": "Make another wallet the default first",
-  "billsLater": "Bills are not subtracted yet. They will be when scheduled payments are added.",
+  "billsLeft": "Bills left this month",
+  "foreignBills": "Also due this month, in other currencies:",
+  "nextBills": "Next month's bills: {amount}, from {date}",
+  "@nextBills": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "schedules": "Repeating",
+  "schedulesHelp": "Add what comes again and again, such as a subscription, internet or pocket money. When its day comes, the app asks you to confirm it.",
+  "newSchedule": "New repeating item",
+  "dueTitle": "Waiting for you",
+  "moreDue": "{count} more",
+  "@moreDue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "confirm": "Confirm",
+  "postpone": "Postpone",
+  "skip": "Skip",
+  "postponed": "Postponed",
+  "skipped": "Skipped",
+  "confirmNext": "Confirm the next one now",
+  "skipNext": "Skip the next one",
+  "deleteScheduleText": "It will not be asked for again. What was already saved stays.",
+  "ended": "Ended",
+  "automatic": "Automatic",
+  "everyDay": "Every day",
+  "everyWeek": "Every week",
+  "everyMonth": "Every month",
+  "everyDays": "Every {count} days",
+  "@everyDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "everyWeeks": "Every {count} weeks",
+  "@everyWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "everyMonths": "Every {count} months",
+  "@everyMonths": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "repeats": "Repeats",
+  "every": "Every",
+  "unitDay": "Day",
+  "unitWeek": "Week",
+  "unitMonth": "Month",
+  "firstTime": "First date",
+  "lastTime": "Last date",
+  "noEnd": "No end",
+  "missedDates": "{count} past dates will wait for you to confirm them",
+  "@missedDates": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "amountFixed": "Always the same",
+  "amountAverage": "Average",
+  "amountLast": "Like last time",
+  "amountFixedHelp": "Expect this amount every time",
+  "amountAverageHelp": "Expect the average of the last three",
+  "amountLastHelp": "Expect the last amount paid",
+  "saveAutomatically": "Save it without asking",
+  "saveAutomaticallyHelp": "On its day, the next time you open the app",
+  "savedAutomatically": "Saved automatically: {names}",
+  "@savedAutomatically": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "problemEvery": "Enter a whole number",
+  "problemSchedule": "These details do not fit together",
+  "problemScheduleStart": "Choose a first date after the dates you already confirmed or skipped",
   "foreignMoney": "Foreign money",
   "foreignHelp": "Not counted above. Its value at the latest rate:",
   "lastsTitle": "How long will it last?",

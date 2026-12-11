@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/ledger.dart';
 import 'data/rates.dart';
 import 'data/section.dart';
 import 'features/add/add_screen.dart';
@@ -34,8 +35,8 @@ class _ShellState extends ConsumerState<Shell> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _refreshRates);
-    _refreshRates();
+    _lifecycle = AppLifecycleListener(onResume: _onOpen);
+    _onOpen();
   }
 
   @override
@@ -44,7 +45,25 @@ class _ShellState extends ConsumerState<Shell> {
     super.dispose();
   }
 
-  void _refreshRates() => unawaited(ref.read(rateKeeperProvider).refresh());
+  bool _isOpening = false;
+
+  Future<void> _onOpen() async {
+    if (_isOpening) return;
+    _isOpening = true;
+    try {
+      // A foreign payment needs a rate, so these come first.
+      await ref.read(rateKeeperProvider).refresh();
+      if (!mounted) return;
+      final saved = await ref.read(actionsProvider).schedules.saveAutomatic();
+      if (saved.isEmpty || !mounted) return;
+      final names = {for (final entry in saved) entry.note}.join(' · ');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.texts.savedAutomatically(names))),
+      );
+    } finally {
+      _isOpening = false;
+    }
+  }
 
   void _open(Section section) {
     FocusScope.of(context).unfocus();

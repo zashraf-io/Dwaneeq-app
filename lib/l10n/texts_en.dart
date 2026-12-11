@@ -595,8 +595,157 @@ class TextsEn extends Texts {
   String get problemDefaultWallet => 'Make another wallet the default first';
 
   @override
-  String get billsLater =>
-      'Bills are not subtracted yet. They will be when scheduled payments are added.';
+  String get billsLeft => 'Bills left this month';
+
+  @override
+  String get foreignBills => 'Also due this month, in other currencies:';
+
+  @override
+  String nextBills(String amount, String date) {
+    return 'Next month\'s bills: $amount, from $date';
+  }
+
+  @override
+  String get schedules => 'Repeating';
+
+  @override
+  String get schedulesHelp =>
+      'Add what comes again and again, such as a subscription, internet or pocket money. When its day comes, the app asks you to confirm it.';
+
+  @override
+  String get newSchedule => 'New repeating item';
+
+  @override
+  String get dueTitle => 'Waiting for you';
+
+  @override
+  String moreDue(String count) {
+    return '$count more';
+  }
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get postpone => 'Postpone';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get postponed => 'Postponed';
+
+  @override
+  String get skipped => 'Skipped';
+
+  @override
+  String get confirmNext => 'Confirm the next one now';
+
+  @override
+  String get skipNext => 'Skip the next one';
+
+  @override
+  String get deleteScheduleText =>
+      'It will not be asked for again. What was already saved stays.';
+
+  @override
+  String get ended => 'Ended';
+
+  @override
+  String get automatic => 'Automatic';
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get everyWeek => 'Every week';
+
+  @override
+  String get everyMonth => 'Every month';
+
+  @override
+  String everyDays(String count) {
+    return 'Every $count days';
+  }
+
+  @override
+  String everyWeeks(String count) {
+    return 'Every $count weeks';
+  }
+
+  @override
+  String everyMonths(String count) {
+    return 'Every $count months';
+  }
+
+  @override
+  String get repeats => 'Repeats';
+
+  @override
+  String get every => 'Every';
+
+  @override
+  String get unitDay => 'Day';
+
+  @override
+  String get unitWeek => 'Week';
+
+  @override
+  String get unitMonth => 'Month';
+
+  @override
+  String get firstTime => 'First date';
+
+  @override
+  String get lastTime => 'Last date';
+
+  @override
+  String get noEnd => 'No end';
+
+  @override
+  String missedDates(String count) {
+    return '$count past dates will wait for you to confirm them';
+  }
+
+  @override
+  String get amountFixed => 'Always the same';
+
+  @override
+  String get amountAverage => 'Average';
+
+  @override
+  String get amountLast => 'Like last time';
+
+  @override
+  String get amountFixedHelp => 'Expect this amount every time';
+
+  @override
+  String get amountAverageHelp => 'Expect the average of the last three';
+
+  @override
+  String get amountLastHelp => 'Expect the last amount paid';
+
+  @override
+  String get saveAutomatically => 'Save it without asking';
+
+  @override
+  String get saveAutomaticallyHelp =>
+      'On its day, the next time you open the app';
+
+  @override
+  String savedAutomatically(String names) {
+    return 'Saved automatically: $names';
+  }
+
+  @override
+  String get problemEvery => 'Enter a whole number';
+
+  @override
+  String get problemSchedule => 'These details do not fit together';
+
+  @override
+  String get problemScheduleStart =>
+      'Choose a first date after the dates you already confirmed or skipped';
 
   @override
   String get foreignMoney => 'Foreign money';

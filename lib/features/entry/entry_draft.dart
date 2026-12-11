@@ -72,6 +72,26 @@ final class EntryDraft {
     return null;
   }
 
+  /// The entry that confirms a planned date, with what is expected filled in.
+  static EntryDraft ofPlanned(PendingItem item, {required CalendarDate today}) {
+    final schedule = item.schedule;
+    return EntryDraft(
+        kind: switch (schedule.kind) {
+          EntryKind.income => DraftKind.income,
+          EntryKind.transfer => DraftKind.transfer,
+          _ => DraftKind.expense,
+        },
+        walletId: schedule.walletId,
+      )
+      ..isPlanned = true
+      ..amountText = textOf(item.expected)
+      ..toWalletId = schedule.toWalletId
+      ..categoryId = schedule.categoryId
+      ..personId = schedule.personId
+      ..note = schedule.name
+      ..date = item.payOn < today ? item.payOn : null;
+  }
+
   static EntryDraft? _ofMain(Entry entry, Ledger data) {
     final kind = switch (entry.kind) {
       EntryKind.expense => DraftKind.expense,
@@ -156,6 +176,12 @@ final class EntryDraft {
   /// Imported history, which has no wallet.
   bool isReportOnly = false;
 
+  /// Confirms a planned date, which is always one entry of a known kind.
+  bool isPlanned = false;
+
+  /// What the user wrote in the text box.
+  String? rawText;
+
   bool get hasWallet => !isReportOnly && !isForgiving;
 
   bool get isForgiving =>
@@ -189,7 +215,7 @@ final class EntryDraft {
   };
 
   bool get asksIfReturning =>
-      kind == DraftKind.expense && personId != null && hasWallet;
+      kind == DraftKind.expense && personId != null && hasWallet && !isPlanned;
 
   Currency currencyIn(Ledger data) =>
       (hasWallet ? data.walletsById[walletId]?.currency : currency) ??
@@ -275,6 +301,7 @@ final class EntryDraft {
       personId: personId,
       rate: kind == EntryKind.given || kind == EntryKind.received ? null : rate,
       note: note ?? this.note,
+      rawText: rawText,
     );
 
     switch (kind) {
@@ -315,6 +342,7 @@ final class EntryDraft {
                 : amount,
             rate: _isBetweenForeign(data) ? rate : null,
             note: note,
+            rawText: rawText,
           ),
           if (fee != null)
             EntryInput(
@@ -342,6 +370,7 @@ final class EntryDraft {
             rate: rate,
             refundOfId: _refundOfId,
             note: note,
+            rawText: rawText,
           ),
         ];
       case DraftKind.debt:

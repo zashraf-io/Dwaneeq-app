@@ -168,11 +168,14 @@ Future<CalendarDate?> pickDate(
   BuildContext context, {
   required CalendarDate shown,
   required CalendarDate last,
+  CalendarDate? first,
 }) async {
   final picked = await showDatePicker(
     context: context,
     initialDate: DateTime(shown.year, shown.month, shown.day),
-    firstDate: DateTime(2000),
+    firstDate: first == null
+        ? DateTime(2000)
+        : DateTime(first.year, first.month, first.day),
     lastDate: DateTime(last.year, last.month, last.day),
   );
   return picked == null ? null : CalendarDate.fromLocal(picked);

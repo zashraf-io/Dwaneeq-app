@@ -512,6 +512,95 @@ void main() {
     );
   });
 
+  Future<String> addBill({
+    String start = '2026-03-10',
+    AmountMode mode = AmountMode.average,
+    bool autoSave = false,
+  }) async => actions.schedules.add(
+    ScheduleInput(
+      name: 'Internet',
+      kind: EntryKind.expense,
+      amount: e('300'),
+      startOn: CalendarDate.parse(start),
+      unit: RepeatUnit.month,
+      amountMode: mode,
+      autoSave: autoSave,
+      walletId: (await actions.read.wallets.get()).single.id,
+    ),
+  );
+
+  testWidgets('a bill is added, and its money is kept for it', (tester) async {
+    await setUpCash();
+    await start(tester, open: 'Home');
+    await tap(tester, 'Menu');
+    await tap(tester, 'Free to spend');
+    await tap(tester, 'Repeating');
+    await tap(tester, 'New repeating item');
+    await tap(tester, 'Save');
+    expect(find.text('Enter an amount above zero'), findsOneWidget);
+    await type(tester, 'scheduleName', 'Internet');
+    await type(tester, 'scheduleAmount', '300');
+    await tap(tester, 'Save');
+    final schedule = (await actions.read.schedules.get()).single;
+    expect(schedule.amount, e('300'));
+    expect(schedule.startOn, CalendarDate.parse('2026-03-15'));
+    expect(find.text('Waiting for you'), findsOneWidget);
+
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.text('Bills left this month'), findsOneWidget);
+    expect(find.textContaining('700'), findsWidgets);
+  });
+
+  testWidgets('a bill is confirmed with its real amount, and undone', (
+    tester,
+  ) async {
+    await setUpCash();
+    await addBill();
+    await start(tester);
+    await tap(tester, 'Confirm');
+    expect(find.text('Fee'), findsNothing);
+    await type(tester, 'amount', '320');
+    await tap(tester, 'Confirm');
+
+    final entry = (await actions.read.entries().get()).single;
+    expect(entry.amount, e('320'));
+    expect(entry.occurredOn, CalendarDate.parse('2026-03-10'));
+    expect(find.text('Waiting for you'), findsNothing);
+    await tap(tester, 'Undo');
+    expect(await actions.read.entries().get(), isEmpty);
+    expect(find.text('Waiting for you'), findsOneWidget);
+  });
+
+  testWidgets('a bill is skipped or postponed, and both can be undone', (
+    tester,
+  ) async {
+    await setUpCash();
+    await addBill();
+    await start(tester);
+    await tap(tester, 'Skip');
+    expect(find.text('Waiting for you'), findsNothing);
+    await tap(tester, 'Undo');
+    expect(find.text('Waiting for you'), findsOneWidget);
+
+    await tap(tester, 'Postpone');
+    await tap(tester, 'OK');
+    final event = (await actions.read.scheduleEvents.get()).single;
+    expect(event.postponedTo, CalendarDate.parse('2026-03-16'));
+    expect(find.text('Waiting for you'), findsNothing);
+    await tap(tester, 'Undo');
+    expect(find.text('Waiting for you'), findsOneWidget);
+  });
+
+  testWidgets('an automatic bill is saved when the app opens', (tester) async {
+    await setUpCash();
+    await addBill(mode: AmountMode.fixed, autoSave: true);
+    await start(tester);
+    expect(find.text('Saved automatically: Internet'), findsOneWidget);
+    expect((await actions.read.entries().get()).single.amount, e('300'));
+    expect(find.text('Waiting for you'), findsNothing);
+  });
+
   testWidgets('Arabic runs from right to left and searches all spellings', (
     tester,
   ) async {

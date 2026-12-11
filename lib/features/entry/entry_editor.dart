@@ -8,7 +8,9 @@ import '../../ui/fields.dart';
 import '../../ui/format.dart';
 import '../../ui/look.dart';
 import '../../ui/panels.dart';
+import '../../ui/problems.dart';
 import 'entry_draft.dart';
+import 'entry_fields.dart';
 import 'rate_field.dart';
 
 /// The entry form, with its save button kept above the keyboard.
@@ -20,6 +22,9 @@ class EntryEditor extends ConsumerStatefulWidget {
     this.editedId,
     this.title,
     this.onClear,
+    this.save,
+    this.saveLabel,
+    this.above = const [],
     this.below = const [],
   });
 
@@ -34,6 +39,13 @@ class EntryEditor extends ConsumerStatefulWidget {
 
   /// Empties the form.
   final VoidCallback? onClear;
+
+  /// What to do with the entries, if it is not simply saving them.
+  final Future<List<Entry>> Function(List<EntryInput> inputs)? save;
+  final String? saveLabel;
+
+  /// Shown before the form.
+  final List<Widget> above;
 
   /// Shown after the form.
   final List<Widget> below;
@@ -85,14 +97,17 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
         if (mounted) setState(() => _problem = DraftProblem.rate);
         return;
       }
-      final isNew = widget.editedId == null;
-      if (isNew && _isRepeated(ledger, inputs) && !await _confirmRepeat()) {
-        return;
-      }
+      final editedId = widget.editedId;
       final entries = ref.read(actionsProvider).entries;
-      final saved = isNew
-          ? await entries.add(inputs)
-          : await entries.edit(widget.editedId!, inputs);
+      final List<Entry> saved;
+      if (widget.save case final save?) {
+        saved = await save(inputs);
+      } else if (editedId != null) {
+        saved = await entries.edit(editedId, inputs);
+      } else {
+        if (ledger.hasLike(inputs.first) && !await _confirmRepeat()) return;
+        saved = await entries.add(inputs);
+      }
       if (mounted) widget.onSaved(saved);
     } on EntriesRefused catch (refused) {
       final problems = refused.problems.expand((list) => list);
@@ -110,37 +125,12 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
     }
   }
 
-  bool _isRepeated(Ledger ledger, List<EntryInput> inputs) {
-    final first = inputs.first;
-    return ledger.entries.reversed.any(
-      (entry) =>
-          entry.occurredOn == first.occurredOn &&
-          entry.kind == first.kind &&
-          entry.amount == first.amount &&
-          (ledger.tree.resolve(entry.categoryId)?.id == first.categoryId ||
-              (first.note.isNotEmpty && entry.note == first.note.trim())),
-    );
-  }
-
-  Future<bool> _confirmRepeat() async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(context.texts.duplicateTitle),
-          content: Text(context.texts.duplicateText),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.texts.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(context.texts.addAgain),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  Future<bool> _confirmRepeat() => askToConfirm(
+    context,
+    title: context.texts.duplicateTitle,
+    text: context.texts.duplicateText,
+    confirm: context.texts.addAgain,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +145,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
               if (widget.title != null) PageTitle(widget.title!),
+              for (final widget in widget.above) Centred(child: widget),
               Centred(
                 child: Panel(
                   children: [
@@ -186,7 +177,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
                             foregroundColor: Colors.white,
                           ),
                     onPressed: _isSaving ? null : () => _save(ledger),
-                    child: Text(context.texts.save),
+                    child: Text(widget.saveLabel ?? context.texts.save),
                   ),
                 ),
                 if (widget.onClear != null)
@@ -221,29 +212,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
         _problem == problem ? text : null;
 
     return [
-      Choices<DraftKind>(
-        items: [
-          for (final kind in DraftKind.values)
-            // Old history has no wallet to move money from.
-            if (!draft.isReportOnly ||
-                (kind != DraftKind.transfer && kind != DraftKind.debt))
-              kind,
-        ],
-        labelOf: (kind) => switch (kind) {
-          DraftKind.expense => texts.expense,
-          DraftKind.income => texts.income,
-          DraftKind.transfer => texts.transfer,
-          DraftKind.debt => texts.debt,
-          DraftKind.refund => texts.refund,
-        },
-        fillOf: _fillOf,
-        selected: draft.kind,
-        onSelected: (kind) => _change(() {
-          final before = draft.categoryType;
-          draft.kind = kind;
-          if (draft.categoryType != before) draft.categoryId = null;
-        }),
-      ),
+      if (!draft.isPlanned) _kindField(),
       KeyedSubtree(
         key: ValueKey(_filledAmounts),
         child: NumberField(
@@ -286,28 +255,30 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
           ),
         ),
       if (isDebt && draft.personId != null) _debtPreview(ledger),
-      if (draft.categoryType case final type?) ..._categoryFields(ledger, type),
+      if (draft.categoryType case final type?)
+        CategoryField(
+          ledger: ledger,
+          type: type,
+          chosenId: draft.categoryId,
+          onChanged: (id) => _change(() => draft.categoryId = id),
+        ),
       if (draft.hasWallet)
-        Labelled(
+        WalletField(
+          ledger: ledger,
           label: isTransfer ? texts.fromWallet : texts.wallet,
           error: errorIf(DraftProblem.wallet, texts.problemWallet),
-          child: _walletChoices(
-            ledger,
-            draft.walletId,
-            (id) => draft.walletId = id,
-          ),
+          chosenId: draft.walletId,
+          onChanged: (id) => _change(() => draft.walletId = id),
         ),
       if (isDebt && !draft.hasWallet) _currencyField(ledger),
       if (isTransfer) ...[
-        Labelled(
+        WalletField(
+          ledger: ledger,
           label: texts.toWallet,
           error: errorIf(DraftProblem.toWallet, texts.problemToWallet),
-          child: _walletChoices(
-            ledger,
-            draft.toWalletId,
-            (id) => draft.toWalletId = id,
-            except: draft.walletId,
-          ),
+          chosenId: draft.toWalletId,
+          except: draft.walletId,
+          onChanged: (id) => _change(() => draft.toWalletId = id),
         ),
         if (draft.needsArrivedAmount(ledger))
           NumberField(
@@ -321,14 +292,15 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
             error: errorIf(DraftProblem.arrivedAmount, texts.problemArrived),
             onChanged: (text) => _change(() => draft.toAmountText = text),
           ),
-        NumberField(
-          key: const Key('fee'),
-          label: texts.fee,
-          initialValue: draft.feeText,
-          suffix: symbol,
-          error: errorIf(DraftProblem.fee, texts.problemAmount),
-          onChanged: (text) => _change(() => draft.feeText = text),
-        ),
+        if (!draft.isPlanned)
+          NumberField(
+            key: const Key('fee'),
+            label: texts.fee,
+            initialValue: draft.feeText,
+            suffix: symbol,
+            error: errorIf(DraftProblem.fee, texts.problemAmount),
+            onChanged: (text) => _change(() => draft.feeText = text),
+          ),
       ],
       if (draft.needsRate(ledger))
         RateField(
@@ -341,7 +313,10 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
           onChanged: (text) => _change(() => draft.rateText = text),
         ),
       if (!isTransfer && !isDebt) ..._personFields(ledger, symbol),
-      _dateField(),
+      PastDateField(
+        date: draft.date,
+        onChanged: (date) => _change(() => draft.date = date),
+      ),
       TextFormField(
         key: const Key('note'),
         initialValue: draft.note,
@@ -350,6 +325,34 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
         onChanged: (text) => draft.note = text,
       ),
     ];
+  }
+
+  Widget _kindField() {
+    final texts = context.texts;
+    final draft = _draft;
+    return Choices<DraftKind>(
+      items: [
+        for (final kind in DraftKind.values)
+          // Old history has no wallet to move money from.
+          if (!draft.isReportOnly ||
+              (kind != DraftKind.transfer && kind != DraftKind.debt))
+            kind,
+      ],
+      labelOf: (kind) => switch (kind) {
+        DraftKind.expense => texts.expense,
+        DraftKind.income => texts.income,
+        DraftKind.transfer => texts.transfer,
+        DraftKind.debt => texts.debt,
+        DraftKind.refund => texts.refund,
+      },
+      fillOf: _fillOf,
+      selected: draft.kind,
+      onSelected: (kind) => _change(() {
+        final before = draft.categoryType;
+        draft.kind = kind;
+        if (draft.categoryType != before) draft.categoryId = null;
+      }),
+    );
   }
 
   /// What is between the two people now, and what this entry makes of it.
@@ -422,87 +425,6 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
     );
   }
 
-  List<Widget> _categoryFields(Ledger ledger, CategoryType type) {
-    final texts = context.texts;
-    final chosen = ledger.tree.resolve(_draft.categoryId);
-    final topId = chosen?.parentId ?? chosen?.id;
-    final top = ledger.categoriesFor(type);
-    final chosenTop = ledger.tree.resolve(topId);
-    final below = topId == null
-        ? const <Category>[]
-        : ledger.categoriesFor(type, parentId: topId);
-
-    Future<void> create(List<Category> existing, {String? parentId}) async {
-      final id = await askForName(
-        context,
-        title: parentId == null ? texts.newCategory : texts.newSubcategory,
-        existing: [
-          for (final category in existing)
-            (id: category.id, name: category.name),
-        ],
-        create: (name) => ref
-            .read(actionsProvider)
-            .categories
-            .add(name, type, parentId: parentId),
-      );
-      if (id != null && mounted) _change(() => _draft.categoryId = id);
-    }
-
-    return [
-      Labelled(
-        label: texts.category,
-        child: Choices<String>(
-          items: [
-            for (final category in top) category.id,
-            // An archived one stays visible on the entry that has it.
-            if (chosenTop != null && !top.any((c) => c.id == chosenTop.id))
-              chosenTop.id,
-          ],
-          labelOf: (id) => ledger.tree.resolve(id)!.name,
-          selected: topId,
-          onSelected: (id) => _change(() => _draft.categoryId = id),
-          onCleared: () => _change(() => _draft.categoryId = null),
-          onNew: () => create(top),
-        ),
-      ),
-      if (topId != null)
-        Labelled(
-          label: texts.subcategory,
-          child: Choices<String>(
-            items: [
-              for (final category in below) category.id,
-              if (chosen != null &&
-                  chosen.id != topId &&
-                  !below.any((c) => c.id == chosen.id))
-                chosen.id,
-            ],
-            labelOf: (id) => ledger.tree.resolve(id)!.name,
-            selected: chosen?.id,
-            onSelected: (id) => _change(() => _draft.categoryId = id),
-            onCleared: () => _change(() => _draft.categoryId = topId),
-            onNew: () => create(below, parentId: topId),
-          ),
-        ),
-    ];
-  }
-
-  Widget _walletChoices(
-    Ledger ledger,
-    String? selected,
-    ValueChanged<String> choose, {
-    String? except,
-  }) => Choices<String>(
-    items: [
-      for (final wallet in ledger.wallets)
-        if (wallet.id != except &&
-            (!wallet.isArchived || wallet.id == selected))
-          wallet.id,
-    ],
-    labelOf: (id) => ledger.walletsById[id]!.name,
-    selected: selected,
-    onSelected: (id) => _change(() => choose(id)),
-  );
-
   Widget _currencyField(Ledger ledger) {
     final currencies = {
       ledger.base,
@@ -524,33 +446,13 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
   List<Widget> _personFields(Ledger ledger, String symbol) {
     final texts = context.texts;
     final draft = _draft;
-    final people = ledger.activePeople;
-    final chosen = ledger.peopleById[draft.personId];
     return [
-      Labelled(
+      PersonField(
+        ledger: ledger,
         label: draft.kind == DraftKind.debt ? texts.person : texts.addPerson,
         error: _problem == DraftProblem.person ? texts.problemPerson : null,
-        child: Choices<String>(
-          items: [
-            for (final person in people) person.id,
-            if (chosen != null && chosen.isArchived) chosen.id,
-          ],
-          labelOf: (id) => ledger.peopleById[id]?.name ?? '',
-          selected: draft.personId,
-          onSelected: (id) => _change(() => draft.personId = id),
-          onCleared: () => _change(() => draft.personId = null),
-          onNew: () async {
-            final id = await askForName(
-              context,
-              title: texts.newPerson,
-              existing: [
-                for (final person in people) (id: person.id, name: person.name),
-              ],
-              create: ref.read(actionsProvider).people.add,
-            );
-            if (id != null && mounted) _change(() => draft.personId = id);
-          },
-        ),
+        chosenId: draft.personId,
+        onChanged: (id) => _change(() => draft.personId = id),
       ),
       if (draft.asksIfReturning) ...[
         Labelled(
@@ -577,44 +479,5 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
           ),
       ],
     ];
-  }
-
-  Widget _dateField() {
-    final texts = context.texts;
-    final now = ref.read(clockProvider)();
-    final today = CalendarDate.fromLocal(now);
-    final yesterday = today.addDays(-1);
-    final date = _draft.date ?? today;
-    final isOther = date != today && date != yesterday;
-    return Labelled(
-      label: texts.date,
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          ChoiceButton(
-            label: texts.today,
-            isChosen: date == today,
-            onTap: () => _change(() => _draft.date = null),
-          ),
-          ChoiceButton(
-            label: texts.yesterday,
-            isChosen: date == yesterday,
-            onTap: () => _change(() => _draft.date = yesterday),
-          ),
-          ChoiceButton(
-            icon: Icons.calendar_month,
-            label: isOther ? formatDate(context, date, now) : texts.otherDay,
-            isChosen: isOther,
-            onTap: () async {
-              final picked = await pickDate(context, shown: date, last: today);
-              if (picked != null && mounted) {
-                _change(() => _draft.date = picked);
-              }
-            },
-          ),
-        ],
-      ),
-    );
   }
 }

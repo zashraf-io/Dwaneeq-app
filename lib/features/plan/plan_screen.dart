@@ -10,6 +10,7 @@ import '../../ui/format.dart';
 import '../../ui/look.dart';
 import '../../ui/panels.dart';
 import '../entry/entry_draft.dart';
+import '../schedule/schedules_page.dart';
 
 /// Takes the place of the budget: what can be spent, and for how long.
 class PlanScreen extends ConsumerStatefulWidget {
@@ -44,11 +45,16 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           )
         : const <HeadsUp>[];
 
+    final bills = [
+      for (final item in ledger.waiting(until: today.addDays(365)))
+        if (item.schedule.kind == EntryKind.expense) item,
+    ];
+
     String lasts(Money amount) {
       final days = daysMoneyLasts(
         money: amount,
         everyday: everyday!,
-        bills: const [],
+        bills: bills,
         today: today,
       );
       return days == null ? texts.lastsYear : texts.lastsDays('$days');
@@ -71,6 +77,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             AmountLine(texts.inWallets, money.inWallets),
             if (!money.notYours.isZero)
               AmountLine(texts.notYours, -money.notYours, colour: look.bad),
+            if (!money.billsLeft.isZero)
+              AmountLine(texts.billsLeft, -money.billsLeft, colour: look.bad),
             const Divider(height: 20),
             AmountLine(
               texts.plan,
@@ -78,8 +86,31 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               isStrong: true,
               colour: money.free.isNegative ? look.bad : look.good,
             ),
-            const SizedBox(height: 8),
-            Text(texts.billsLater, style: help),
+            if (money.foreignBills.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(texts.foreignBills, style: help),
+              for (final bill in money.foreignBills)
+                AmountLine(bill.schedule.name, bill.expected),
+            ],
+            if (money.nextMonthReminder case (
+              :final total,
+              :final firstOn,
+            )) ...[
+              const SizedBox(height: 8),
+              Text(
+                texts.nextBills(
+                  formatMoney(context, total),
+                  formatFullDate(context, firstOn),
+                ),
+                style: help,
+              ),
+            ],
+            const SizedBox(height: 12),
+            TextButton.icon(
+              icon: const Icon(Icons.event_repeat, size: 18),
+              label: Text(texts.schedules),
+              onPressed: () => openSchedules(context),
+            ),
           ],
         ),
         ..._foreign(ledger),

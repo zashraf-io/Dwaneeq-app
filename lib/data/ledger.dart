@@ -23,6 +23,12 @@ final _peopleProvider = StreamProvider<List<Person>>(
 final _entriesProvider = StreamProvider<List<Entry>>(
   (ref) => ref.watch(actionsProvider).read.entries().watch(),
 );
+final _schedulesProvider = StreamProvider<List<Schedule>>(
+  (ref) => ref.watch(actionsProvider).read.schedules.watch(),
+);
+final _eventsProvider = StreamProvider<List<ScheduleEvent>>(
+  (ref) => ref.watch(actionsProvider).read.scheduleEvents.watch(),
+);
 
 /// Everything the screens show, or null while it is loading.
 final ledgerProvider = Provider<Ledger?>((ref) {
@@ -31,11 +37,15 @@ final ledgerProvider = Provider<Ledger?>((ref) {
   final categories = ref.watch(_categoriesProvider).requireValueOrNull;
   final people = ref.watch(_peopleProvider).requireValueOrNull;
   final entries = ref.watch(_entriesProvider).requireValueOrNull;
+  final schedules = ref.watch(_schedulesProvider).requireValueOrNull;
+  final events = ref.watch(_eventsProvider).requireValueOrNull;
   if (profile == null ||
       wallets == null ||
       categories == null ||
       people == null ||
-      entries == null) {
+      entries == null ||
+      schedules == null ||
+      events == null) {
     return null;
   }
   return Ledger(
@@ -44,6 +54,8 @@ final ledgerProvider = Provider<Ledger?>((ref) {
     categories: categories,
     people: people,
     entries: entries,
+    schedules: schedules,
+    events: events,
   );
 });
 
@@ -60,6 +72,8 @@ final class Ledger {
     required this.categories,
     required this.people,
     required this.entries,
+    this.schedules = const [],
+    this.events = const [],
   });
 
   final Currency base;
@@ -69,6 +83,9 @@ final class Ledger {
 
   /// Oldest first.
   final List<Entry> entries;
+
+  final List<Schedule> schedules;
+  final List<ScheduleEvent> events;
 
   late final walletsById = {for (final wallet in wallets) wallet.id: wallet};
   late final peopleById = {for (final person in people) person.id: person};
@@ -80,6 +97,24 @@ final class Ledger {
     wallets: wallets,
     entries: entries,
     baseCurrency: base,
+  );
+
+  /// The planned dates up to [until] that are not dealt with yet.
+  List<PendingItem> waiting({required CalendarDate until}) => pendingItems(
+    schedules: schedules,
+    events: events,
+    entries: entries,
+    until: until,
+  );
+
+  /// Whether something very similar to [input] was already saved that day.
+  bool hasLike(EntryInput input) => entries.reversed.any(
+    (entry) =>
+        entry.occurredOn == input.occurredOn &&
+        entry.kind == input.kind &&
+        entry.amount == input.amount &&
+        (tree.resolve(entry.categoryId)?.id == input.categoryId ||
+            (input.note.isNotEmpty && entry.note == input.note.trim())),
   );
 
   /// What [personId] owes in each currency, without the entries in [except].

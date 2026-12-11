@@ -1183,11 +1183,275 @@ abstract class Texts {
   /// **'Make another wallet the default first'**
   String get problemDefaultWallet;
 
-  /// No description provided for @billsLater.
+  /// No description provided for @billsLeft.
   ///
   /// In en, this message translates to:
-  /// **'Bills are not subtracted yet. They will be when scheduled payments are added.'**
-  String get billsLater;
+  /// **'Bills left this month'**
+  String get billsLeft;
+
+  /// No description provided for @foreignBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Also due this month, in other currencies:'**
+  String get foreignBills;
+
+  /// No description provided for @nextBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month\'s bills: {amount}, from {date}'**
+  String nextBills(String amount, String date);
+
+  /// No description provided for @schedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating'**
+  String get schedules;
+
+  /// No description provided for @schedulesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what comes again and again, such as a subscription, internet or pocket money. When its day comes, the app asks you to confirm it.'**
+  String get schedulesHelp;
+
+  /// No description provided for @newSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'New repeating item'**
+  String get newSchedule;
+
+  /// No description provided for @dueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get dueTitle;
+
+  /// No description provided for @moreDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String moreDue(String count);
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @postpone.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone'**
+  String get postpone;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @postponed.
+  ///
+  /// In en, this message translates to:
+  /// **'Postponed'**
+  String get postponed;
+
+  /// No description provided for @skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get skipped;
+
+  /// No description provided for @confirmNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the next one now'**
+  String get confirmNext;
+
+  /// No description provided for @skipNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the next one'**
+  String get skipNext;
+
+  /// No description provided for @deleteScheduleText.
+  ///
+  /// In en, this message translates to:
+  /// **'It will not be asked for again. What was already saved stays.'**
+  String get deleteScheduleText;
+
+  /// No description provided for @ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get ended;
+
+  /// No description provided for @automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get automatic;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get everyDay;
+
+  /// No description provided for @everyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get everyWeek;
+
+  /// No description provided for @everyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get everyMonth;
+
+  /// No description provided for @everyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} days'**
+  String everyDays(String count);
+
+  /// No description provided for @everyWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} weeks'**
+  String everyWeeks(String count);
+
+  /// No description provided for @everyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} months'**
+  String everyMonths(String count);
+
+  /// No description provided for @repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get repeats;
+
+  /// No description provided for @every.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get every;
+
+  /// No description provided for @unitDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get unitDay;
+
+  /// No description provided for @unitWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get unitWeek;
+
+  /// No description provided for @unitMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get unitMonth;
+
+  /// No description provided for @firstTime.
+  ///
+  /// In en, this message translates to:
+  /// **'First date'**
+  String get firstTime;
+
+  /// No description provided for @lastTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Last date'**
+  String get lastTime;
+
+  /// No description provided for @noEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end'**
+  String get noEnd;
+
+  /// No description provided for @missedDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} past dates will wait for you to confirm them'**
+  String missedDates(String count);
+
+  /// No description provided for @amountFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Always the same'**
+  String get amountFixed;
+
+  /// No description provided for @amountAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get amountAverage;
+
+  /// No description provided for @amountLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Like last time'**
+  String get amountLast;
+
+  /// No description provided for @amountFixedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Expect this amount every time'**
+  String get amountFixedHelp;
+
+  /// No description provided for @amountAverageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Expect the average of the last three'**
+  String get amountAverageHelp;
+
+  /// No description provided for @amountLastHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Expect the last amount paid'**
+  String get amountLastHelp;
+
+  /// No description provided for @saveAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Save it without asking'**
+  String get saveAutomatically;
+
+  /// No description provided for @saveAutomaticallyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On its day, the next time you open the app'**
+  String get saveAutomaticallyHelp;
+
+  /// No description provided for @savedAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved automatically: {names}'**
+  String savedAutomatically(String names);
+
+  /// No description provided for @problemEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number'**
+  String get problemEvery;
+
+  /// No description provided for @problemSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'These details do not fit together'**
+  String get problemSchedule;
+
+  /// No description provided for @problemScheduleStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a first date after the dates you already confirmed or skipped'**
+  String get problemScheduleStart;
 
   /// No description provided for @foreignMoney.
   ///

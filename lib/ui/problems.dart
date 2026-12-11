@@ -13,6 +13,8 @@ String problemText(BuildContext context, ActionProblem problem) {
     ActionProblem.mergeNotAllowed => texts.problemMerge,
     ActionProblem.baseCurrencyFixed => texts.problemCurrencyFixed,
     ActionProblem.openingRateMissing => texts.problemCurrencyWallet,
+    ActionProblem.scheduleStartTooEarly => texts.problemScheduleStart,
+    ActionProblem.scheduleWrong => texts.problemSchedule,
     _ => texts.problemOther,
   };
 }
@@ -34,6 +36,31 @@ Future<void> tryAction(
       );
   }
 }
+
+Future<bool> askToConfirm(
+  BuildContext context, {
+  required String title,
+  required String text,
+  required String confirm,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(text),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.texts.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(confirm),
+          ),
+        ],
+      ),
+    ) ??
+    false;
 
 typedef SheetChoice = ({IconData icon, String label, VoidCallback onTap});
 

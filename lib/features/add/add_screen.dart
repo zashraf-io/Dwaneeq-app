@@ -8,6 +8,7 @@ import '../../ui/panels.dart';
 import '../entry/entry_draft.dart';
 import '../entry/entry_editor.dart';
 import '../entry/entry_tile.dart';
+import '../schedule/due_panel.dart';
 
 class AddScreen extends ConsumerStatefulWidget {
   const AddScreen({super.key});
@@ -64,6 +65,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       onSaved: _onSaved,
       title: texts.addTitle,
       onClear: () => setState(() => _draft = _newDraft()),
+      above: [DuePanel(ledger: ledger, most: 2)],
       below: [
         Panel(
           title: todays.isEmpty ? texts.nothingToday : texts.todaysEntries,

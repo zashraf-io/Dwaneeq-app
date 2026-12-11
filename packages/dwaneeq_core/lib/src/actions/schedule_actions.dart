@@ -182,6 +182,9 @@ final class ScheduleActions {
         );
       } on EntriesRefused {
         continue;
+      } on ActionRefused {
+        // The user dealt with it at the same moment.
+        continue;
       }
     }
     return saved;

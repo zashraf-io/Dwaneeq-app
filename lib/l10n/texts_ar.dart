@@ -589,8 +589,156 @@ class TextsAr extends Texts {
   String get problemDefaultWallet => 'اجعل محفظة أخرى هي الأساسية أولًا';
 
   @override
-  String get billsLater =>
-      'الفواتير لا تُخصم بعد. ستُخصم عند إضافة المدفوعات المجدولة.';
+  String get billsLeft => 'فواتير باقية هذا الشهر';
+
+  @override
+  String get foreignBills => 'مستحق أيضًا هذا الشهر بعملات أخرى:';
+
+  @override
+  String nextBills(String amount, String date) {
+    return 'فواتير الشهر القادم: $amount، من $date';
+  }
+
+  @override
+  String get schedules => 'العمليات المتكررة';
+
+  @override
+  String get schedulesHelp =>
+      'أضف ما يتكرر، مثل اشتراك أو فاتورة النت أو المصروف. عندما يأتي موعده يسألك التطبيق لتأكيده.';
+
+  @override
+  String get newSchedule => 'عملية متكررة جديدة';
+
+  @override
+  String get dueTitle => 'في انتظار تأكيدك';
+
+  @override
+  String moreDue(String count) {
+    return '$count أخرى';
+  }
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get postpone => 'تأجيل';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get postponed => 'تم التأجيل';
+
+  @override
+  String get skipped => 'تم التخطي';
+
+  @override
+  String get confirmNext => 'تأكيد القادمة الآن';
+
+  @override
+  String get skipNext => 'تخطي القادمة';
+
+  @override
+  String get deleteScheduleText =>
+      'لن يُطلب تأكيدها مرة أخرى. ما تم حفظه يبقى كما هو.';
+
+  @override
+  String get ended => 'انتهت';
+
+  @override
+  String get automatic => 'تلقائي';
+
+  @override
+  String get everyDay => 'كل يوم';
+
+  @override
+  String get everyWeek => 'كل أسبوع';
+
+  @override
+  String get everyMonth => 'كل شهر';
+
+  @override
+  String everyDays(String count) {
+    return 'كل $count يوم';
+  }
+
+  @override
+  String everyWeeks(String count) {
+    return 'كل $count أسبوع';
+  }
+
+  @override
+  String everyMonths(String count) {
+    return 'كل $count شهر';
+  }
+
+  @override
+  String get repeats => 'التكرار';
+
+  @override
+  String get every => 'كل';
+
+  @override
+  String get unitDay => 'يوم';
+
+  @override
+  String get unitWeek => 'أسبوع';
+
+  @override
+  String get unitMonth => 'شهر';
+
+  @override
+  String get firstTime => 'أول موعد';
+
+  @override
+  String get lastTime => 'آخر موعد';
+
+  @override
+  String get noEnd => 'بدون نهاية';
+
+  @override
+  String missedDates(String count) {
+    return '$count مواعيد سابقة ستنتظر تأكيدك';
+  }
+
+  @override
+  String get amountFixed => 'ثابت';
+
+  @override
+  String get amountAverage => 'متوسط';
+
+  @override
+  String get amountLast => 'مثل آخر مرة';
+
+  @override
+  String get amountFixedHelp => 'توقّع هذا المبلغ كل مرة';
+
+  @override
+  String get amountAverageHelp => 'توقّع متوسط آخر ثلاث مرات';
+
+  @override
+  String get amountLastHelp => 'توقّع آخر مبلغ';
+
+  @override
+  String get saveAutomatically => 'احفظها بدون سؤال';
+
+  @override
+  String get saveAutomaticallyHelp => 'في موعدها، عند فتح التطبيق بعده';
+
+  @override
+  String savedAutomatically(String names) {
+    return 'تم الحفظ تلقائيًا: $names';
+  }
+
+  @override
+  String get problemEvery => 'اكتب رقمًا صحيحًا';
+
+  @override
+  String get problemSchedule => 'هذه التفاصيل لا تتوافق معًا';
+
+  @override
+  String get problemScheduleStart =>
+      'اختر أول موعد بعد المواعيد التي أكدتها أو تخطيتها';
 
   @override
   String get foreignMoney => 'عملات أجنبية';

@@ -9,6 +9,7 @@ import '../../ui/format.dart';
 import '../../ui/look.dart';
 import '../../ui/panels.dart';
 import '../../ui/problems.dart';
+import '../schedule/schedules_page.dart';
 import 'backup.dart';
 import 'manage_pages.dart';
 
@@ -136,6 +137,7 @@ class SettingsScreen extends ConsumerWidget {
               texts.wallets,
               const WalletsPage(),
             ),
+            link(Icons.event_repeat, texts.schedules, const SchedulesPage()),
           ],
         ),
         const BackupPanel(),
