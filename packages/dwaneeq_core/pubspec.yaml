@@ -1,0 +1,13 @@
+name: dwaneeq_core
+description: The rules and calculations of Dwaneeq, without any screens.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.10.3
+
+resolution: workspace
+
+dev_dependencies:
+  lints: any
+  test: any

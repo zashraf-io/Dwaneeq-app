@@ -2,7 +2,7 @@
 
 An offline-first personal finance app for Android and Windows, in Arabic and English. It is made for irregular income, many small daily purchases and money spread over several wallets.
 
-**Status:** early development. There is nothing to use yet. The full plan is in [docs/SPEC.md](docs/SPEC.md).
+**Status:** early development. The money rules are written and tested, but there are no screens yet. The full plan is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Build
 
@@ -11,6 +11,7 @@ You need Flutter (stable), the Android SDK, and Visual Studio with the C++ deskt
 ```
 flutter pub get
 flutter test
+(cd packages/dwaneeq_core && dart test)
 flutter run -d windows
 ```
 

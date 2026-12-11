@@ -1,6 +1,6 @@
 # Dwaneeq V2 specification
 
-Status: third draft, 11 December 2026. Phase 0 (setup) is in progress; no app features exist yet.
+Status: third draft, 11 December 2026. Phase 1 (core) is in progress; the app has no screens yet.
 
 This file is public with the repo. It must never contain real balances, names or entries. All examples are invented.
 
@@ -134,8 +134,8 @@ Rules:
 - **Foreign refund:** uses the original purchase's rate if linked, otherwise that day's rate. The amount and its base value return to the amount held and its cost.
 - **Opening balance:** needs a rate, which sets its starting cost.
 - **`adjust_up` and `adjust_down`:** use the average cost, or that day's rate if nothing is held.
-- **Debts:** do not change the amount held or its cost.
-- **Converting more than is held** (borrowed dollars, for example): the missing part uses the conversion's own rate, so it gives no gain.
+- **Debts:** do not change the amount held or its cost. "Held" therefore means what is in the wallets, plus what people owe the user, minus what the user owes them.
+- **Converting more than is held** (borrowed dollars, for example): the missing part gives no gain at that moment, and the amount held becomes negative. The gain or loss appears when the dollars are earned or bought back. Borrowing $100, converting it at 50 and later repaying it with dollars earned at 55 is a loss of 500 EGP.
 
 Gains are shown on their own line and are not part of income. Editing an older foreign entry can change later gains, and the app says so before saving. It never changes other entries' recorded income.
 
@@ -558,7 +558,7 @@ Every push runs formatting, analysis and all tests.
 
 ### Other tests
 
-- **Accounting:** for random sequences of entries, wallet balances equal opening balances plus the effects in section 3, and transfers change neither income nor spending. The worked examples in this file are tests too.
+- **Accounting:** for random sequences of entries, everything the user owns must equal opening balances plus income, upward corrections and exchange gains, minus spending. Transfers and debts add nothing. The worked examples in this file are tests too.
 - **Sync:** two simulated devices go through random edits, deletes, lost replies, repeated pushes and offline periods. They must end with identical data and no lost or doubled entries.
 - **Security:** a second user, a non-member and a signed-out client can read and write none of the first user's data.
 - **Updates:** a file with a wrong hash or signature is refused, and a failed database change restores the copy.
