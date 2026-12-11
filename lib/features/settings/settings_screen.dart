@@ -11,6 +11,7 @@ import '../../ui/panels.dart';
 import '../../ui/problems.dart';
 import '../account/account_panel.dart';
 import '../schedule/schedules_page.dart';
+import 'about_panel.dart';
 import 'backup.dart';
 import 'manage_pages.dart';
 import 'reminder_panel.dart';
@@ -159,6 +160,7 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ),
         const BackupPanel(),
+        const AboutPanel(),
       ],
     );
   }

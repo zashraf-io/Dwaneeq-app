@@ -1,0 +1,71 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds the apps. The release stays a draft until
+# the owner checks and publishes it.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: 3.38.4
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check that the tag is the app's version
+        run: grep -q "^version: ${TAG#v}+" pubspec.yaml
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test
+      - name: Test the server and sync
+        run: |
+          (cd supabase/tests && npm ci --ignore-scripts && npm test)
+          (cd packages/dwaneeq_core && dart test)
+      - name: Build and sign
+        env:
+          KEY_FILE: ${{ secrets.ANDROID_KEY_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$KEY_FILE"
+          echo "$KEY_FILE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEY_PASSWORD"
+            echo "keyAlias=dwaneeq"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+          flutter build apk --release --target-platform android-arm,android-arm64
+          rm android/key.properties "$RUNNER_TEMP/release.jks"
+          mv build/app/outputs/flutter-apk/app-release.apk "Dwaneeq-${TAG#v}.apk"
+      - run: gh release create "$TAG" "Dwaneeq-${TAG#v}.apk" --draft --verify-tag --title "Dwaneeq ${TAG#v}" --generate-notes
+
+  windows:
+    needs: android
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install Flutter
+        shell: bash
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP\\flutter\\bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: powershell -ExecutionPolicy Bypass -File tool/package_windows.ps1
+      - shell: bash
+        run: gh release upload "$TAG" build/Dwaneeq-*-windows.zip

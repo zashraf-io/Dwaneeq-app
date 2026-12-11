@@ -6,6 +6,7 @@ import 'package:dwaneeq/app.dart';
 import 'package:dwaneeq/data/account.dart';
 import 'package:dwaneeq/data/google_sign_in.dart';
 import 'package:dwaneeq/data/rates.dart';
+import 'package:dwaneeq/data/update.dart';
 import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter/material.dart' hide Actions;
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,7 @@ void main() {
         overrides: [
           googleSignInWayProvider.overrideWithValue(_Google()),
           rateSourceProvider.overrideWithValue((_) async => null),
+          releaseSourceProvider.overrideWithValue(() async => null),
         ],
         child: const DwaneeqApp(),
       ),

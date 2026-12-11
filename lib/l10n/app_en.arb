@@ -657,6 +657,26 @@
   "conversionWon": "Better than the market",
   "prices": "How prices changed",
   "pricesItem": "Item",
+  "about": "About Dwaneeq",
+  "version": "Version {number}",
+  "@version": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheck": "Check for a new version",
+  "updateGet": "Download version {number}",
+  "@updateGet": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNone": "No newer version was found",
+  "licences": "Licences",
   "foreignMoney": "Foreign money",
   "foreignHelp": "Not counted above. Its value at the latest rate:",
   "lastsTitle": "How long will it last?",

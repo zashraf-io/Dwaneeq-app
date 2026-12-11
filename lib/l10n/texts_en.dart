@@ -1175,6 +1175,28 @@ class TextsEn extends Texts {
   String get pricesItem => 'Item';
 
   @override
+  String get about => 'About Dwaneeq';
+
+  @override
+  String version(String number) {
+    return 'Version $number';
+  }
+
+  @override
+  String get updateCheck => 'Check for a new version';
+
+  @override
+  String updateGet(String number) {
+    return 'Download version $number';
+  }
+
+  @override
+  String get updateNone => 'No newer version was found';
+
+  @override
+  String get licences => 'Licences';
+
+  @override
   String get foreignMoney => 'Foreign money';
 
   @override

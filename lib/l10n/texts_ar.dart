@@ -1159,6 +1159,28 @@ class TextsAr extends Texts {
   String get pricesItem => 'الصنف';
 
   @override
+  String get about => 'عن دوانيق';
+
+  @override
+  String version(String number) {
+    return 'الإصدار $number';
+  }
+
+  @override
+  String get updateCheck => 'البحث عن إصدار جديد';
+
+  @override
+  String updateGet(String number) {
+    return 'تنزيل الإصدار $number';
+  }
+
+  @override
+  String get updateNone => 'لم يُعثر على إصدار أحدث';
+
+  @override
+  String get licences => 'التراخيص';
+
+  @override
   String get foreignMoney => 'عملات أجنبية';
 
   @override

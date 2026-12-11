@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/home_widget.dart';
 import 'data/ledger.dart';
 import 'data/rates.dart';
 import 'data/reminders.dart';
 import 'data/section.dart';
 import 'data/sync.dart';
 import 'features/add/add_screen.dart';
+import 'features/add/shortcuts_panel.dart';
 import 'features/calculator/calculator_screen.dart';
 import 'features/history/history_screen.dart';
 import 'features/home/home_screen.dart';
@@ -33,6 +35,7 @@ class _ShellState extends ConsumerState<Shell> {
   final _opened = <Section>{};
 
   late final AppLifecycleListener _lifecycle;
+  late final _homeWidget = ref.read(homeWidgetProvider);
 
   @override
   void initState() {
@@ -49,12 +52,28 @@ class _ShellState extends ConsumerState<Shell> {
       ref.read(notificationsProvider)?.replace(reminders);
     }, fireImmediately: true);
     _onOpen();
+    _homeWidget?.onTapped = _takeTapped;
+    _takeTapped();
   }
 
   @override
   void dispose() {
+    _homeWidget?.onTapped = null;
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// Does what was tapped on the phone's home screen.
+  Future<void> _takeTapped() async {
+    final tapped = await _homeWidget?.takeTapped();
+    if (tapped == null || !mounted) return;
+    _open(Section.add);
+    final shortcuts = await ref.read(actionsProvider).read.shortcuts.get();
+    final shortcut = shortcuts
+        .where((shortcut) => shortcut.id == tapped)
+        .firstOrNull;
+    if (shortcut == null || !mounted) return;
+    await useShortcut(ScaffoldMessenger.of(context), ref, shortcut);
   }
 
   bool _isOpening = false;

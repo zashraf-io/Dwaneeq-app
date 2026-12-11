@@ -2185,6 +2185,42 @@ abstract class Texts {
   /// **'Item'**
   String get pricesItem;
 
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About Dwaneeq'**
+  String get about;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {number}'**
+  String version(String number);
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for a new version'**
+  String get updateCheck;
+
+  /// No description provided for @updateGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Download version {number}'**
+  String updateGet(String number);
+
+  /// No description provided for @updateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No newer version was found'**
+  String get updateNone;
+
+  /// No description provided for @licences.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get licences;
+
   /// No description provided for @foreignMoney.
   ///
   /// In en, this message translates to:

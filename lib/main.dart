@@ -14,6 +14,7 @@ import 'data/google_sign_in.dart';
 import 'data/reminders.dart';
 import 'data/section.dart';
 import 'data/server_config.dart';
+import 'data/home_widget.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +41,8 @@ Future<void> main() async {
         googleSignInWayProvider.overrideWithValue(
           Platform.isAndroid ? AndroidSignIn(project) : BrowserSignIn(project),
         ),
+        if (Platform.isAndroid)
+          homeWidgetProvider.overrideWithValue(HomeWidget()),
         if (Platform.isAndroid)
           notificationsProvider.overrideWith(
             (ref) => DeviceNotifications(

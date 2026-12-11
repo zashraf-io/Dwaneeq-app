@@ -13,6 +13,7 @@ import '../../ui/panels.dart';
 import '../entry/entry_tile.dart';
 import '../person/person_page.dart';
 import '../schedule/due_panel.dart';
+import '../settings/about_panel.dart';
 import '../stats/spending_panel.dart';
 import '../wallet/wallet_dialogs.dart';
 import '../wallet/wallet_sheet.dart';
@@ -45,6 +46,7 @@ class HomeScreen extends ConsumerWidget {
     return PageBody(
       title: texts.homeTitle,
       children: [
+        const UpdateNotice(),
         DuePanel(ledger: ledger, most: 3),
         Panel(
           title: texts.monthBalance,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/appearance.dart';
+import 'data/home_widget.dart';
 import 'data/ledger.dart';
 import 'features/setup/setup_screen.dart';
 import 'l10n/texts.dart';
@@ -27,6 +28,8 @@ class DwaneeqApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    // It is emptied when the account changes, also before the next setup.
+    ref.watch(homeWidgetContentProvider);
     final language =
         profile.value?.language ?? ref.watch(languageBeforeSetupProvider);
     return _Material(

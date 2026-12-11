@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_about"
+    android:initialLayout="@layout/shortcuts_widget"
+    android:minWidth="250dp"
+    android:minHeight="56dp"
+    android:previewLayout="@layout/shortcuts_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

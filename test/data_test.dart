@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dwaneeq/data/appearance.dart';
 import 'package:dwaneeq/data/rates.dart';
+import 'package:dwaneeq/data/update.dart';
 import 'package:dwaneeq/ui/look.dart';
 import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,22 @@ void main() {
         expect(readRates(bad, day), isNull, reason: bad);
       }
     });
+  });
+
+  test('a newer version is recognised', () {
+    String? found(String tag) =>
+        newerVersion('{"tag_name":"$tag"}', current: '1.9.2');
+    expect(found('v1.10.0'), '1.10.0');
+    expect(found('2.0.0'), '2.0.0');
+    for (final old in ['v1.9.2', 'v1.9.1', 'v0.99.99', 'nightly']) {
+      expect(found(old), isNull);
+    }
+    expect(newerVersion('<html>'), isNull);
+    expect(newerVersion('[]'), isNull);
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      contains('\nversion: $appVersion+'),
+    );
   });
 
   test('the look is remembered, and a damaged file does no harm', () {

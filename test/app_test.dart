@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:dwaneeq/app.dart';
+import 'package:dwaneeq/data/home_widget.dart';
 import 'package:dwaneeq/data/ledger.dart';
 import 'package:dwaneeq/data/rates.dart';
 import 'package:dwaneeq/data/reminders.dart';
+import 'package:dwaneeq/data/update.dart';
 import 'package:dwaneeq/features/settings/backup.dart';
 import 'package:dwaneeq/ui/look.dart';
 import 'package:dwaneeq/ui/panels.dart';
@@ -26,6 +28,8 @@ void main() {
   var now = DateTime(2026, 3, 15, 20);
 
   late _Phone phone;
+  late _Widget widget;
+  late String? newRelease;
 
   /// What can be downloaded. Nothing, as if there were no internet.
   late Map<String, String> online;
@@ -36,6 +40,8 @@ void main() {
     now = DateTime(2026, 3, 15, 20);
     online = {};
     phone = _Phone();
+    widget = _Widget();
+    newRelease = null;
     chosenFile = savedFile = null;
     database = LocalDatabase(
       DatabaseConnection(
@@ -82,6 +88,8 @@ void main() {
             },
           ),
           notificationsProvider.overrideWithValue(phone),
+          releaseSourceProvider.overrideWithValue(() async => newRelease),
+          homeWidgetProvider.overrideWithValue(widget),
           openFileProvider.overrideWithValue(() async => chosenFile),
           saveFileProvider.overrideWithValue((name, text) async {
             savedFile = text;
@@ -824,6 +832,33 @@ void main() {
     expect(await categories(), {null});
   });
 
+  testWidgets('a tap on the home-screen widget saves the shortcut', (
+    tester,
+  ) async {
+    await setUpCash();
+    await logTimes('coffee', ['2026-03-10']);
+    final id = await actions.shortcuts.addFrom(
+      (await actions.read.entries().get()).single,
+    );
+    await start(tester);
+    expect(widget.shown.single.id, id);
+    expect(widget.shown.single.label, 'coffee\n9');
+    widget
+      ..tapped = id
+      ..onTapped!();
+    await settle(tester);
+    expect(await actions.read.entries().get(), hasLength(2));
+    await tap(tester, 'Undo');
+    expect(await actions.read.entries().get(), hasLength(1));
+  });
+
+  testWidgets('a newer version is shown on Home', (tester) async {
+    await setUpCash();
+    newRelease = '{"tag_name":"v99.0.0"}';
+    await start(tester);
+    expect(find.text('Download version 99.0.0'), findsOneWidget);
+  });
+
   testWidgets('a wish is kept and compared with the free money', (
     tester,
   ) async {
@@ -909,4 +944,23 @@ final class _Phone implements Notifications {
 
   @override
   Future<void> replace(List<Reminder> reminders) async => planned = reminders;
+}
+
+class _Widget implements HomeWidget {
+  List<({String id, String label})> shown = const [];
+  String? tapped;
+
+  @override
+  void Function()? onTapped;
+
+  @override
+  Future<String?> takeTapped() async {
+    final result = tapped;
+    tapped = null;
+    return result;
+  }
+
+  @override
+  Future<void> show(List<({String id, String label})> shortcuts) async =>
+      shown = shortcuts;
 }
