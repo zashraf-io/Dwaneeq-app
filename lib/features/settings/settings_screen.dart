@@ -9,6 +9,7 @@ import '../../ui/format.dart';
 import '../../ui/look.dart';
 import '../../ui/panels.dart';
 import '../../ui/problems.dart';
+import '../account/account_panel.dart';
 import '../schedule/schedules_page.dart';
 import 'backup.dart';
 import 'manage_pages.dart';
@@ -41,6 +42,7 @@ class SettingsScreen extends ConsumerWidget {
     return PageBody(
       title: texts.settings,
       children: [
+        const AccountPanel(),
         Panel(
           title: texts.look,
           children: [
@@ -98,6 +100,20 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ),
         ReminderPanel(profile: profile),
+        Panel(
+          children: [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(texts.headsUpSwitch),
+              value: profile.headsUpOn,
+              onChanged: (isOn) => actions.edit(
+                language: profile.language,
+                reminderTime: profile.reminderTime,
+                headsUpOn: isOn,
+              ),
+            ),
+          ],
+        ),
         Panel(
           title: texts.mainCurrency,
           children: [

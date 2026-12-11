@@ -1,33 +1,45 @@
 import 'dart:io';
 
 import 'package:dwaneeq_core/dwaneeq_core.dart';
-import 'package:flutter/material.dart' hide Actions;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'account_scope.dart';
 import 'app.dart';
+import 'data/account.dart';
 import 'data/appearance.dart';
 import 'data/device_notifications.dart';
-import 'data/ledger.dart';
+import 'data/google_sign_in.dart';
 import 'data/reminders.dart';
 import 'data/section.dart';
+import 'data/server_config.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final LocalDatabase database;
+  final project = Supabase(url: projectUrl, publicKey: projectPublicKey);
+  final AccountKeeper keeper;
   final Directory folder;
   try {
     folder = await getApplicationSupportDirectory();
-    database = await openLocalDatabase(p.join(folder.path, 'dwaneeq.db'));
+    keeper = await AccountKeeper.open(
+      folder: folder,
+      vault: SystemVault(),
+      connect: (session, onRenewed) =>
+          SignedInServer(project, session, onRenewed: onRenewed),
+      endSession: project.signOut,
+    );
   } catch (error) {
     runApp(OpenFailedApp(error));
     return;
   }
   runApp(
-    ProviderScope(
+    AccountScope(
+      keeper: keeper,
       overrides: [
-        actionsProvider.overrideWithValue(Actions(database)),
+        googleSignInWayProvider.overrideWithValue(
+          Platform.isAndroid ? AndroidSignIn(project) : BrowserSignIn(project),
+        ),
         if (Platform.isAndroid)
           notificationsProvider.overrideWith(
             (ref) => DeviceNotifications(

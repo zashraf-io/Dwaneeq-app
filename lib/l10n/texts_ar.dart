@@ -879,6 +879,176 @@ class TextsAr extends Texts {
   }
 
   @override
+  String get account => 'الحساب';
+
+  @override
+  String get accountHelp =>
+      'سجّل الدخول لتستخدم بياناتك على الهاتف والكمبيوتر، مع نسخة على الإنترنت. بدون حساب، بياناتك على هذا الجهاز فقط.';
+
+  @override
+  String get signInShort => 'تستخدم دوانيق على جهاز آخر؟';
+
+  @override
+  String get signIn => 'تسجيل الدخول بحساب Google';
+
+  @override
+  String get signInAgain => 'تسجيل الدخول مرة أخرى';
+
+  @override
+  String get signingIn => 'جارٍ تسجيل الدخول…';
+
+  @override
+  String get signInBrowser => 'أكمل في المتصفح ثم ارجع هنا';
+
+  @override
+  String signInStopped(String details) {
+    return 'لم يتم تسجيل الدخول. $details';
+  }
+
+  @override
+  String get signInOther =>
+      'هذا الجهاز يستخدم حسابًا آخر. سجّل الخروج منه أولًا.';
+
+  @override
+  String get combineTitle => 'توجد بيانات في المكانين';
+
+  @override
+  String get combineText =>
+      'حسابك فيه بيانات، وهذا الجهاز أيضًا. يمكنك إضافة بيانات الجهاز إلى الحساب. إذا كانت نفس العمليات في المكانين، ستظهر مرتين.';
+
+  @override
+  String get combineNotPossible =>
+      'حسابك فيه بيانات بعملة أساسية مختلفة. للمتابعة يجب حذف بيانات هذا الجهاز. يمكنك حفظ نسخة منها أولًا من الإعدادات.';
+
+  @override
+  String get combineAdd => 'أضف بيانات هذا الجهاز';
+
+  @override
+  String get combineDrop => 'استخدم الحساب فقط واحذف بيانات هذا الجهاز';
+
+  @override
+  String get lastSync => 'آخر مزامنة';
+
+  @override
+  String get syncNever => 'لم تتم بعد';
+
+  @override
+  String get syncRunning => 'جارٍ المزامنة…';
+
+  @override
+  String get syncWaiting => 'تغييرات لم تُرسل بعد';
+
+  @override
+  String get syncNow => 'مزامنة الآن';
+
+  @override
+  String syncRefused(String count) {
+    return 'تغييرات لم يقبلها الخادم: $count. هي على هذا الجهاز فقط.';
+  }
+
+  @override
+  String get syncRetry => 'إرسال مرة أخرى';
+
+  @override
+  String get syncDrop => 'التخلي عنها';
+
+  @override
+  String get syncDropText =>
+      'سيصبح على هذا الجهاز ما هو على الخادم. ستضيع التغييرات المرفوضة.';
+
+  @override
+  String get problemOffline => 'لا يوجد اتصال بالخادم. سيحاول مرة أخرى وحده.';
+
+  @override
+  String get problemOfflineNow => 'لا يوجد اتصال بالخادم. حاول لاحقًا.';
+
+  @override
+  String get problemSignedOut =>
+      'توقفت المزامنة. سجّل الدخول مرة أخرى للمتابعة. بياناتك محفوظة على هذا الجهاز.';
+
+  @override
+  String get problemNotInvited =>
+      'هذا البريد غير مدعو. اطلب من صاحب الخادم إضافته.';
+
+  @override
+  String get problemTooOld =>
+      'حدّث التطبيق لتعود المزامنة. حتى ذلك الحين يعمل على هذا الجهاز فقط.';
+
+  @override
+  String problemServer(String details) {
+    return 'توجد مشكلة في الخادم: $details';
+  }
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get signOutText => 'ستُحذف بياناتك من هذا الجهاز وتبقى في حسابك.';
+
+  @override
+  String signOutWaiting(String count) {
+    return 'تغييرات لم تُرسل بعد: $count. إذا خرجت الآن ستضيع نهائيًا.';
+  }
+
+  @override
+  String get signOutAnyway => 'الخروج وفقدانها';
+
+  @override
+  String get deleteAccount => 'حذف حسابي وبياناتي';
+
+  @override
+  String get deleteAccountText =>
+      'سيُحذف كل شيء من الخادم ومن هذا الجهاز نهائيًا. تبقى نسخة على أجهزتك الأخرى حتى تسجّل الخروج منها. وتبقى في النسخ المشفّرة حتى 12 شهرًا. احفظ نسخة أولًا إذا كنت قد تحتاجها.';
+
+  @override
+  String get deleteForEver => 'حذف نهائي';
+
+  @override
+  String get startOver => 'حذف كل شيء والبدء من جديد';
+
+  @override
+  String get startOverText =>
+      'سيُحذف كل ما على هذا الجهاز نهائيًا. لا توجد نسخة أخرى إلا إذا حفظت واحدة.';
+
+  @override
+  String get members => 'من يمكنه الانضمام';
+
+  @override
+  String get membersHelp =>
+      'فقط هذه العناوين يمكنها استخدام خادمك. أخبرهم قبل الانضمام: بصفتك صاحبه، يمكنك قراءة بياناتهم.';
+
+  @override
+  String get memberAdd => 'دعوة شخص';
+
+  @override
+  String get memberEmail => 'عنوان Google';
+
+  @override
+  String get memberEmailWrong => 'اكتب عنوانًا كاملًا';
+
+  @override
+  String get memberOwner => 'صاحب الخادم';
+
+  @override
+  String get memberJoined => 'انضم';
+
+  @override
+  String get memberInvited => 'مدعو ولم ينضم بعد';
+
+  @override
+  String get memberStopped => 'الوصول موقوف';
+
+  @override
+  String get privacy => 'الخصوصية';
+
+  @override
+  String get privacyText =>
+      'بياناتك على أجهزتك. وإذا سجّلت الدخول، تكون منها نسخة على خادم دوانيق حتى تتشاركها أجهزتك.\n\nلا يستطيع المستخدمون الآخرون قراءتها. لكن صاحب الخادم يستطيع، لأنها غير مشفّرة هناك.\n\nلا توجد إعلانات ولا تتبّع. يسأل التطبيق خدمة عامة عن أسعار الصرف بالتاريخ، ويسأل GitHub عن أحدث إصدار. لا يصل إليهما شيء من بياناتك.\n\nيمكنك حفظ نسخة من كل شيء وحذف حسابك في أي وقت. تبقى البيانات المحذوفة في نسخ مشفّرة حتى 12 شهرًا.';
+
+  @override
+  String get headsUpSwitch => 'نبّهني عندما تكون النفقات أعلى من المعتاد';
+
+  @override
   String get foreignMoney => 'عملات أجنبية';
 
   @override

@@ -7,6 +7,7 @@ import 'data/ledger.dart';
 import 'data/rates.dart';
 import 'data/reminders.dart';
 import 'data/section.dart';
+import 'data/sync.dart';
 import 'features/add/add_screen.dart';
 import 'features/calculator/calculator_screen.dart';
 import 'features/history/history_screen.dart';
@@ -64,6 +65,12 @@ class _ShellState extends ConsumerState<Shell> {
     try {
       // A foreign payment needs a rate, so these come first.
       await ref.read(rateKeeperProvider).refresh();
+      if (!mounted) return;
+      // Another device may have dealt with a payment already.
+      await ref
+          .read(syncProvider.notifier)
+          .run()
+          .timeout(const Duration(seconds: 10), onTimeout: () {});
       if (!mounted) return;
       final saved = await ref.read(actionsProvider).schedules.saveAutomatic();
       if (saved.isEmpty || !mounted) return;

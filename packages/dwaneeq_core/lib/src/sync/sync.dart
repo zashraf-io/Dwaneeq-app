@@ -108,6 +108,16 @@ final class SyncEngine {
     }
   }();
 
+  /// Waits for the current run, whatever its result is. Needed before the
+  /// database is closed.
+  Future<void> finish() async {
+    try {
+      await _running;
+    } on ServerException {
+      // Whoever started it was told.
+    }
+  }
+
   Future<void> _push() async {
     // Changes saved during this run are included, if they come in time.
     for (var lastSeq = 0; ;) {

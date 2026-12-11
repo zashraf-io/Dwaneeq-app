@@ -888,6 +888,180 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get account => 'Account';
+
+  @override
+  String get accountHelp =>
+      'Sign in to use your data on the phone and the PC, with a copy online. Without an account, your data is only on this device.';
+
+  @override
+  String get signInShort => 'Already use Dwaneeq on another device?';
+
+  @override
+  String get signIn => 'Sign in with Google';
+
+  @override
+  String get signInAgain => 'Sign in again';
+
+  @override
+  String get signingIn => 'Signing in…';
+
+  @override
+  String get signInBrowser => 'Continue in the browser, then return here';
+
+  @override
+  String signInStopped(String details) {
+    return 'You are not signed in. $details';
+  }
+
+  @override
+  String get signInOther =>
+      'This device uses another account. Sign out of it first.';
+
+  @override
+  String get combineTitle => 'There is data in both places';
+
+  @override
+  String get combineText =>
+      'Your account already has data, and so does this device. You can add this device\'s data to the account. If both have the same transactions, they will be there twice.';
+
+  @override
+  String get combineNotPossible =>
+      'Your account already has data, with a different main currency. To continue, this device\'s data must be removed. You can save a copy of it first, in the settings.';
+
+  @override
+  String get combineAdd => 'Add this device\'s data';
+
+  @override
+  String get combineDrop =>
+      'Use the account only, and delete this device\'s data';
+
+  @override
+  String get lastSync => 'Last sync';
+
+  @override
+  String get syncNever => 'Not yet';
+
+  @override
+  String get syncRunning => 'Syncing…';
+
+  @override
+  String get syncWaiting => 'Changes not sent yet';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String syncRefused(String count) {
+    return 'Changes the server did not accept: $count. They are only on this device.';
+  }
+
+  @override
+  String get syncRetry => 'Send again';
+
+  @override
+  String get syncDrop => 'Give them up';
+
+  @override
+  String get syncDropText =>
+      'This device will then have what the server has. The refused changes are lost.';
+
+  @override
+  String get problemOffline =>
+      'No connection to the server. It will try again by itself.';
+
+  @override
+  String get problemOfflineNow =>
+      'No connection to the server. Try again later.';
+
+  @override
+  String get problemSignedOut =>
+      'Sync stopped. Sign in again to continue. Your data is safe on this device.';
+
+  @override
+  String get problemNotInvited =>
+      'This address is not invited. Ask the owner of the server to add it.';
+
+  @override
+  String get problemTooOld =>
+      'Update the app to sync. Until then it works on this device only.';
+
+  @override
+  String problemServer(String details) {
+    return 'The server has a problem: $details';
+  }
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutText =>
+      'Your data is removed from this device and stays in your account.';
+
+  @override
+  String signOutWaiting(String count) {
+    return 'Changes not sent yet: $count. If you sign out now, they are lost for ever.';
+  }
+
+  @override
+  String get signOutAnyway => 'Sign out and lose them';
+
+  @override
+  String get deleteAccount => 'Delete my account and data';
+
+  @override
+  String get deleteAccountText =>
+      'Everything is deleted from the server and this device, for ever. Other devices keep their copy until you sign out there. Encrypted backups keep it for up to 12 months. Save a copy first if you may need it.';
+
+  @override
+  String get deleteForEver => 'Delete for ever';
+
+  @override
+  String get startOver => 'Delete everything and start over';
+
+  @override
+  String get startOverText =>
+      'Everything on this device is deleted, for ever. There is no other copy unless you saved one.';
+
+  @override
+  String get members => 'People who can join';
+
+  @override
+  String get membersHelp =>
+      'Only these Google addresses can use your server. Tell them before they join: as its owner, you are able to read their data.';
+
+  @override
+  String get memberAdd => 'Invite someone';
+
+  @override
+  String get memberEmail => 'Google address';
+
+  @override
+  String get memberEmailWrong => 'Write a full address';
+
+  @override
+  String get memberOwner => 'Owner';
+
+  @override
+  String get memberJoined => 'Joined';
+
+  @override
+  String get memberInvited => 'Invited, not joined yet';
+
+  @override
+  String get memberStopped => 'Access stopped';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyText =>
+      'Your data is on your devices. If you sign in, a copy is also on the Dwaneeq server, so your devices can share it.\n\nOther users cannot read it. The server\'s owner could, because it is not encrypted there.\n\nThere are no ads and no tracking. The app asks a public service for exchange rates by date, and GitHub for the newest version. Neither gets any of your data.\n\nYou can save a copy of everything, and delete your account, at any time. Deleted data stays in encrypted backups for up to 12 months.';
+
+  @override
+  String get headsUpSwitch => 'Tell me when spending is higher than usual';
+
+  @override
   String get foreignMoney => 'Foreign money';
 
   @override

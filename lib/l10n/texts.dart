@@ -1681,6 +1681,306 @@ abstract class Texts {
   /// **'Waiting for you: {names}'**
   String reminderDue(String names);
 
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @accountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use your data on the phone and the PC, with a copy online. Without an account, your data is only on this device.'**
+  String get accountHelp;
+
+  /// No description provided for @signInShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Already use Dwaneeq on another device?'**
+  String get signInShort;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get signIn;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get signInAgain;
+
+  /// No description provided for @signingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get signingIn;
+
+  /// No description provided for @signInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in the browser, then return here'**
+  String get signInBrowser;
+
+  /// No description provided for @signInStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in. {details}'**
+  String signInStopped(String details);
+
+  /// No description provided for @signInOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This device uses another account. Sign out of it first.'**
+  String get signInOther;
+
+  /// No description provided for @combineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'There is data in both places'**
+  String get combineTitle;
+
+  /// No description provided for @combineText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already has data, and so does this device. You can add this device\'s data to the account. If both have the same transactions, they will be there twice.'**
+  String get combineText;
+
+  /// No description provided for @combineNotPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already has data, with a different main currency. To continue, this device\'s data must be removed. You can save a copy of it first, in the settings.'**
+  String get combineNotPossible;
+
+  /// No description provided for @combineAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this device\'s data'**
+  String get combineAdd;
+
+  /// No description provided for @combineDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the account only, and delete this device\'s data'**
+  String get combineDrop;
+
+  /// No description provided for @lastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync'**
+  String get lastSync;
+
+  /// No description provided for @syncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get syncNever;
+
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncRunning;
+
+  /// No description provided for @syncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not sent yet'**
+  String get syncWaiting;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the server did not accept: {count}. They are only on this device.'**
+  String syncRefused(String count);
+
+  /// No description provided for @syncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get syncRetry;
+
+  /// No description provided for @syncDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Give them up'**
+  String get syncDrop;
+
+  /// No description provided for @syncDropText.
+  ///
+  /// In en, this message translates to:
+  /// **'This device will then have what the server has. The refused changes are lost.'**
+  String get syncDropText;
+
+  /// No description provided for @problemOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the server. It will try again by itself.'**
+  String get problemOffline;
+
+  /// No description provided for @problemOfflineNow.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the server. Try again later.'**
+  String get problemOfflineNow;
+
+  /// No description provided for @problemSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync stopped. Sign in again to continue. Your data is safe on this device.'**
+  String get problemSignedOut;
+
+  /// No description provided for @problemNotInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is not invited. Ask the owner of the server to add it.'**
+  String get problemNotInvited;
+
+  /// No description provided for @problemTooOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app to sync. Until then it works on this device only.'**
+  String get problemTooOld;
+
+  /// No description provided for @problemServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has a problem: {details}'**
+  String problemServer(String details);
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is removed from this device and stays in your account.'**
+  String get signOutText;
+
+  /// No description provided for @signOutWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not sent yet: {count}. If you sign out now, they are lost for ever.'**
+  String signOutWaiting(String count);
+
+  /// No description provided for @signOutAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and lose them'**
+  String get signOutAnyway;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account and data'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountText.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is deleted from the server and this device, for ever. Other devices keep their copy until you sign out there. Encrypted backups keep it for up to 12 months. Save a copy first if you may need it.'**
+  String get deleteAccountText;
+
+  /// No description provided for @deleteForEver.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for ever'**
+  String get deleteForEver;
+
+  /// No description provided for @startOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything and start over'**
+  String get startOver;
+
+  /// No description provided for @startOverText.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this device is deleted, for ever. There is no other copy unless you saved one.'**
+  String get startOverText;
+
+  /// No description provided for @members.
+  ///
+  /// In en, this message translates to:
+  /// **'People who can join'**
+  String get members;
+
+  /// No description provided for @membersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these Google addresses can use your server. Tell them before they join: as its owner, you are able to read their data.'**
+  String get membersHelp;
+
+  /// No description provided for @memberAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get memberAdd;
+
+  /// No description provided for @memberEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Google address'**
+  String get memberEmail;
+
+  /// No description provided for @memberEmailWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a full address'**
+  String get memberEmailWrong;
+
+  /// No description provided for @memberOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get memberOwner;
+
+  /// No description provided for @memberJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get memberJoined;
+
+  /// No description provided for @memberInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited, not joined yet'**
+  String get memberInvited;
+
+  /// No description provided for @memberStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Access stopped'**
+  String get memberStopped;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @privacyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is on your devices. If you sign in, a copy is also on the Dwaneeq server, so your devices can share it.\n\nOther users cannot read it. The server\'s owner could, because it is not encrypted there.\n\nThere are no ads and no tracking. The app asks a public service for exchange rates by date, and GitHub for the newest version. Neither gets any of your data.\n\nYou can save a copy of everything, and delete your account, at any time. Deleted data stays in encrypted backups for up to 12 months.'**
+  String get privacyText;
+
+  /// No description provided for @headsUpSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me when spending is higher than usual'**
+  String get headsUpSwitch;
+
   /// No description provided for @foreignMoney.
   ///
   /// In en, this message translates to:

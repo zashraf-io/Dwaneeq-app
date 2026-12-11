@@ -517,6 +517,84 @@
       }
     }
   },
+  "account": "Account",
+  "accountHelp": "Sign in to use your data on the phone and the PC, with a copy online. Without an account, your data is only on this device.",
+  "signInShort": "Already use Dwaneeq on another device?",
+  "signIn": "Sign in with Google",
+  "signInAgain": "Sign in again",
+  "signingIn": "Signing in…",
+  "signInBrowser": "Continue in the browser, then return here",
+  "signInStopped": "You are not signed in. {details}",
+  "@signInStopped": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "signInOther": "This device uses another account. Sign out of it first.",
+  "combineTitle": "There is data in both places",
+  "combineText": "Your account already has data, and so does this device. You can add this device's data to the account. If both have the same transactions, they will be there twice.",
+  "combineNotPossible": "Your account already has data, with a different main currency. To continue, this device's data must be removed. You can save a copy of it first, in the settings.",
+  "combineAdd": "Add this device's data",
+  "combineDrop": "Use the account only, and delete this device's data",
+  "lastSync": "Last sync",
+  "syncNever": "Not yet",
+  "syncRunning": "Syncing…",
+  "syncWaiting": "Changes not sent yet",
+  "syncNow": "Sync now",
+  "syncRefused": "Changes the server did not accept: {count}. They are only on this device.",
+  "@syncRefused": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRetry": "Send again",
+  "syncDrop": "Give them up",
+  "syncDropText": "This device will then have what the server has. The refused changes are lost.",
+  "problemOffline": "No connection to the server. It will try again by itself.",
+  "problemOfflineNow": "No connection to the server. Try again later.",
+  "problemSignedOut": "Sync stopped. Sign in again to continue. Your data is safe on this device.",
+  "problemNotInvited": "This address is not invited. Ask the owner of the server to add it.",
+  "problemTooOld": "Update the app to sync. Until then it works on this device only.",
+  "problemServer": "The server has a problem: {details}",
+  "@problemServer": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "signOut": "Sign out",
+  "signOutText": "Your data is removed from this device and stays in your account.",
+  "signOutWaiting": "Changes not sent yet: {count}. If you sign out now, they are lost for ever.",
+  "@signOutWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutAnyway": "Sign out and lose them",
+  "deleteAccount": "Delete my account and data",
+  "deleteAccountText": "Everything is deleted from the server and this device, for ever. Other devices keep their copy until you sign out there. Encrypted backups keep it for up to 12 months. Save a copy first if you may need it.",
+  "deleteForEver": "Delete for ever",
+  "startOver": "Delete everything and start over",
+  "startOverText": "Everything on this device is deleted, for ever. There is no other copy unless you saved one.",
+  "members": "People who can join",
+  "membersHelp": "Only these Google addresses can use your server. Tell them before they join: as its owner, you are able to read their data.",
+  "memberAdd": "Invite someone",
+  "memberEmail": "Google address",
+  "memberEmailWrong": "Write a full address",
+  "memberOwner": "Owner",
+  "memberJoined": "Joined",
+  "memberInvited": "Invited, not joined yet",
+  "memberStopped": "Access stopped",
+  "privacy": "Privacy",
+  "privacyText": "Your data is on your devices. If you sign in, a copy is also on the Dwaneeq server, so your devices can share it.\n\nOther users cannot read it. The server's owner could, because it is not encrypted there.\n\nThere are no ads and no tracking. The app asks a public service for exchange rates by date, and GitHub for the newest version. Neither gets any of your data.\n\nYou can save a copy of everything, and delete your account, at any time. Deleted data stays in encrypted backups for up to 12 months.",
+  "headsUpSwitch": "Tell me when spending is higher than usual",
   "foreignMoney": "Foreign money",
   "foreignHelp": "Not counted above. Its value at the latest rate:",
   "lastsTitle": "How long will it last?",

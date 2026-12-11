@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app.dart';
+import '../../data/account.dart';
 import '../../data/ledger.dart';
 import '../../ui/format.dart';
 import '../../ui/panels.dart';
+import '../account/account_panel.dart';
 import '../wallet/wallet_dialogs.dart';
 
 /// Shown once, before anything is saved.
@@ -86,6 +88,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget build(BuildContext context) {
     final texts = context.texts;
     final wallets = _shown;
+    final keeper = ref.watch(accountKeeperProvider);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -111,6 +114,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   PageTitle(texts.welcome),
                   Text(texts.welcomeText, textAlign: TextAlign.center),
                   const SizedBox(height: 20),
+                  if (keeper != null && keeper.account == null)
+                    Panel(
+                      title: texts.signInShort,
+                      children: [SignInButton(label: texts.signIn)],
+                    ),
                   Panel(
                     children: [
                       DropdownButtonFormField<Currency>(
