@@ -1049,6 +1049,29 @@ class TextsAr extends Texts {
   String get headsUpSwitch => 'نبّهني عندما تكون النفقات أعلى من المعتاد';
 
   @override
+  String get lockSwitch => 'القفل بالبصمة';
+
+  @override
+  String get lockHelp =>
+      'يطلب بصمتك، أو رمز الهاتف، عند فتح التطبيق وبعد دقيقة من الخروج منه.';
+
+  @override
+  String get lockHelpShort => 'بصمتك، أو رمز الهاتف';
+
+  @override
+  String get lockReason => 'افتح دوانيق';
+
+  @override
+  String get lockedTitle => 'دوانيق مقفل';
+
+  @override
+  String get unlock => 'فتح القفل';
+
+  @override
+  String get lockNoneOnPhone =>
+      'اضبط أولًا بصمة أو قفلًا للشاشة في إعدادات الهاتف.';
+
+  @override
   String get shortcuts => 'بضغطة واحدة';
 
   @override

@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'account_scope.dart';
 import 'app.dart';
 import 'data/account.dart';
+import 'data/app_lock.dart';
 import 'data/appearance.dart';
 import 'data/device_notifications.dart';
 import 'data/google_sign_in.dart';
@@ -60,6 +61,13 @@ Future<void> main() async {
             p.join((await getTemporaryDirectory()).path, 'dwaneeq-update'),
           ),
         ),
+        if (Platform.isAndroid)
+          deviceLockProvider.overrideWithValue(AndroidDeviceLock()),
+        appLockFileProvider.overrideWithValue(
+          File(p.join(folder.path, 'lock.json')),
+        ),
+        // One for the whole run, so changing the account does not lock it.
+        lockMemoryProvider.overrideWithValue(LockMemory()),
         appearanceFileProvider.overrideWithValue(
           File(p.join(folder.path, 'appearance.json')),
         ),

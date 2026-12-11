@@ -1981,6 +1981,48 @@ abstract class Texts {
   /// **'Tell me when spending is higher than usual'**
   String get headsUpSwitch;
 
+  /// No description provided for @lockSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock with fingerprint'**
+  String get lockSwitch;
+
+  /// No description provided for @lockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for your fingerprint, or the phone\'s PIN, when the app opens and after a minute away.'**
+  String get lockHelp;
+
+  /// No description provided for @lockHelpShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fingerprint, or the phone\'s PIN'**
+  String get lockHelpShort;
+
+  /// No description provided for @lockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Dwaneeq'**
+  String get lockReason;
+
+  /// No description provided for @lockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dwaneeq is locked'**
+  String get lockedTitle;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @lockNoneOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a fingerprint or a screen lock in the phone\'s settings first.'**
+  String get lockNoneOnPhone;
+
   /// No description provided for @shortcuts.
   ///
   /// In en, this message translates to:

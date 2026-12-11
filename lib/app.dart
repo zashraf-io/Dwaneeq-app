@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/appearance.dart';
 import 'data/home_widget.dart';
 import 'data/ledger.dart';
+import 'features/lock/lock_gate.dart';
 import 'features/setup/setup_screen.dart';
 import 'l10n/texts.dart';
 import 'shell.dart';
@@ -35,6 +36,7 @@ class DwaneeqApp extends ConsumerWidget {
     return _Material(
       language: language,
       appearance: ref.watch(appearanceProvider),
+      isLockable: true,
       home: switch (profile) {
         AsyncValue(hasError: true, :final error) => OpenFailed(error!),
         AsyncValue(hasValue: false) => const Scaffold(),
@@ -60,11 +62,15 @@ class _Material extends StatelessWidget {
     required this.home,
     this.language,
     this.appearance = AppearanceSettings.first,
+    this.isLockable = false,
   });
 
   final Widget home;
   final String? language;
   final Appearance appearance;
+
+  /// Whether the phone's lock may cover it. Not when the app cannot open.
+  final bool isLockable;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -76,6 +82,7 @@ class _Material extends StatelessWidget {
     theme: Look.of(appearance.colours, Brightness.light).theme,
     darkTheme: Look.of(appearance.colours, Brightness.dark).theme,
     themeMode: appearance.mode,
+    builder: isLockable ? (context, child) => LockGate(child: child!) : null,
     home: home,
   );
 }

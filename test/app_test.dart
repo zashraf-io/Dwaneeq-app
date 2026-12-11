@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:dwaneeq/app.dart';
+import 'package:dwaneeq/data/app_lock.dart';
 import 'package:dwaneeq/data/home_widget.dart';
 import 'package:dwaneeq/data/ledger.dart';
 import 'package:dwaneeq/data/rates.dart';
@@ -36,6 +37,7 @@ void main() {
   late _Widget widget;
   late String? newRelease;
   late _Installer? installer;
+  late _DeviceLock? deviceLock;
 
   /// What can be downloaded. Nothing, as if there were no internet.
   late Map<String, String> online;
@@ -49,6 +51,7 @@ void main() {
     widget = _Widget();
     newRelease = null;
     installer = null;
+    deviceLock = null;
     chosenFile = savedFile = null;
     database = LocalDatabase(
       DatabaseConnection(
@@ -97,6 +100,7 @@ void main() {
           notificationsProvider.overrideWithValue(phone),
           releaseSourceProvider.overrideWithValue(() async => newRelease),
           updateInstallerProvider.overrideWithValue(installer),
+          deviceLockProvider.overrideWithValue(deviceLock),
           updateFetchProvider.overrideWithValue(
             (url) async => Stream.value(utf8.encode(online['$url']!)),
           ),
@@ -911,6 +915,64 @@ void main() {
     expect(windows.installed, app);
   });
 
+  testWidgets('the fingerprint lock covers the app after a minute away', (
+    tester,
+  ) async {
+    await setUpCash();
+    final lock = deviceLock = _DeviceLock();
+    await start(tester, open: 'Menu');
+    await tap(tester, 'Settings');
+
+    // Turning it on needs the fingerprint too.
+    lock.passes = false;
+    await tap(tester, 'Lock with fingerprint');
+    expect(lock.asked, 1);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile).last).value,
+      isFalse,
+    );
+    lock.passes = true;
+    await tap(tester, 'Lock with fingerprint');
+    expect(lock.asked, 2);
+    expect(find.text('Dwaneeq is locked'), findsNothing);
+
+    Future<void> away(Duration time) async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      now = now.add(time);
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+    }
+
+    // A short trip, such as choosing a file, does not lock it.
+    await away(const Duration(seconds: 20));
+    expect(lock.asked, 2);
+    expect(find.text('Dwaneeq is locked'), findsNothing);
+
+    lock.passes = false;
+    await away(const Duration(minutes: 2));
+    expect(lock.asked, 3);
+    expect(find.text('Dwaneeq is locked'), findsOneWidget);
+    expect(find.text('Lock with fingerprint'), findsNothing);
+
+    lock.passes = true;
+    await tap(tester, 'Unlock');
+    expect(lock.asked, 4);
+    expect(find.text('Dwaneeq is locked'), findsNothing);
+    expect(find.text('Lock with fingerprint'), findsOneWidget);
+  });
+
   testWidgets('a wish is kept and compared with the free money', (
     tester,
   ) async {
@@ -1032,5 +1094,19 @@ class _Installer implements UpdateInstaller {
     installed = file.readAsStringSync();
     done.complete();
     return InstallStart.started;
+  }
+}
+
+class _DeviceLock implements DeviceLock {
+  var passes = true;
+  var asked = 0;
+
+  @override
+  Future<bool> canUse() async => true;
+
+  @override
+  Future<bool> unlock(String reason) async {
+    asked++;
+    return passes;
   }
 }

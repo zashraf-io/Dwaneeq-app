@@ -1062,6 +1062,29 @@ class TextsEn extends Texts {
   String get headsUpSwitch => 'Tell me when spending is higher than usual';
 
   @override
+  String get lockSwitch => 'Lock with fingerprint';
+
+  @override
+  String get lockHelp =>
+      'Asks for your fingerprint, or the phone\'s PIN, when the app opens and after a minute away.';
+
+  @override
+  String get lockHelpShort => 'Your fingerprint, or the phone\'s PIN';
+
+  @override
+  String get lockReason => 'Unlock Dwaneeq';
+
+  @override
+  String get lockedTitle => 'Dwaneeq is locked';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get lockNoneOnPhone =>
+      'Set up a fingerprint or a screen lock in the phone\'s settings first.';
+
+  @override
   String get shortcuts => 'One tap';
 
   @override

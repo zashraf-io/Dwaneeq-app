@@ -431,7 +431,7 @@ Each device, phone or PC, has the user's full data in its own SQLite file. Scree
 - **Local files:** each account has its own database file. Signing out warns about unsynced changes, then removes the file.
 - **Invite only:** row-level security on every user table requires that the row belongs to the signed-in user *and* that the user is an active member. Someone who is not invited may be able to sign in, but can read and write nothing.
 - **Keys:** the app holds only Supabase's public key. The service key and database password exist only as GitHub secrets in the backups repo.
-- **Device:** login tokens go in the system's secure storage. A fingerprint or PIN lock may come later. Android's automatic backup is turned off, so an old database cannot be restored over a synced one. The local database is not encrypted in V2.0.
+- **Device:** login tokens go in the system's secure storage. On Android, Settings can turn on a lock: the app then asks for the fingerprint, or the phone's own PIN, pattern or password, when it opens and when it comes back after a minute in the background. Shorter trips, such as choosing a file or signing in, do not lock it. The setting belongs to the device and is not synced. Android's automatic backup is turned off, so an old database cannot be restored over a synced one. The local database is not encrypted in V2.0.
 - **Privacy:** the server's owner can technically read users' data. Friends must be told before joining. Users can export everything and delete their account. Deleted data remains in encrypted backups until they expire.
 - **Signing key:** the Android signing key is kept outside the repo in two safe places. Without it, updates cannot be installed over the app.
 

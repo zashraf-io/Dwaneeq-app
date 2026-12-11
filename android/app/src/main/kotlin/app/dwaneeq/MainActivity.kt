@@ -1,11 +1,12 @@
 package app.dwaneeq
 
 import android.content.Intent
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+/** A FragmentActivity, because the fingerprint prompt needs one. */
+class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
 
     /** What was tapped on the home-screen widget, until the app asks for it. */

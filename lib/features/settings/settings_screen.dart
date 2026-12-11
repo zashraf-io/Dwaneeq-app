@@ -2,6 +2,7 @@ import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/app_lock.dart';
 import '../../data/appearance.dart';
 import '../../data/ledger.dart';
 import '../../ui/fields.dart';
@@ -115,6 +116,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
+        const _LockPanel(),
         Panel(
           title: texts.mainCurrency,
           children: [
@@ -225,6 +227,41 @@ class _ThemeButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Only where the phone has a lock the app can ask for.
+class _LockPanel extends ConsumerWidget {
+  const _LockPanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lock = ref.watch(deviceLockProvider);
+    if (lock == null) return const SizedBox.shrink();
+    final texts = context.texts;
+    return Panel(
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(texts.lockSwitch),
+          subtitle: Text(texts.lockHelp),
+          value: ref.watch(appLockProvider),
+          onChanged: (isOn) async {
+            final messenger = ScaffoldMessenger.of(context);
+            if (!await lock.canUse()) {
+              messenger
+                ..clearSnackBars()
+                ..showSnackBar(SnackBar(content: Text(texts.lockNoneOnPhone)));
+              return;
+            }
+            // Asked both ways, so only the owner can turn it off.
+            if (!await lock.unlock(texts.lockReason)) return;
+            ref.read(lockMemoryProvider).isUnlocked = true;
+            ref.read(appLockProvider.notifier).set(isOn);
+          },
+        ),
+      ],
     );
   }
 }
