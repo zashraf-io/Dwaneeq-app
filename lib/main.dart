@@ -8,7 +8,10 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'data/appearance.dart';
+import 'data/device_notifications.dart';
 import 'data/ledger.dart';
+import 'data/reminders.dart';
+import 'data/section.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +28,13 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         actionsProvider.overrideWithValue(Actions(database)),
+        if (Platform.isAndroid)
+          notificationsProvider.overrideWith(
+            (ref) => DeviceNotifications(
+              onOpened: () =>
+                  ref.read(sectionProvider.notifier).open(Section.add),
+            ),
+          ),
         appearanceFileProvider.overrideWithValue(
           File(p.join(folder.path, 'appearance.json')),
         ),

@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:dwaneeq/app.dart';
 import 'package:dwaneeq/data/ledger.dart';
 import 'package:dwaneeq/data/rates.dart';
+import 'package:dwaneeq/data/reminders.dart';
 import 'package:dwaneeq/features/settings/backup.dart';
 import 'package:dwaneeq/ui/look.dart';
 import 'package:dwaneeq/ui/panels.dart';
@@ -24,6 +25,8 @@ void main() {
   late Actions actions;
   var now = DateTime(2026, 3, 15, 20);
 
+  late _Phone phone;
+
   /// What can be downloaded. Nothing, as if there were no internet.
   late Map<String, String> online;
   late String? chosenFile;
@@ -32,6 +35,7 @@ void main() {
   setUp(() {
     now = DateTime(2026, 3, 15, 20);
     online = {};
+    phone = _Phone();
     chosenFile = savedFile = null;
     database = LocalDatabase(
       DatabaseConnection(
@@ -77,6 +81,7 @@ void main() {
               final rate => [MarketRate(date, egp, Rate.parse(rate))],
             },
           ),
+          notificationsProvider.overrideWithValue(phone),
           openFileProvider.overrideWithValue(() async => chosenFile),
           saveFileProvider.overrideWithValue((name, text) async {
             savedFile = text;
@@ -107,6 +112,8 @@ void main() {
   );
 
   Future<void> tap(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text).last);
+    await tester.pump();
     await tester.tap(find.text(text).last);
     await settle(tester);
   }
@@ -704,6 +711,53 @@ void main() {
     });
   });
 
+  testWidgets('the reminder is planned again when something changes', (
+    tester,
+  ) async {
+    await setUpCash();
+    final walletId = (await actions.read.wallets.get()).single.id;
+    final category = await actions.categories.add(
+      'Transport',
+      CategoryType.expense,
+    );
+    EntryInput trip(String on) => EntryInput(
+      kind: EntryKind.expense,
+      occurredOn: CalendarDate.parse(on),
+      amount: e('76'),
+      walletId: walletId,
+      categoryId: category,
+    );
+    // The same weekday, three weeks in a row.
+    for (final on in ['2026-02-22', '2026-03-01', '2026-03-08']) {
+      await actions.entries.add([trip(on)]);
+    }
+    await start(tester, open: 'Menu');
+    await tap(tester, 'Settings');
+    expect(phone.planned, isEmpty);
+
+    phone.isAllowed = false;
+    await tap(tester, 'Remind me to log');
+    expect((await actions.read.profile.get())!.reminderTime, isNull);
+
+    phone.isAllowed = true;
+    await tap(tester, 'Remind me to log');
+    expect(phone.planned, hasLength(14));
+    expect(phone.planned.first.at, DateTime(2026, 3, 15, 22));
+    expect(
+      phone.planned.first.text,
+      'Nothing is logged today yet\n'
+      'Usual today and not logged: Transport',
+    );
+
+    await actions.entries.add([trip('2026-03-15')]);
+    await settle(tester);
+    expect(phone.planned.first.text, 'Logged today: 1');
+    expect(phone.planned.first.text, isNot(contains('76')));
+
+    await tap(tester, 'Remind me to log');
+    expect(phone.planned, isEmpty);
+  });
+
   testWidgets('Arabic runs from right to left and searches all spellings', (
     tester,
   ) async {
@@ -731,4 +785,15 @@ void main() {
     expect(find.text('قهوة · Cash'), findsOneWidget);
     expect(find.text('عيش · Cash'), findsNothing);
   });
+}
+
+final class _Phone implements Notifications {
+  bool isAllowed = true;
+  List<Reminder> planned = const [];
+
+  @override
+  Future<bool> ask() async => isAllowed;
+
+  @override
+  Future<void> replace(List<Reminder> reminders) async => planned = reminders;
 }

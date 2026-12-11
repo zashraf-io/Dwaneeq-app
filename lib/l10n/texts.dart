@@ -1627,6 +1627,60 @@ abstract class Texts {
   /// **'It is after midnight. Which day are you logging?'**
   String get nightTitle;
 
+  /// No description provided for @reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening reminder'**
+  String get reminder;
+
+  /// No description provided for @reminderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to log'**
+  String get reminderOn;
+
+  /// No description provided for @reminderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One notification a day: what you logged, what is usual and missing, and what waits for you. It shows no amounts.'**
+  String get reminderHelp;
+
+  /// No description provided for @reminderNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for Dwaneeq in the phone\'s settings'**
+  String get reminderNotAllowed;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dwaneeq'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is logged today yet'**
+  String get reminderNothing;
+
+  /// No description provided for @reminderLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged today: {count}'**
+  String reminderLogged(String count);
+
+  /// No description provided for @reminderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual today and not logged: {names}'**
+  String reminderMissing(String names);
+
+  /// No description provided for @reminderDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you: {names}'**
+  String reminderDue(String names);
+
   /// No description provided for @foreignMoney.
   ///
   /// In en, this message translates to:

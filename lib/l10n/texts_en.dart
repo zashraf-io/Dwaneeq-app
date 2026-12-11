@@ -853,6 +853,41 @@ class TextsEn extends Texts {
   String get nightTitle => 'It is after midnight. Which day are you logging?';
 
   @override
+  String get reminder => 'Evening reminder';
+
+  @override
+  String get reminderOn => 'Remind me to log';
+
+  @override
+  String get reminderHelp =>
+      'One notification a day: what you logged, what is usual and missing, and what waits for you. It shows no amounts.';
+
+  @override
+  String get reminderNotAllowed =>
+      'Allow notifications for Dwaneeq in the phone\'s settings';
+
+  @override
+  String get reminderTitle => 'Dwaneeq';
+
+  @override
+  String get reminderNothing => 'Nothing is logged today yet';
+
+  @override
+  String reminderLogged(String count) {
+    return 'Logged today: $count';
+  }
+
+  @override
+  String reminderMissing(String names) {
+    return 'Usual today and not logged: $names';
+  }
+
+  @override
+  String reminderDue(String names) {
+    return 'Waiting for you: $names';
+  }
+
+  @override
   String get foreignMoney => 'Foreign money';
 
   @override

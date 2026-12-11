@@ -12,6 +12,7 @@ import '../../ui/problems.dart';
 import '../schedule/schedules_page.dart';
 import 'backup.dart';
 import 'manage_pages.dart';
+import 'reminder_panel.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -96,6 +97,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
+        ReminderPanel(profile: profile),
         Panel(
           title: texts.mainCurrency,
           children: [

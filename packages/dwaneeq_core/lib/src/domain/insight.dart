@@ -230,6 +230,26 @@ List<HeadsUp> findHeadsUps({
   return result;
 }
 
+/// The categories that are usual on the weekday of [day] and have no entry on
+/// it: those used on at least 3 of the 4 same weekdays before.
+List<String> missingUsuals({
+  required Iterable<Entry> entries,
+  required CategoryTree categories,
+  required CalendarDate day,
+}) {
+  final weeks = <String, Set<int>>{};
+  for (final entry in entries) {
+    final ago = day.daysSince(entry.occurredOn);
+    if (ago < 0 || ago > 28 || ago % 7 != 0) continue;
+    final id = categories.resolve(entry.categoryId)?.id;
+    if (id != null) (weeks[id] ??= {}).add(ago);
+  }
+  return [
+    for (final MapEntry(key: id, value: days) in weeks.entries)
+      if (!days.contains(0) && days.length >= 3) id,
+  ];
+}
+
 int _median(List<int> sorted) {
   final middle = sorted.length ~/ 2;
   return sorted.length.isOdd

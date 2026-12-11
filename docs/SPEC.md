@@ -1,6 +1,6 @@
 # Dwaneeq V2 specification
 
-Status: third draft, 11 December 2026. Phase 1 (core) is done. Phase 2 (the phone app) is in progress: every V1 section is back in its own style, rates are filled in automatically, and backup files work. Schedules, the text box and the reminder are next.
+Status: third draft, 11 December 2026. Phase 1 (core) is done. Phase 2 (the phone app) is built: every V1 section in its own style, automatic rates, backup files, schedules, the text box and the evening reminder. The owner is testing it. Shortcuts come in phase 5. Sync (phase 3) is next.
 
 This file is public with the repo. It must never contain real balances, names or entries. All examples are invented.
 
@@ -217,13 +217,22 @@ How a line is read:
 
 Nothing is saved until the user has seen the cards. A card is **highlighted for checking**, and must be confirmed, if it has:
 
-- no amount, more than one number, or an unknown currency;
-- words suggesting a refund, debt, repayment or transfer (`استرداد`, `مرتجع`, `سلف`, `تحويل`, `سحب`);
+- no amount, more than one number, a number with a unit (`2 كيلو`), an unknown currency, or a currency that no wallet has;
+- a date that does not exist, goes back in time, or is more than a month after the one above it, and a line with a word such as `امبارح`;
+- words that were income before, without `دخل`;
+- an entry that is already saved;
+- words suggesting a refund, debt, repayment or transfer (`استرداد`, `مرتجع`, `سلف`, `تحويل`, `سحب`, `فلوس`), unless the line is about a fee (`رسوم`);
 - an unusual amount: above 3 times or below a third of the typical amount for the same words, once there are 5 earlier uses. This catches 760 typed instead of 76.
 
 **Typos in words:** if a word is unknown, the app looks for a known one that differs by one letter (two for words of 8 letters or more). Swapped neighbouring letters count as one difference. Words under 4 letters must match exactly, because short words are too easily confused. A corrected match is shown as "Did you mean مواصلات?" and is never applied silently. If nothing matches, the category stays empty and the entry can still be saved.
 
 **Reliability must be measured, not assumed.** Before phase 2 ends, the reader is tested on the owner's real notes, locally. The target is that every wrong amount or date is highlighted, so none is saved unnoticed. If the target is missed, highlighting becomes stricter.
+
+**First measurement (11 December 2026):** on 166 real lines under 46 dates, every amount and date was read correctly, and 13 lines were highlighted.
+
+**Old notes:** a switch saves the cards as history without a wallet, so they count in reports and in no balance.
+
+**Repeated words:** when the user gives a card a category, other cards with the same words and no category get it too.
 
 ### Learning
 
@@ -238,7 +247,7 @@ No LLM is used. If one is added later, it is off by default, receives only the t
 - **Duplicates:** an entry with the same date, kind and amount, and the same category or text, triggers "Already logged. Add again?" It never blocks.
 - **After midnight:** between 00:00 and 04:00, the app asks "today or yesterday?" once per session.
 - **Drafts:** unsaved text survives closing the app.
-- **Evening reminder:** one optional notification at a chosen time lists what is logged and which usual items are missing.
+- **Evening reminder:** one optional notification at a chosen time tells how much is logged, which usual items are missing, and which scheduled items wait. An item is usual if its category was used on at least 3 of the last 4 same weekdays. The text has no amounts, because others can see a locked phone. Android cannot look into the data at that moment, so the next 14 evenings are planned again whenever something changes.
 
 ## 8. Scheduling
 
@@ -246,7 +255,7 @@ A schedule has a name, kind (expense, income or transfer), expected amount, wall
 
 - The expected amount is fixed, the last real amount, or the average of the last three. The default is the average.
 - A monthly item on day 29, 30 or 31 uses the last day of shorter months.
-- When due, it appears on the entry screen and as a notification. The user **confirms** the real amount, **postpones** or **skips**.
+- When due, it appears on Home, on the entry screen and in the evening reminder. The user **confirms** the real amount, **postpones** or **skips**.
 - Automatic saving is off by default and available only for fixed amounts. It happens the next time the app opens, with the due date as the entry date.
 - Several missed dates are listed separately, never merged.
 - Deleting a confirmed entry makes its date wait again. With automatic saving the date becomes skipped, otherwise the app would save the same entry again.

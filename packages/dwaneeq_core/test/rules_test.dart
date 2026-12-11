@@ -371,6 +371,34 @@ void main() {
       expect(lasts('36499'), 364);
     });
 
+    test('what is usual on a weekday and missing is found', () {
+      final categories = CategoryTree([
+        Category(id: 'bus', name: 'Bus', type: CategoryType.expense),
+        Category(id: 'tea', name: 'Tea', type: CategoryType.expense),
+      ]);
+      Entry on(String date, String category) =>
+          entry(EntryKind.expense, e('5'), on: date, category: category);
+      List<String> missing(List<Entry> entries) => missingUsuals(
+        entries: entries,
+        categories: categories,
+        day: day('2026-03-29'),
+      );
+      final usual = [
+        on('2026-03-08', 'bus'),
+        on('2026-03-15', 'bus'),
+        on('2026-03-22', 'bus'),
+        // Twice on one day is still one week.
+        on('2026-03-15', 'tea'),
+        on('2026-03-22', 'tea'),
+        on('2026-03-22', 'tea'),
+        // Another weekday, and too long ago.
+        on('2026-03-21', 'tea'),
+        on('2026-02-22', 'tea'),
+      ];
+      expect(missing(usual), ['bus']);
+      expect(missing([...usual, on('2026-03-29', 'bus')]), isEmpty);
+    });
+
     test('warns only when a category is far above its usual level', () {
       final tree = CategoryTree([
         Category(id: 'coffee', name: 'Coffee', type: CategoryType.expense),

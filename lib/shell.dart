@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/ledger.dart';
 import 'data/rates.dart';
+import 'data/reminders.dart';
 import 'data/section.dart';
 import 'features/add/add_screen.dart';
 import 'features/calculator/calculator_screen.dart';
@@ -35,7 +36,17 @@ class _ShellState extends ConsumerState<Shell> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _onOpen);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        // Another day may have started.
+        ref.invalidate(remindersProvider);
+        _onOpen();
+      },
+    );
+    ref.listenManual(remindersProvider, (_, reminders) {
+      if (reminders == null) return;
+      ref.read(notificationsProvider)?.replace(reminders);
+    }, fireImmediately: true);
     _onOpen();
   }
 

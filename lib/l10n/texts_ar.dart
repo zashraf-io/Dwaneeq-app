@@ -845,6 +845,40 @@ class TextsAr extends Texts {
   String get nightTitle => 'الساعة بعد منتصف الليل. تسجّل لأي يوم؟';
 
   @override
+  String get reminder => 'تذكير المساء';
+
+  @override
+  String get reminderOn => 'ذكّرني بالتسجيل';
+
+  @override
+  String get reminderHelp =>
+      'إشعار واحد في اليوم: ما سجّلته، والمعتاد الذي لم تسجّله، وما ينتظر تأكيدك. بدون أي مبالغ.';
+
+  @override
+  String get reminderNotAllowed => 'اسمح بإشعارات دوانيق من إعدادات الهاتف';
+
+  @override
+  String get reminderTitle => 'دوانيق';
+
+  @override
+  String get reminderNothing => 'لم تسجّل شيئًا اليوم بعد';
+
+  @override
+  String reminderLogged(String count) {
+    return 'سجّلت اليوم: $count';
+  }
+
+  @override
+  String reminderMissing(String names) {
+    return 'معتاد اليوم ولم تسجّله: $names';
+  }
+
+  @override
+  String reminderDue(String names) {
+    return 'في انتظار تأكيدك: $names';
+  }
+
+  @override
   String get foreignMoney => 'عملات أجنبية';
 
   @override

@@ -487,6 +487,36 @@
   "doubtDate": "Check the date",
   "doubtIncomplete": "Something is missing",
   "nightTitle": "It is after midnight. Which day are you logging?",
+  "reminder": "Evening reminder",
+  "reminderOn": "Remind me to log",
+  "reminderHelp": "One notification a day: what you logged, what is usual and missing, and what waits for you. It shows no amounts.",
+  "reminderNotAllowed": "Allow notifications for Dwaneeq in the phone's settings",
+  "reminderTitle": "Dwaneeq",
+  "reminderNothing": "Nothing is logged today yet",
+  "reminderLogged": "Logged today: {count}",
+  "@reminderLogged": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderMissing": "Usual today and not logged: {names}",
+  "@reminderMissing": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDue": "Waiting for you: {names}",
+  "@reminderDue": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "foreignMoney": "Foreign money",
   "foreignHelp": "Not counted above. Its value at the latest rate:",
   "lastsTitle": "How long will it last?",
