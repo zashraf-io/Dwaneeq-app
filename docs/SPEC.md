@@ -143,7 +143,7 @@ Gains are shown on their own line and are not part of income. Editing an older f
 
 ### Market rates
 
-The app gets one rate per currency per date from the free [currency-api](https://github.com/fawazahmed0/exchange-api), which needs no key, has a second address for when the first fails, and also has **past dates**. It looks for today's rates when it starts or comes back to the front, for the day of an entry while it is typed, and for every day that has an estimated entry. A request contains only the date. From phase 3, the daily job also saves the rates in Supabase, for devices that cannot reach the source.
+The app gets one rate per currency per date from the free [currency-api](https://github.com/fawazahmed0/exchange-api), which needs no key, has a second address for when the first fails, and also has **past dates**. It looks for today's rates when it starts or comes back to the front, for the day of an entry while it is typed, and for every day that has an estimated entry. A request contains only the date.
 
 Unconverted foreign money is valued at the latest rate and labelled as an estimate with the rate's date.
 
@@ -179,7 +179,7 @@ The app opens on this screen. It offers three ways to log: shortcuts, a form wit
 
 A shortcut stores a label, amount, kind, wallet, category and person. One tap saves with today's date and shows Undo. A long press changes the amount first. The app offers to create a shortcut after the same item has been logged 3 times in 30 days. Pinned shortcuts come first. The others are ordered by how often they are used on that weekday and at that hour.
 
-An Android home-screen widget shows the first four shortcuts.
+An Android home-screen widget shows the first four shortcuts and a button for a new entry. A tap opens the app, which saves and shows Undo.
 
 ### Form
 
@@ -299,7 +299,7 @@ If a category's spending this month is more than twice its usual level by the sa
 ### Reports
 
 - Income, spending and exchange gain per month
-- Spending by category and subcategory, person or wallet
+- Spending by category and subcategory, or person
 - Foreign income in its own currency and in base currency
 - Conversions: the rate received against the market rate, compared by destination wallet
 - Price history of repeated items, such as a daily ride
@@ -328,10 +328,9 @@ The menu has V1's sections. On the phone, the ones used every day are also in a 
 
 **Windows** uses the same code with a sidebar and wide layouts:
 
-- An editable table for bulk entry, with keyboard navigation and paste
+- Bulk entry by pasting lines into the text box, as on the phone. An editable table may come later
 - Bulk changes of category, person or wallet
 - A calendar of schedules
-- Reports with charts and details side by side
 
 **Targets:** the entry screen is usable within 2 seconds of a cold start on the owner's phone, saving takes under 100 ms, and lists stay smooth with 20,000 entries.
 
@@ -386,8 +385,8 @@ The same synced tables exist in SQLite (each device) and Postgres (Supabase).
 
 | Table | Where | Purpose |
 |---|---|---|
-| `exchange_rates` (`rate_on`, `currency`, `per_usd`) | Server, copied to devices | Readable by members, written only by the daily job |
-| `members` (`email`, `user_id`, `active`) | Server | Who may use the app |
+| `exchange_rates` (`rate_on`, `currency`, `per_usd`) | Device | Daily market rates, downloaded by each device |
+| `members` (`email`, `user_id`, `is_owner`, `active`) | Server | Who may use the app |
 | `applied_changes` (`user_id`, `change_id`, `applied_at`) | Server | Stops a repeated push from being applied twice. Kept 90 days |
 | `app_config` | Server | Oldest version allowed to sync |
 | `outbox`, `sync_state`, `drafts` | Device | Waiting changes, last sync position, unsaved text |
@@ -403,7 +402,7 @@ The same synced tables exist in SQLite (each device) and Postgres (Supabase).
 
 Each device, phone or PC, has the user's full data in its own SQLite file. Screens read only from SQLite, so the PC works offline exactly as the phone does.
 
-**Saving:** the row and an `outbox` item with a unique `change_id` are written in one SQLite transaction. All rows of one group are in the same outbox item. An import or a large merge can make an item with thousands of rows, so pushing must be able to send one item in parts.
+**Saving:** the row and an `outbox` item with a unique `change_id` are written in one SQLite transaction. All rows of one group are in the same outbox item. One item is never split, so an import is one large push. The server function may run for 60 seconds for this.
 
 **Pushing:** the device sends a batch of changes, in order, to one server function. In one transaction, the function:
 
@@ -420,19 +419,19 @@ Each device, phone or PC, has the user's full data in its own SQLite file. Scree
 - **Edit against delete:** delete wins. Undoing a delete is a separate `restore` change.
 - **The same bill confirmed on two devices:** the event id is made from the schedule id and due date (UUID v5), and the entry id from the event id. Both devices therefore produce the same entry, not two.
 
-**When it runs:** at app start, a few seconds after a save, when the connection returns, and on request. Failures are retried with growing delays. Settings shows the last sync time and the number of waiting changes. A change that the server rejects stays visible with its reason and does not block unrelated changes.
+**When it runs:** when the app opens, a few seconds after a save, every 5 minutes while it is open, and on request. Failures are retried with growing delays. Settings shows the last sync time and the number of waiting changes. A change that the server rejects stays visible with its reason and does not block unrelated changes. The user can send it again or give it up, and the device then takes the server's version.
 
 **Versions:** while older apps are supported, server changes only add things. Below the oldest supported version, the app keeps working locally, stops syncing and asks for an update.
 
 ## 13. Accounts and security
 
-- **Sign-in** is with Google only. Android uses the native flow. Windows opens the browser and returns to the app (OAuth with PKCE).
+- **Sign-in** is with Google only. Android uses the native flow. Windows opens the browser and returns to the app at `http://localhost:43110/` (OAuth with PKCE).
 - **Before the first sign-in,** the app can be used locally. Signing in uploads that data. If the account already has data, the app explains this and asks before combining them.
 - **After sign-in,** the app opens offline. An expired session pauses sync and never blocks the app.
 - **Local files:** each account has its own database file. Signing out warns about unsynced changes, then removes the file.
 - **Invite only:** row-level security on every user table requires that the row belongs to the signed-in user *and* that the user is an active member. Someone who is not invited may be able to sign in, but can read and write nothing.
 - **Keys:** the app holds only Supabase's public key. The service key and database password exist only as GitHub secrets in the backups repo.
-- **Device:** login tokens go in the system's secure storage. A fingerprint or PIN lock is optional. Android's automatic backup is turned off, so an old database cannot be restored over a synced one. The local database is not encrypted in V2.0.
+- **Device:** login tokens go in the system's secure storage. A fingerprint or PIN lock may come later. Android's automatic backup is turned off, so an old database cannot be restored over a synced one. The local database is not encrypted in V2.0.
 - **Privacy:** the server's owner can technically read users' data. Friends must be told before joining. Users can export everything and delete their account. Deleted data remains in encrypted backups until they expire.
 - **Signing key:** the Android signing key is kept outside the repo in two safe places. Without it, updates cannot be installed over the app.
 
@@ -465,16 +464,16 @@ CSV is for export only, in UTF-8 with a byte order mark so Excel shows Arabic co
 
 Supabase's Postgres is the **live** database that devices sync with. The backup is an **old copy** of it for disasters, and nothing in the app reads it. GitHub cannot replace Postgres: it has no per-user access rules, no safe way for several devices to write at once, and it keeps deleted data in its history.
 
-One backup covers the whole server: all users' data, accounts, members and exchange rates. It is not a per-user backup. For that, each user exports a file from the app.
+One backup covers the whole server: all users' data, accounts and members. It is not a per-user backup. For that, each user exports a file from the app.
 
 The private repo `dwaneeq-backups` runs GitHub Actions, scheduled away from the start of the hour, when delays are more likely.
 
 | When | Job |
 |---|---|
-| Daily | Fetch exchange rates and write them to Supabase. This also gives the project daily activity |
-| Weekly | Dump the database, encrypt it with a public key and commit the file |
+| Daily | Make one small request, so Supabase sees activity and does not pause the project |
+| Weekly | Dump the database, encrypt it with a public key (`age`) and save it as a release of that repo |
 
-This repo stays private although its files are encrypted. Otherwise anyone could keep a copy and open it if the key ever leaked. The decryption key is never on GitHub and is kept in two safe places. Backups older than 12 months are removed, including from git history. Restoring into an empty project, including each user getting their own data after signing in, is tested before friends join, and every 6 months after that. GitHub's failure emails must be on.
+This repo stays private although its files are encrypted. Otherwise anyone could keep a copy and open it if the key ever leaked. The decryption key is never on GitHub and is kept in two safe places. Backups older than 12 months are deleted. They are never in git history. Restoring into an empty project, including each user getting their own data after signing in, is tested before friends join, and every 6 months after that. GitHub's failure emails must be on.
 
 ## 15. Code structure
 
@@ -514,7 +513,7 @@ Three rules prevent V1's main structural problem, where screens, calculations an
 | Repo | Visibility | Contents |
 |---|---|---|
 | `dwaneeq-app` | Public | Code, this spec, releases |
-| `dwaneeq-backups` | Private, always | Encrypted backups, daily rates job |
+| `dwaneeq-backups` | Private, always | Encrypted backups |
 | `Dwaneeq` (V1) | Public | Archived when V2 replaces it |
 
 Because the code is public:
@@ -542,23 +541,22 @@ Rules for either option:
 
 ### Releases and updates
 
-The apps are not in a store, so they update themselves from the Releases page of the public `dwaneeq-app` repo. Each release holds the built apps and a version file.
+The apps are not in a store. Each version is on the Releases page of the public `dwaneeq-app` repo.
 
-**Publishing:** pushing a version tag starts a GitHub Action that runs all tests, builds the Android APK and the Windows installer, signs them, and publishes them with the version file. The version file lists the version, what changed, download links and file hashes, and is itself signed.
+**Publishing:** pushing a version tag starts a GitHub Action that runs all tests, builds and signs the Android APK, and builds the Windows app as a zip file. The release is a draft until the owner publishes it.
 
 **Updating:**
 
-1. The app checks the version file at most once a day when online, or on request.
-2. It shows "Version 2.1 is available" with the changes. The user can choose later.
-3. It downloads the file, then checks the version file's signature and the file's hash.
-4. The user confirms the installation.
-   - **Android** always shows its own install screen. The first time, the user must allow Dwaneeq to install apps. Android accepts an update only if it is signed with the same key.
-   - **Windows** closes the app, runs the installer for the current user without administrator rights, and reopens the app.
-5. Before changing the local database's structure, the new version makes a copy of it. If the change fails, the copy is restored and the error is shown.
+1. The app asks GitHub for the newest version when it opens, or on request.
+2. If there is one, Home and Settings show a button that opens the Releases page in the browser. The address is fixed in the app.
+3. The user downloads and installs it. Android accepts an update only if it is signed with the same key. On Windows the new folder replaces the old one, and the data is not in that folder.
+4. Before changing the local database's structure, the new version makes a copy of it. If the change fails, the copy is restored and the error is shown.
 
-Updates are never forced. An app older than the oldest supported version keeps working offline and only stops syncing. Windows may show a warning for the installer because it has no paid certificate.
+The app does not download or install anything by itself. This needs no second signing key and no permission to install apps. A Windows installer can be added later.
 
-The signing keys are stored as GitHub secrets in `dwaneeq-app` and in two safe places outside GitHub. If the app is later published on Google Play, the store handles Android updates and this updater is removed from that build.
+Updates are never forced. An app older than the oldest supported version keeps working offline and only stops syncing. Windows may show a warning because the app has no paid certificate.
+
+The Android signing key is a GitHub secret in `dwaneeq-app` and in two safe places outside GitHub. On the owner's PC its passwords are in `android/key.properties`, which git ignores.
 
 ## 16. Tests
 
@@ -582,7 +580,7 @@ Every push runs formatting, analysis and all tests.
 - **Accounting:** for random sequences of entries, everything the user owns must equal opening balances plus income, upward corrections and exchange gains, minus spending. Transfers and debts add nothing. The worked examples in this file are tests too.
 - **Sync:** two simulated devices go through random edits, deletes, lost replies, repeated pushes and offline periods. They must end with identical data and no lost or doubled entries.
 - **Security:** a second user, a non-member and a signed-out client can read and write none of the first user's data.
-- **Updates:** a file with a wrong hash or signature is refused, and a failed database change restores the copy.
+- **Updates:** only a higher version is offered, and a failed database change restores the copy.
 - **Text reading:** the repo contains invented examples only, including typos and unusual amounts. Real notes are measured locally and never committed.
 - **Suggestions:** learn from the older 70% of entries and predict the newer 30%. Report how many fields were filled and how many were right.
 - **Import:** export, import into another account and compare. Import the same file twice. Import a damaged file.
@@ -596,8 +594,8 @@ Each phase ends with something that can be checked. The next one starts only whe
 | **0. Setup** | Public repo with its safety checks, Flutter project, automatic tests, signing key | An empty app installs on the phone and opens on Windows |
 | **1. Core** | `domain`, SQLite, backup file format, V1 importer | V1 data imports, and monthly totals match V1 apart from the listed exclusions |
 | **2. Phone, offline** | First setup, Add, Home, History, wallets, transfers, automatic rates, reports, people, categories, schedules, reminder, import/export | **The owner stops using phone notes for 2 weeks** |
-| **3. Sync** | Supabase, Google sign-in, sync, rates in Supabase, encrypted backups, Android self-update | All sync and security tests pass, and a backup is restored successfully |
-| **4. Windows** | Wide layouts, bulk entry, schedule calendar, installer with self-update | A month is reviewed and corrected on the desktop, and the changes appear on the phone |
+| **3. Sync** | Supabase, Google sign-in, sync, encrypted backups, update check | All sync and security tests pass, and a backup is restored successfully |
+| **4. Windows** | Wide layout, bulk changes, schedule calendar, zip file | A month is reviewed and corrected on the desktop, and the changes appear on the phone |
 | **5. Insight** | More reports (subcategories, conversions, price history), shortcut and schedule suggestions, home-screen widget | Figures match hand-checked examples |
 | **6. Friends** | Invitations, privacy note, account deletion | After 2–4 weeks of the owner's use without lost or doubled entries, 2–3 friends join |
 
@@ -610,10 +608,10 @@ Free-plan facts were checked on 11 December 2026 and can change.
 | Risk | Response |
 |---|---|
 | Sync loses or doubles entries | The rules in section 12, simulated-device tests, backups, and a trial by the owner alone |
-| Supabase pauses free projects after 1 week of inactivity | Daily job and daily use. If it still pauses, devices keep working and the project can be restored |
+| Supabase pauses free projects after 1 week of inactivity | Daily request and daily use. If it still pauses, devices keep working and the project can be restored |
 | Supabase's free plan has no automatic backups | Weekly encrypted dump, plus a full copy on every device |
 | Supabase's free plan is limited to 500 MB | Expected use is a few MB per user per year |
-| GitHub disables scheduled jobs in public repos after 60 days without activity, and can delay or drop runs | The daily and weekly jobs are in the private `dwaneeq-backups` repo. A missed day is filled in later, because the rate source has past dates |
+| GitHub disables scheduled jobs in public repos after 60 days without activity, and can delay or drop runs | Both jobs are in the private `dwaneeq-backups` repo |
 | The rate service changes or stops | Only one function reads it. Saved rates stay usable, and a rate can always be typed |
 | Android's developer verification is planned to expand worldwide in 2027 | Before phase 6, check the announced free account for limited distribution (up to 20 devices) |
 | Google Play needs 12 testers for 14 days, and probably a registration fee | Not needed for V2.0 |

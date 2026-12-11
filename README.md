@@ -2,7 +2,7 @@
 
 An offline-first personal finance app for Android and Windows, in Arabic and English. It is made for irregular income, many small daily purchases and money spread over several wallets.
 
-**Status:** early development. The phone screens work, but the app is still being tested. The full plan is in [docs/SPEC.md](docs/SPEC.md).
+**Status:** early development. Everything in the plan's phases has a first version, but sync is still being tested. The full plan is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Build
 
@@ -20,6 +20,16 @@ After cloning, turn on the check that stops private files from being committed:
 ```
 git config core.hooksPath .githooks
 ```
+
+## Use your own server
+
+Sync needs a free [Supabase](https://supabase.com) project with Google sign-in. Run the file in `supabase/migrations` in its SQL Editor, then add yourself as the owner:
+
+```
+insert into public.members (email, is_owner) values ('you@example.com', true);
+```
+
+Put the project's address, public key and Google web client ID in `lib/data/server_config.dart`, and add `http://localhost:43110/` to the project's redirect URLs. The server's tests run without any account: `cd supabase/tests && npm ci && npm test`.
 
 ## Licence
 
