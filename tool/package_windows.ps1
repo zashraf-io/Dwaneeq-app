@@ -6,10 +6,32 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 Set-Location $root
 
-# Plugins print notes on the error stream, such as local_auth's "Nuget.exe not
-# found". Only the exit code says whether the build failed.
-cmd /c "flutter build windows --release 2>&1"
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+# On GitHub, an error is also shown on the run's page, where it can be read
+# without signing in.
+function Stop-WithError([string]$Title, [string]$Text) {
+    if ($env:GITHUB_ACTIONS) {
+        $message = $Text.Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A')
+        Write-Output "::error title=$Title::$message"
+    }
+    Write-Error "$Title`n$Text" -ErrorAction Continue
+    exit 1
+}
+trap { Stop-WithError 'Packaging failed' "$_`n$($_.InvocationInfo.PositionMessage)" }
+
+# Runs a program and shows what it printed. Plugins print notes on the error
+# stream, such as local_auth's "Nuget.exe not found", so only the exit code
+# says whether it failed.
+function Invoke-Logged([string]$Title, [scriptblock]$Command) {
+    $ErrorActionPreference = 'Continue'
+    $lines = @(& $Command 2>&1 | ForEach-Object { "$_" })
+    $code = $LASTEXITCODE
+    $lines | ForEach-Object { Write-Host $_ }
+    if ($code -ne 0) {
+        Stop-WithError $Title (($lines | Select-Object -Last 30) -join "`n")
+    }
+}
+
+Invoke-Logged 'Windows build failed' { flutter build windows --release }
 $release = Join-Path $root 'build\windows\x64\runner\Release'
 
 # Not every PC has these parts of Visual C++, so the app brings its own.
@@ -31,15 +53,20 @@ Copy-Item $release $folder -Recurse
 Compress-Archive -Path $folder -DestinationPath $zip -Force
 
 $iscc = @(
-    (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
-    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-    "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
-    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $iscc) { throw 'Inno Setup 6 is not installed.' }
-& $iscc /Q "/DAppVersion=$version" "/DSourceDir=$release" "/DOutputDir=$out" `
-    (Join-Path $root 'windows\installer\dwaneeq.iss')
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+    foreach ($folder in ${env:ProgramFiles(x86)}, $env:ProgramFiles, "$env:LOCALAPPDATA\Programs") {
+        if ($folder) {
+            (Get-ChildItem "$folder\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue |
+                Sort-Object FullName | Select-Object -Last 1).FullName
+        }
+    }
+) | Where-Object { $_ } | Select-Object -First 1
+if (-not $iscc) { throw 'Inno Setup is not installed.' }
+Write-Host "Inno Setup: $iscc"
+$script = Join-Path $root 'windows\installer\dwaneeq.iss'
+Invoke-Logged 'Installer build failed' {
+    & $iscc /Q "/DAppVersion=$version" "/DSourceDir=$release" "/DOutputDir=$out" $script
+}
 $setup = Join-Path $out "Dwaneeq-$version-setup.exe"
 
 # The app checks a downloaded update against this file. The Android job may
