@@ -1,0 +1,8 @@
+{
+  "name": "dwaneeq-server-tests",
+  "private": true,
+  "type": "module",
+  "description": "Runs the server's SQL in a real Postgres without installing one.",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.3" }
+}
