@@ -43,6 +43,9 @@ jobs:
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+          # The machine's newest Java is too new for this Gradle.
+          test -n "$JAVA_HOME_17_X64"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
       - run: flutter pub get --enforce-lockfile
       - run: flutter test
       - name: Test the server and sync
