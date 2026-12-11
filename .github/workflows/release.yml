@@ -23,7 +23,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check that the tag is the app's version
-        run: grep -q "^version: ${TAG#v}+" pubspec.yaml
+        run: |
+          grep -q "^version: ${TAG#v}+" pubspec.yaml
       # Android installs an update only if its build number (after the +) is
       # higher than the installed one's.
       - name: Check that the build number went up
