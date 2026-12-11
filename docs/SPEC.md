@@ -1,6 +1,6 @@
 # Dwaneeq V2 specification
 
-Status: third draft, 11 December 2026. Phase 1 (core) is in progress; the app has no screens yet.
+Status: third draft, 11 December 2026. Phase 1 (core) is done. Phase 2 (the phone app) is next; the app has no screens yet.
 
 This file is public with the repo. It must never contain real balances, names or entries. All examples are invented.
 
@@ -385,7 +385,7 @@ The same synced tables exist in SQLite (each device) and Postgres (Supabase).
 
 Each device, phone or PC, has the user's full data in its own SQLite file. Screens read only from SQLite, so the PC works offline exactly as the phone does.
 
-**Saving:** the row and an `outbox` item with a unique `change_id` are written in one SQLite transaction. All rows of one group are in the same outbox item.
+**Saving:** the row and an `outbox` item with a unique `change_id` are written in one SQLite transaction. All rows of one group are in the same outbox item. An import or a large merge can make an item with thousands of rows, so pushing must be able to send one item in parts.
 
 **Pushing:** the device sends a batch of changes, in order, to one server function. In one transaction, the function:
 
@@ -424,8 +424,9 @@ Each device, phone or PC, has the user's full data in its own SQLite file. Scree
 
 This is one JSON file with a format version, the source account's id and all synced tables. Money stays in whole minor units. The file is not encrypted, and the app says so when exporting.
 
-**Import** shows a preview (new, already present, invalid) before writing, then writes everything or nothing.
+**Import** shows a preview (new, already present, invalid) before writing, then writes everything or nothing. If any row is invalid, nothing is written.
 
+- **A new device that was not set up:** everything is restored as it was, including settings.
 - **Same account:** ids are kept. Existing rows are skipped, and deleted rows stay deleted.
 - **Another account:** each new id is made from the target account and the old id (UUID v5), and all references follow. Importing the file again creates nothing new.
 
@@ -480,7 +481,7 @@ dwaneeq-app/
       actions/   add entry, transfer, confirm bill, correct balance...
       data/      SQLite, sync, import/export
   supabase/      migrations and database tests
-  tool/          V1 importer, suggestion measurement
+  tool/          safety checks (the V1 importer is in packages/dwaneeq_core/tool)
   test/
 ```
 

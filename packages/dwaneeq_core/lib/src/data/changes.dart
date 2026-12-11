@@ -15,6 +15,10 @@ String newId() => _uuid.v4();
 /// The same id on every device for the same [name] under [parentId].
 String derivedId(String parentId, String name) => _uuid.v5(parentId, name);
 
+/// [dueOn] is written as `yyyy-mm-dd`.
+String eventIdOf(String scheduleId, String dueOn) =>
+    derivedId(scheduleId, dueOn);
+
 /// Writes synced rows. Every write is stored together with the outbox item
 /// that will send it to the server, or not at all.
 final class ChangeWriter {
@@ -78,6 +82,22 @@ final class Change {
   ) async {
     await _database.into(table).insert(row);
     final values = _valuesOf(row);
+    _log('insert', table, values.remove('id')! as String, values);
+  }
+
+  /// Adds a row from an import, given as values by column name.
+  Future<void> insertValues(
+    TableInfo<Table, Object?> table,
+    Map<String, Object?> row,
+  ) async {
+    final places = List.filled(row.length, '?').join(', ');
+    await _database.customInsert(
+      'INSERT INTO ${table.actualTableName} (${row.keys.join(', ')}) '
+      'VALUES ($places)',
+      variables: [for (final value in row.values) Variable(_raw(value))],
+      updates: {table},
+    );
+    final values = {...row};
     _log('insert', table, values.remove('id')! as String, values);
   }
 

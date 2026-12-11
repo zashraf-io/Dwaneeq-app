@@ -1,5 +1,6 @@
 import '../data/database.dart';
 import '../data/reader.dart';
+import 'backup_actions.dart';
 import 'category_actions.dart';
 import 'context.dart';
 import 'entry_actions.dart';
@@ -26,6 +27,7 @@ final class Actions {
   late final rates = RateActions(_context);
   late final entries = EntryActions(_context, rates);
   late final schedules = ScheduleActions(_context, entries);
+  late final backup = BackupActions(_context);
 
   /// Saves several actions as one. For example, a category that is created
   /// while logging is not kept if the entry is refused.

@@ -48,23 +48,13 @@ final class Reader {
       (row) => OrderingTerm(expression: row.createdAt),
       (row) => OrderingTerm(expression: row.id),
     ]),
-    _walletsOf,
+    walletsOf,
   );
 
   Query<List<Category>> get categories => Query._of(
     _live(_database.categories)
       ..orderBy([(row) => OrderingTerm(expression: row.name)]),
-    (rows) => [
-      for (final row in rows)
-        Category(
-          id: row.id,
-          name: row.name,
-          type: row.type,
-          parentId: row.parentId,
-          mergedIntoId: row.mergedIntoId,
-          isArchived: row.archivedAt != null,
-        ),
-    ],
+    categoriesOf,
   );
 
   Query<List<Person>> get people => Query._of(
@@ -101,41 +91,13 @@ final class Reader {
   Query<List<Schedule>> get schedules => Query._of(
     _live(_database.schedules)
       ..orderBy([(row) => OrderingTerm(expression: row.createdAt)]),
-    (rows) => [
-      for (final row in rows)
-        Schedule(
-          id: row.id,
-          name: row.name,
-          kind: row.kind,
-          amount: Money(row.amountMinor, row.currency),
-          amountMode: row.amountMode,
-          startOn: row.startOn,
-          every: row.everyN,
-          unit: row.unit,
-          endOn: row.endOn,
-          walletId: row.walletId,
-          toWalletId: row.toWalletId,
-          categoryId: row.categoryId,
-          personId: row.personId,
-          autoSave: row.autoSave,
-        ),
-    ],
+    (rows) => rows.map(scheduleOf).toList(),
   );
 
   Query<List<ScheduleEvent>> get scheduleEvents => Query._of(
     _live(_database.scheduleEvents)
       ..orderBy([(row) => OrderingTerm(expression: row.dueOn)]),
-    (rows) => [
-      for (final row in rows)
-        ScheduleEvent(
-          id: row.id,
-          scheduleId: row.scheduleId,
-          dueOn: row.dueOn,
-          status: row.status,
-          postponedTo: row.postponedTo,
-          entryId: row.entryId,
-        ),
-    ],
+    (rows) => rows.map(scheduleEventOf).toList(),
   );
 }
 
@@ -147,7 +109,7 @@ Profile _profileOf(ProfileRow row) => Profile(
   headsUpOn: row.headsUpOn,
 );
 
-List<Wallet> _walletsOf(List<WalletRow> rows) {
+List<Wallet> walletsOf(List<WalletRow> rows) {
   // Two devices can each choose a default before they sync. The latest wins,
   // and a choice that was never synced is the latest.
   final candidates = rows.where((row) => row.isDefault).toList()
@@ -171,6 +133,44 @@ List<Wallet> _walletsOf(List<WalletRow> rows) {
       ),
   ];
 }
+
+List<Category> categoriesOf(List<CategoryRow> rows) => [
+  for (final row in rows)
+    Category(
+      id: row.id,
+      name: row.name,
+      type: row.type,
+      parentId: row.parentId,
+      mergedIntoId: row.mergedIntoId,
+      isArchived: row.archivedAt != null,
+    ),
+];
+
+Schedule scheduleOf(ScheduleRow row) => Schedule(
+  id: row.id,
+  name: row.name,
+  kind: row.kind,
+  amount: Money(row.amountMinor, row.currency),
+  amountMode: row.amountMode,
+  startOn: row.startOn,
+  every: row.everyN,
+  unit: row.unit,
+  endOn: row.endOn,
+  walletId: row.walletId,
+  toWalletId: row.toWalletId,
+  categoryId: row.categoryId,
+  personId: row.personId,
+  autoSave: row.autoSave,
+);
+
+ScheduleEvent scheduleEventOf(ScheduleEventRow row) => ScheduleEvent(
+  id: row.id,
+  scheduleId: row.scheduleId,
+  dueOn: row.dueOn,
+  status: row.status,
+  postponedTo: row.postponedTo,
+  entryId: row.entryId,
+);
 
 Entry entryOf(EntryRow row) => Entry(
   id: row.id,

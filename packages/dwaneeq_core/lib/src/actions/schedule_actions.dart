@@ -141,7 +141,7 @@ final class ScheduleActions {
   /// entry.
   Future<void> reset(String scheduleId, CalendarDate dueOn) =>
       _context.change((change) async {
-        final id = _eventId(scheduleId, dueOn);
+        final id = eventIdOf(scheduleId, '$dueOn');
         final events = await _context.read.scheduleEvents.get();
         final event = events.find((event) => event.id == id);
         if (event.status == ScheduleEventStatus.confirmed) {
@@ -190,13 +190,10 @@ final class ScheduleActions {
   Future<Schedule> _find(String id) async =>
       (await _context.read.schedules.get()).find((s) => s.id == id);
 
-  String _eventId(String scheduleId, CalendarDate dueOn) =>
-      derivedId(scheduleId, '$dueOn');
-
   /// The id of the event for [dueOn], which must still be waiting.
   Future<String> _waitingEvent(String scheduleId, CalendarDate dueOn) async {
     final schedule = await _find(scheduleId);
-    final id = _eventId(scheduleId, dueOn);
+    final id = eventIdOf(scheduleId, '$dueOn');
     final isPlanned = schedule.dueDates(until: dueOn).contains(dueOn);
     final isDone = (await _context.read.scheduleEvents.get()).any(
       (event) =>
