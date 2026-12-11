@@ -55,6 +55,41 @@ final class Category {
   final bool isArchived;
 }
 
+final class Person {
+  Person({
+    required this.id,
+    required this.name,
+    this.aliases = const [],
+    this.isArchived = false,
+  });
+
+  final String id;
+  final String name;
+
+  /// Other spellings of the name.
+  final List<String> aliases;
+  final bool isArchived;
+}
+
+/// The user's own settings.
+final class Profile {
+  Profile({
+    required this.id,
+    required this.baseCurrency,
+    required this.language,
+    this.reminderTime,
+    this.headsUpOn = true,
+  });
+
+  final String id;
+  final Currency baseCurrency;
+  final String language;
+
+  /// Local time as `hh:mm`, or null when the evening reminder is off.
+  final String? reminderTime;
+  final bool headsUpOn;
+}
+
 enum EntryKind {
   expense,
   income,

@@ -16,6 +16,8 @@ enum EntryProblem {
   categoryUnknown,
   categoryTypeWrong,
   personMissing,
+  personUnknown,
+  refundOfUnknown,
   baseValueMissing,
   baseValueWrong,
 }

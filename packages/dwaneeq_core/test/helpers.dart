@@ -64,3 +64,20 @@ Entry entry(
     source: source,
   );
 }
+
+/// Sets up a new user whose only wallet is Cash with 1,000 EGP. Returns its id.
+Future<String> startWithCash(Actions actions) async {
+  await actions.profile.setUp(
+    baseCurrency: egp,
+    language: 'en',
+    wallets: [
+      WalletInput(
+        name: 'Cash',
+        type: WalletType.cash,
+        opening: e('1000'),
+        openingDate: day('2026-01-01'),
+      ),
+    ],
+  );
+  return (await actions.read.wallets.get()).single.id;
+}

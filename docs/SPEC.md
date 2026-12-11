@@ -245,6 +245,8 @@ A schedule has a name, kind (expense, income or transfer), expected amount, wall
 - When due, it appears on the entry screen and as a notification. The user **confirms** the real amount, **postpones** or **skips**.
 - Automatic saving is off by default and available only for fixed amounts. It happens the next time the app opens, with the due date as the entry date.
 - Several missed dates are listed separately, never merged.
+- Deleting a confirmed entry makes its date wait again. With automatic saving the date becomes skipped, otherwise the app would save the same entry again.
+- Changing the repeat rule needs a start date after every date already confirmed or skipped, so paid bills are not asked for again.
 - The app may notice similar entries at regular intervals and offer to schedule them.
 
 ## 9. Spending insight
@@ -338,8 +340,8 @@ The same synced tables exist in SQLite (each device) and Postgres (Supabase).
 | `categories` | `name`, `type` (expense, income), `parent_id`, `merged_into_id`, `archived_at` |
 | `people` | `name`, `aliases`, `archived_at` |
 | `entries` | See below |
-| `shortcuts` | `label`, `kind`, `amount_minor`, `wallet_id`, `category_id`, `person_id`, `is_pinned`, `sort_order` |
-| `schedules` | `name`, `kind`, `amount_minor`, `amount_mode` (fixed, last, average), `wallet_id`, `to_wallet_id`, `category_id`, `person_id`, `start_on`, `every_n`, `unit` (day, week, month), `end_on`, `auto_save` |
+| `shortcuts` | `label`, `kind`, `currency`, `amount_minor`, `wallet_id`, `category_id`, `person_id`, `is_pinned`, `sort_order` |
+| `schedules` | `name`, `kind`, `currency`, `amount_minor`, `amount_mode` (fixed, last, average), `wallet_id`, `to_wallet_id`, `category_id`, `person_id`, `start_on`, `every_n`, `unit` (day, week, month), `end_on`, `auto_save` |
 | `schedule_events` | `schedule_id`, `due_on`, `status` (confirmed, skipped, postponed), `postponed_to`, `entry_id`. Created only when the user or automatic saving acts |
 | `wishes` | `name`, `price_minor`, `currency`, `done_at` |
 
@@ -351,7 +353,7 @@ The same synced tables exist in SQLite (each device) and Postgres (Supabase).
 | `occurred_on` | Date |
 | `wallet_id` | Empty only for the two `forgiven` kinds and for report-only imports |
 | `currency`, `amount_minor` | Above zero. The currency matches the wallet's |
-| `to_wallet_id`, `to_amount_minor` | Transfers only |
+| `to_wallet_id`, `to_currency`, `to_amount_minor` | Transfers only |
 | `category_id`, `person_id` | Optional |
 | `rate` | Base currency per 1 unit, as an exact decimal (`numeric` in Postgres, text in SQLite). For conversions, this is the market rate kept for comparison |
 | `rate_source` | `user`, `market` or `estimate` |
@@ -374,7 +376,7 @@ The same synced tables exist in SQLite (each device) and Postgres (Supabase).
 
 ### Constraints
 
-- References between tables use (`user_id`, `id`) on the server, so a row can never point to another user's data.
+- References between tables use (`user_id`, `id`) on the server, so a row can never point to another user's data. SQLite has no such references, because sync can bring a row before the one it points to. The actions check them instead.
 - Category names are **not** unique in the database. Two offline devices may create the same name, and rejecting one would break sync. The app prevents duplicates on one device and offers a merge when sync brings one.
 - If sync produces two default wallets, the most recently updated one wins.
 - `entries` is indexed by (`user_id`, `occurred_on`), and every synced table by (`user_id`, `server_seq`).

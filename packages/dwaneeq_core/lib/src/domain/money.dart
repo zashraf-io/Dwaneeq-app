@@ -109,6 +109,22 @@ final class Rate {
     return Rate._(unscaled, fraction.length);
   }
 
+  /// How many [to] one [from] is worth, when both are given as units per one
+  /// US dollar. Keeps ten decimals.
+  factory Rate.between({required Rate from, required Rate to}) {
+    const decimals = 10;
+    final value =
+        (to._unscaled * _pow10(from._scale + decimals)) ~/
+        (from._unscaled * _pow10(to._scale));
+    final digits = value.toString().padLeft(decimals + 1, '0');
+    final point = digits.length - decimals;
+    return Rate.parse(
+      '${digits.substring(0, point)}.${digits.substring(point)}',
+    );
+  }
+
+  static final one = Rate._(BigInt.one, 0);
+
   final BigInt _unscaled;
   final int _scale;
 

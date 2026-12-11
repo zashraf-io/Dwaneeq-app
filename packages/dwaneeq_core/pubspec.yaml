@@ -9,5 +9,11 @@ environment:
 resolution: workspace
 
 dev_dependencies:
+  build_runner: ^2.15.1
+  drift_dev: ^2.31.0
   lints: any
   test: any
+dependencies:
+  drift: ^2.31.0
+  sqlite3: ^2.9.4
+  uuid: ^4.7.0
