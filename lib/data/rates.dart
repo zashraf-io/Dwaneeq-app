@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'account.dart';
 import 'ledger.dart';
 
 /// Gets every currency's rate on one day. Null if it cannot be reached or has
@@ -13,11 +14,32 @@ typedef RateSourceOfDay = Future<List<MarketRate>?> Function(CalendarDate date);
 
 final rateSourceProvider = Provider<RateSourceOfDay>((ref) => downloadRates);
 
+/// Gets the whole days of [days] that the Dwaneeq server has. Null when not
+/// signed in or the server cannot be reached.
+typedef ServerRates =
+    Future<Map<CalendarDate, List<MarketRate>>?> Function(
+      List<CalendarDate> days,
+    );
+
+final serverRatesProvider = Provider<ServerRates>(
+  (ref) => (days) async {
+    // Read at each call: signing in or out does not build the keeper again.
+    final functions = ref.read(accountKeeperProvider)?.functions;
+    if (functions == null) return null;
+    try {
+      return await functions.marketRates(days);
+    } on ServerException {
+      return null;
+    }
+  },
+);
+
 final rateKeeperProvider = Provider<RateKeeper>(
   (ref) => RateKeeper(
     ref.watch(actionsProvider).rates,
     ref.watch(rateSourceProvider),
     ref.watch(clockProvider),
+    fromServer: ref.watch(serverRatesProvider),
   ),
 );
 
@@ -46,19 +68,38 @@ final rateForProvider = StreamProvider.autoDispose
       yield (found: await saved(), isFinal: true);
     });
 
-/// Keeps the saved rates complete without being asked.
+/// Keeps the saved rates complete without being asked. Rates come from the
+/// Dwaneeq server first, so every device has the same ones, and from the
+/// public source when the server does not have them.
 final class RateKeeper {
-  RateKeeper(this._rates, this._source, this._now);
+  RateKeeper(this._rates, this._source, this._now, {ServerRates? fromServer})
+    : _fromServer = fromServer;
 
   final RateActions _rates;
   final RateSourceOfDay _source;
+  final ServerRates? _fromServer;
   final DateTime Function() _now;
   final _running = <CalendarDate, Future<bool>>{};
+
+  /// Days the server did not have during this refresh, so they are not asked
+  /// for again one by one.
+  final _notOnServer = <CalendarDate>{};
 
   /// Gets today's rates, and those of days whose entries have an estimate.
   /// Returns whether today's are up to date.
   Future<bool> refresh() async {
     final today = CalendarDate.fromLocal(_now());
+    _notOnServer.clear();
+    // All the missing days in one question to the server.
+    final wanted = <CalendarDate>[];
+    for (final day in {
+      today,
+      today.addDays(-1),
+      ...await _rates.missingDays(),
+    }) {
+      if (!await _rates.hasDay(day)) wanted.add(day);
+    }
+    await _askServer(wanted);
     if (!await ensure(today)) return false;
     for (final day in await _rates.missingDays()) {
       if (day != today) await ensure(day);
@@ -73,8 +114,31 @@ final class RateKeeper {
         _running.remove(date);
       });
 
+  /// Saves what the server has of [days]. The others are remembered.
+  Future<void> _askServer(List<CalendarDate> days) async {
+    final ask = _fromServer;
+    if (ask == null || days.isEmpty) return;
+    final found = await ask(days);
+    if (found == null) {
+      _notOnServer.addAll(days); // Not reachable: not asked again now.
+      return;
+    }
+    for (final day in days) {
+      final rates = found[day];
+      if (rates == null) {
+        _notOnServer.add(day);
+      } else {
+        await _rates.save(rates);
+      }
+    }
+  }
+
   Future<bool> _ensure(CalendarDate date) async {
     if (await _rates.hasDay(date)) return true;
+    if (!_notOnServer.contains(date)) {
+      await _askServer([date]);
+      if (await _rates.hasDay(date)) return true;
+    }
     final found = await _source(date);
     if (found != null) {
       await _rates.save(found);

@@ -22,6 +22,16 @@ const server = createServer((request, response) => {
           await addUser(db, args.id, args.email, args);
           return send(200);
         }
+        // As the daily job does, with the database's own login.
+        if (request.url === '/test/rates') {
+          for (const rate of args.rates) {
+            await db.query(
+              'insert into public.market_rates values ($1, $2, $3)',
+              [rate.rate_on, rate.currency, rate.per_usd],
+            );
+          }
+          return send(200);
+        }
         const name = /^\/rest\/v1\/rpc\/(\w+)$/.exec(request.url)?.[1];
         const token = request.headers.authorization?.replace('Bearer ', '');
         send(200, await call(db, token || null, name, args));

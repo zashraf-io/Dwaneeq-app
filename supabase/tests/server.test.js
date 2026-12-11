@@ -306,6 +306,61 @@ describe('security', () => {
   });
 });
 
+describe('market rates', () => {
+  const direct = (who, sql) => as(db, who, (tx) => tx.query(sql));
+  const rates = (who, days) =>
+    call(db, who, 'market_rates', { days, sync_version: 1 });
+
+  before(async () => {
+    await db.exec(`
+      insert into public.market_rates values
+        ('2026-03-01', 'EGP', 50.12345678), ('2026-03-01', 'SAR', 3.75),
+        ('2026-03-02', 'EGP', 50.5)`);
+  });
+
+  test('a member gets the days asked for, exactly', async () => {
+    const me = await user();
+    assert.deepEqual(await rates(me, ['2026-03-01', '2026-02-28']), [
+      { rate_on: '2026-03-01', currency: 'EGP', per_usd: '50.12345678' },
+      { rate_on: '2026-03-01', currency: 'SAR', per_usd: '3.75' },
+    ]);
+    assert.deepEqual(await rates(me, ['2027-01-01']), []);
+  });
+
+  test('only members read them, and nobody writes them', async () => {
+    await fails(rates(await user({ invited: false }), ['2026-03-01']),
+      /not_a_member/);
+    await fails(rates(null, ['2026-03-01']), /permission denied/);
+    const me = await user();
+    await pull(me);
+    for (const sql of [
+      'select * from public.market_rates',
+      "insert into public.market_rates values ('2026-03-03', 'EGP', 1)",
+      "update public.market_rates set per_usd = 1",
+      'delete from public.market_rates',
+    ]) {
+      await fails(direct(me, sql), /permission denied/);
+    }
+  });
+
+  test('wrong rates are refused', async () => {
+    for (const values of [
+      "('2026-03-05', 'USD', 1)", "('2026-03-05', 'egp', 1)",
+      "('2026-03-05', 'EGP', 0)", "('2026-03-05', 'EGP', -2)",
+    ]) {
+      await assert.rejects(
+        db.exec(`insert into public.market_rates values ${values}`),
+      );
+    }
+  });
+
+  test('too many days at once are refused', async () => {
+    const days = Array.from({ length: 1001 }, (_, i) =>
+      new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10));
+    await fails(rates(await user(), days), /too_many_days/);
+  });
+});
+
 test('a large import is fast enough for one request', async () => {
   const me = await user();
   const cash = wallet();

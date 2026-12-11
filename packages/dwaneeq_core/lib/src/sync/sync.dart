@@ -3,8 +3,11 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../actions/rate_actions.dart';
 import '../data/converters.dart';
 import '../data/database.dart';
+import '../domain/calendar_date.dart';
+import '../domain/money.dart';
 import 'server.dart';
 
 /// What the server knows about the signed-in user.
@@ -74,6 +77,39 @@ final class ServerFunctions {
 
   /// Deletes the user and all their data from the server, for ever.
   Future<void> deleteMyAccount() => _server.call('delete_my_account', const {});
+
+  /// The market rates of [days] that the server has, with every currency.
+  /// A day that the server misses, or has only in part, is left out.
+  Future<Map<CalendarDate, List<MarketRate>>> marketRates(
+    Iterable<CalendarDate> days,
+  ) async {
+    final asked = {...days};
+    if (asked.isEmpty) return const {};
+    final answer = await _call('market_rates', {
+      'days': [for (final day in asked) '$day'],
+    });
+    final found = <CalendarDate, Map<Currency, MarketRate>>{};
+    for (final row in answer! as List<dynamic>) {
+      final day = CalendarDate.parse(row['rate_on'] as String);
+      final Currency currency;
+      try {
+        currency = Currency.of(row['currency'] as String);
+      } on ArgumentError {
+        continue; // A currency this version does not know.
+      }
+      (found[day] ??= {})[currency] = MarketRate(
+        day,
+        currency,
+        Rate.parse(row['per_usd'] as String),
+      );
+    }
+    final needed = Currency.all.where((c) => c != Currency.usd).length;
+    return {
+      for (final MapEntry(key: day, value: rates) in found.entries)
+        if (asked.contains(day) && rates.length == needed)
+          day: rates.values.toList(),
+    };
+  }
 }
 
 /// Copies changes between this device and the server.

@@ -143,7 +143,11 @@ Gains are shown on their own line and are not part of income. Editing an older f
 
 ### Market rates
 
-The app gets one rate per currency per date from the free [currency-api](https://github.com/fawazahmed0/exchange-api), which needs no key, has a second address for when the first fails, and also has **past dates**. It looks for today's rates when it starts or comes back to the front, for the day of an entry while it is typed, and for every day that has an estimated entry. A request contains only the date.
+One rate per currency per date comes from the free [currency-api](https://github.com/fawazahmed0/exchange-api), which needs no key, has a second address for when the first fails, and also has **past dates**.
+
+The server keeps them in `market_rates`, so every device uses the same rates. A daily job in `dwaneeq-backups` saves the day's rates there, rounded to 8 decimals, and fills any of the last 7 days it missed. It can also fill past days once, from a chosen date. Devices can read the table only through `market_rates(days)`, and nobody but the job can write to it. A day already saved is never changed.
+
+The app looks for today's rates when it starts or comes back to the front, for the day of an entry while it is typed, and for every day that has an estimated entry. It asks the server first, for all the missing days in one call. A day the server does not have, or every day when the user is not signed in or the server cannot be reached, comes from currency-api directly. A request to currency-api contains only the date.
 
 Unconverted foreign money is valued at the latest rate and labelled as an estimate with the rate's date.
 

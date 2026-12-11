@@ -247,6 +247,32 @@ void _syncTests() {
     await functions.deleteMyAccount();
     await expectLater(functions.account(), throwsA(isA<ServerException>()));
   });
+
+  test('market rates come from the server, only whole days', () async {
+    final day = CalendarDate.parse('2031-05-01');
+    final partDay = CalendarDate.parse('2031-05-02');
+    final codes = [
+      for (final c in Currency.all)
+        if (c != Currency.usd) c.code,
+    ];
+    await _post('/test/rates', {
+      'rates': [
+        for (final (i, code) in codes.indexed)
+          {'rate_on': '$day', 'currency': code, 'per_usd': '${i + 1}.12345678'},
+        {'rate_on': '$partDay', 'currency': 'EGP', 'per_usd': '51'},
+      ],
+    });
+    final functions = ServerFunctions(_Device(await _newUser()).line);
+    final found = await functions.marketRates([
+      day,
+      partDay,
+      CalendarDate.parse('2031-05-03'),
+    ]);
+    expect(found.keys, [day]);
+    final egp = found[day]!.singleWhere((r) => r.currency == Currency.egp);
+    expect(egp.perUsd, Rate.parse('${codes.indexOf('EGP') + 1}.12345678'));
+    expect(await functions.marketRates(const []), isEmpty);
+  });
 }
 
 void _sessionTests() {
@@ -412,21 +438,24 @@ final class _Device {
 
 Future<String> _newUser({bool invited = true, bool owner = false}) async {
   final id = const Uuid().v4();
+  await _post('/test/user', {
+    'id': id,
+    'email': '$id@example.com',
+    'invited': invited,
+    'owner': owner,
+  });
+  return id;
+}
+
+/// Does what only the tests may do on the test server.
+Future<void> _post(String path, Map<String, Object?> body) async {
   final client = HttpClient();
-  final request = await client.postUrl(Uri.parse('$_url/test/user'));
-  request.write(
-    jsonEncode({
-      'id': id,
-      'email': '$id@example.com',
-      'invited': invited,
-      'owner': owner,
-    }),
-  );
+  final request = await client.postUrl(Uri.parse('$_url$path'));
+  request.write(jsonEncode(body));
   final response = await request.close();
   expect(response.statusCode, 200);
   await response.drain<void>();
   client.close();
-  return id;
 }
 
 Future<(_Device, _Device, String)> _twoDevices() async {

@@ -1,13 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+import 'package:drift/native.dart';
 import 'package:dwaneeq/data/appearance.dart';
 import 'package:dwaneeq/data/rates.dart';
 import 'package:dwaneeq/data/update.dart';
 import 'package:dwaneeq/ui/look.dart';
-import 'package:crypto/crypto.dart';
 import 'package:dwaneeq_core/dwaneeq_core.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Actions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,6 +39,91 @@ void main() {
       ]) {
         expect(readRates(bad, day), isNull, reason: bad);
       }
+    });
+  });
+
+  group('the rate keeper', () {
+    final today = CalendarDate.parse('2026-03-10');
+    List<MarketRate> ratesOf(CalendarDate day, String egp) => [
+      for (final currency in Currency.all)
+        if (currency != Currency.usd)
+          MarketRate(
+            day,
+            currency,
+            Rate.parse(currency == Currency.egp ? egp : '1'),
+          ),
+    ];
+    late Actions actions;
+    late List<CalendarDate> fromPublic;
+    late List<List<CalendarDate>> fromServer;
+    setUp(() {
+      final db = LocalDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      actions = Actions(db);
+      fromPublic = [];
+      fromServer = [];
+    });
+    RateKeeper keeper({
+      Map<CalendarDate, List<MarketRate>>? onServer,
+      bool signedIn = true,
+    }) => RateKeeper(
+      actions.rates,
+      (day) async {
+        fromPublic.add(day);
+        return ratesOf(day, '49');
+      },
+      () => DateTime(2026, 3, 10, 12),
+      fromServer: (days) async {
+        if (!signedIn) return null;
+        fromServer.add(days);
+        return {
+          for (final day in days)
+            if (onServer != null) day: ?onServer[day],
+        };
+      },
+    );
+    Future<Rate?> egpOn(CalendarDate day) async => (await actions.rates.suggest(
+      Currency.usd,
+      day,
+      base: Currency.egp,
+    ))?.rate;
+
+    test('come from the server, all in one question', () async {
+      final yesterday = today.addDays(-1);
+      final rates = keeper(
+        onServer: {
+          today: ratesOf(today, '50.5'),
+          yesterday: ratesOf(yesterday, '50.4'),
+        },
+      );
+      expect(await rates.refresh(), isTrue);
+      expect(fromServer, [
+        [today, yesterday],
+      ]);
+      expect(fromPublic, isEmpty);
+      expect(await egpOn(today), Rate.parse('50.5'));
+    });
+
+    test('come from the public source when the server misses a day', () async {
+      final rates = keeper(onServer: {});
+      expect(await rates.refresh(), isTrue);
+      expect(fromServer, hasLength(1));
+      expect(fromPublic, [today]);
+      expect(await egpOn(today), Rate.parse('49'));
+    });
+
+    test('come from the public source when signed out', () async {
+      final rates = keeper(signedIn: false);
+      expect(await rates.refresh(), isTrue);
+      expect(fromPublic, [today]);
+    });
+
+    test('of one day are asked from the server first', () async {
+      final day = CalendarDate.parse('2026-02-01');
+      final rates = keeper(onServer: {day: ratesOf(day, '48')});
+      expect(await rates.ensure(day), isTrue);
+      expect(fromPublic, isEmpty);
+      expect(await egpOn(day), Rate.parse('48'));
     });
   });
 
