@@ -13,6 +13,7 @@ import '../entry/entry_tile.dart';
 import '../schedule/due_panel.dart';
 import 'night_question.dart';
 import 'notes_form.dart';
+import 'shortcuts_panel.dart';
 
 class AddScreen extends ConsumerStatefulWidget {
   const AddScreen({super.key});
@@ -87,6 +88,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         }),
       ),
       DuePanel(ledger: ledger, most: 2),
+      ShortcutsPanel(ledger: ledger),
     ];
     final below = [
       Panel(

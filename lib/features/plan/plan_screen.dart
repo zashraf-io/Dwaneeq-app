@@ -11,6 +11,7 @@ import '../../ui/look.dart';
 import '../../ui/panels.dart';
 import '../entry/entry_draft.dart';
 import '../schedule/schedules_page.dart';
+import 'wishes_panel.dart';
 
 /// Takes the place of the budget: what can be spent, and for how long.
 class PlanScreen extends ConsumerStatefulWidget {
@@ -158,9 +159,21 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               ),
               if (everyday != null && !left.isNegative)
                 Text(lasts(money.reallyYours - price), style: help),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => askForName(
+                  context,
+                  title: texts.wishName,
+                  existing: const [],
+                  create: (name) =>
+                      ref.read(actionsProvider).wishes.add(name, price!),
+                ),
+                child: Text(texts.wishAdd),
+              ),
             ],
           ],
         ),
+        WishesPanel(free: money.free),
         if (headsUps.isNotEmpty)
           Panel(
             title: texts.headsUpTitle,

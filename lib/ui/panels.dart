@@ -224,6 +224,7 @@ class ChoiceButton extends StatelessWidget {
     required this.label,
     required this.isChosen,
     required this.onTap,
+    this.onLongPress,
     this.fill,
     this.icon,
   });
@@ -231,6 +232,7 @@ class ChoiceButton extends StatelessWidget {
   final String label;
   final bool isChosen;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   /// Replaces the theme's colour when chosen.
   final Color? fill;
@@ -252,6 +254,9 @@ class ChoiceButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
+          // The same as a long press, for a mouse.
+          onSecondaryTap: onLongPress,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 42, minWidth: 56),
             child: Padding(

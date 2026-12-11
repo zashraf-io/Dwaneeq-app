@@ -758,6 +758,119 @@ void main() {
     expect(phone.planned, isEmpty);
   });
 
+  Future<void> logTimes(
+    String note,
+    List<String> days, {
+    String amount = '9',
+  }) async {
+    final wallet = (await actions.read.wallets.get()).first.id;
+    for (final on in days) {
+      await actions.entries.add([
+        EntryInput(
+          kind: EntryKind.expense,
+          occurredOn: CalendarDate.parse(on),
+          amount: e(amount),
+          walletId: wallet,
+          note: note,
+        ),
+      ]);
+    }
+  }
+
+  testWidgets('a shortcut is offered, used once and changed', (tester) async {
+    await setUpCash();
+    await logTimes('coffee', ['2026-03-10', '2026-03-11', '2026-03-12']);
+    await start(tester, open: 'Add');
+    await tap(tester, 'Add a shortcut');
+    final button = find.textContaining('coffee  ');
+    await tester.tap(button);
+    await settle(tester);
+    expect(await actions.read.entries().get(), hasLength(4));
+    await tap(tester, 'Undo');
+    expect(await actions.read.entries().get(), hasLength(3));
+
+    await tester.longPress(button);
+    await settle(tester);
+    await tap(tester, 'Save with another amount');
+    await type(tester, 'askedAmount', '12');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Save'),
+      ),
+    );
+    await settle(tester);
+    expect((await actions.read.entries().get()).last.amount, e('12'));
+    expect((await actions.read.shortcuts.get()).single.amount, e('9'));
+  });
+
+  testWidgets('many entries get a category at once, with undo', (tester) async {
+    await setUpCash();
+    await actions.categories.add('Drinks', CategoryType.expense);
+    await logTimes('coffee', ['2026-03-10', '2026-03-11']);
+    await start(tester, open: 'History');
+    await tester.longPress(find.textContaining('coffee').first);
+    await settle(tester);
+    await tester.tap(find.textContaining('coffee').last);
+    await settle(tester);
+    await tap(tester, 'Change');
+    await tap(tester, 'Drinks');
+    await tap(tester, 'Apply');
+    Future<Set<String?>> categories() async => {
+      for (final entry in await actions.read.entries().get()) entry.categoryId,
+    };
+    expect(await categories(), isNot(contains(null)));
+    await tap(tester, 'Undo');
+    expect(await categories(), {null});
+  });
+
+  testWidgets('a wish is kept and compared with the free money', (
+    tester,
+  ) async {
+    await setUpCash();
+    await start(tester, open: 'Menu');
+    await tap(tester, 'Free to spend');
+    await type(tester, 'price', '1200');
+    await tap(tester, 'Add to what I want');
+    await create(tester, 'Shoes');
+    expect(find.textContaining('200'), findsWidgets);
+    expect(find.textContaining('missing'), findsOneWidget);
+    await tap(tester, 'Shoes');
+    await tap(tester, 'I bought it');
+    expect(find.text('Shoes'), findsNothing);
+  });
+
+  testWidgets('a monthly item becomes a schedule and is in the calendar', (
+    tester,
+  ) async {
+    await setUpCash();
+    await logTimes('Internet', ['2026-01-20', '2026-02-20'], amount: '300');
+    await logTimes('Internet', ['2025-12-20'], amount: '300');
+    await start(tester, open: 'Menu');
+    await tap(tester, 'Free to spend');
+    await tap(tester, 'Repeating');
+    await tester.tap(find.widgetWithText(TextButton, 'Add').first);
+    await settle(tester);
+    await tap(tester, 'Save');
+    final schedule = (await actions.read.schedules.get()).single;
+    expect(schedule.startOn, CalendarDate.parse('2026-03-20'));
+    await tap(tester, '20');
+    expect(find.textContaining('Nothing is planned'), findsNothing);
+  });
+
+  testWidgets('the table file has every entry and no formulas', (tester) async {
+    await setUpCash();
+    await logTimes('=1+1, "x"', ['2026-03-10']);
+    await start(tester, open: 'Menu');
+    await tap(tester, 'Settings');
+    await tester.drag(find.byType(ListView).last, const Offset(0, -1500));
+    await settle(tester);
+    await tap(tester, 'Save as a table (CSV)');
+    expect(savedFile, startsWith('﻿Date,'));
+    expect(savedFile, contains('2026-03-10,Expense,9.00,EGP,9.00,'));
+    expect(savedFile, contains('"\'=1+1, ""x"""'));
+  });
+
   testWidgets('Arabic runs from right to left and searches all spellings', (
     tester,
   ) async {

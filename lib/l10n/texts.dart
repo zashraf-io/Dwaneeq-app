@@ -1981,6 +1981,210 @@ abstract class Texts {
   /// **'Tell me when spending is higher than usual'**
   String get headsUpSwitch;
 
+  /// No description provided for @shortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap'**
+  String get shortcuts;
+
+  /// No description provided for @shortcutsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to save it today. Hold for more.'**
+  String get shortcutsHelp;
+
+  /// No description provided for @shortcutOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'You log \"{name}\" often. Save it with one tap from now on?'**
+  String shortcutOffer(String name);
+
+  /// No description provided for @shortcutMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a shortcut'**
+  String get shortcutMake;
+
+  /// No description provided for @shortcutAmountOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Save with another amount'**
+  String get shortcutAmountOnce;
+
+  /// No description provided for @shortcutAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Change its amount'**
+  String get shortcutAmount;
+
+  /// No description provided for @shortcutPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it first'**
+  String get shortcutPin;
+
+  /// No description provided for @shortcutUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not keep it first'**
+  String get shortcutUnpin;
+
+  /// No description provided for @noThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get noThanks;
+
+  /// No description provided for @changeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeSelected;
+
+  /// No description provided for @changeSelectedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What does not fit a transaction stays as it is there.'**
+  String get changeSelectedHelp;
+
+  /// No description provided for @changedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed: {count}'**
+  String changedCount(String count);
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a table (CSV)'**
+  String get exportCsv;
+
+  /// No description provided for @wishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Things I want'**
+  String get wishes;
+
+  /// No description provided for @wishAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to what I want'**
+  String get wishAdd;
+
+  /// No description provided for @wishName.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get wishName;
+
+  /// No description provided for @wishDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I bought it'**
+  String get wishDone;
+
+  /// No description provided for @wishLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left after it'**
+  String wishLeft(String amount);
+
+  /// No description provided for @wishShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} missing'**
+  String wishShort(String amount);
+
+  /// No description provided for @scheduleOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'These come every month. Add them, so they are counted before they are due.'**
+  String get scheduleOffer;
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// No description provided for @calendarNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is planned on this day'**
+  String get calendarNothing;
+
+  /// No description provided for @subcategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the categories'**
+  String get subcategories;
+
+  /// No description provided for @noSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a subcategory'**
+  String get noSubcategory;
+
+  /// No description provided for @foreignIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income in foreign currency'**
+  String get foreignIncome;
+
+  /// No description provided for @conversions.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing foreign money'**
+  String get conversions;
+
+  /// No description provided for @conversionsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What arrived, compared with the market rate of each day.'**
+  String get conversionsHelp;
+
+  /// No description provided for @conversionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rate'**
+  String get conversionRate;
+
+  /// No description provided for @conversionMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Market rate'**
+  String get conversionMarket;
+
+  /// No description provided for @conversionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost to the rate and fees'**
+  String get conversionLost;
+
+  /// No description provided for @conversionWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Better than the market'**
+  String get conversionWon;
+
+  /// No description provided for @prices.
+  ///
+  /// In en, this message translates to:
+  /// **'How prices changed'**
+  String get prices;
+
+  /// No description provided for @pricesItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get pricesItem;
+
   /// No description provided for @foreignMoney.
   ///
   /// In en, this message translates to:

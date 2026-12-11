@@ -36,6 +36,40 @@ final class Report {
     spendingByCategory(_entries, ledger.tree, ledger.base, topLevelOnly: true),
   );
 
+  /// The parts of every category that has spending in a subcategory. Its own
+  /// id stands for what is in none of them.
+  late final List<(String, List<(String?, Money)>)> subcategories = () {
+    final parts = _sorted(
+      spendingByCategory(_entries, ledger.tree, ledger.base),
+    );
+    return [
+      for (final (id, _) in categories)
+        if (id != null)
+          if ([
+                for (final part in parts)
+                  if (ledger.tree.topLevel(part.$1)?.id == id) part,
+              ]
+              case final own when own.any((part) => part.$1 != id))
+            (id, own),
+    ];
+  }();
+
+  /// What was received in each foreign currency, and its value.
+  late final List<(Money, Money)> foreignIncome = () {
+    final sums = <Currency, (Money, Money)>{};
+    for (final entry in _entries) {
+      final currency = entry.amount.currency;
+      if (entry.kind != EntryKind.income || currency == ledger.base) continue;
+      final (received, value) =
+          sums[currency] ?? (Money.zero(currency), Money.zero(ledger.base));
+      sums[currency] = (
+        received + entry.amount,
+        value + incomeOf(entry, ledger.base),
+      );
+    }
+    return sums.values.toList();
+  }();
+
   late final List<(String, Money)> people = _sorted(
     spendingByPerson(_entries, ledger.base),
   );

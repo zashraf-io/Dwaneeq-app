@@ -9,6 +9,7 @@ import 'person_actions.dart';
 import 'profile_actions.dart';
 import 'rate_actions.dart';
 import 'schedule_actions.dart';
+import 'shortcut_actions.dart';
 import 'wallet_actions.dart';
 
 /// The only way to change the user's data. Each action checks the rules, then
@@ -30,6 +31,8 @@ final class Actions {
   late final schedules = ScheduleActions(_context, entries);
   late final backup = BackupActions(_context);
   late final drafts = DraftActions(_context);
+  late final shortcuts = ShortcutActions(_context, entries, drafts);
+  late final wishes = WishActions(_context);
 
   /// Saves several actions as one. For example, a category that is created
   /// while logging is not kept if the entry is refused.

@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/csv.dart';
 import '../../data/ledger.dart';
 import '../../ui/format.dart';
 import '../../ui/look.dart';
@@ -26,7 +27,7 @@ final saveFileProvider =
         final saved = await FilePicker.saveFile(
           fileName: name,
           bytes: Uint8List.fromList(utf8.encode(text)),
-          mimeType: 'application/json',
+          mimeType: name.endsWith('.csv') ? 'text/csv' : 'application/json',
         );
         return saved != null;
       },
@@ -83,6 +84,46 @@ class _BackupPanelState extends ConsumerState<BackupPanel> {
     final today = CalendarDate.fromLocal(ref.read(clockProvider)());
     final name = 'backup-$today.dwaneeq.json';
     if (await ref.read(saveFileProvider)(name, text)) _tell(texts.exported);
+  });
+
+  Future<void> _exportCsv() => _run(() async {
+    final ledger = ref.read(ledgerProvider);
+    if (ledger == null) return;
+    final texts = context.texts;
+    final text = entriesCsv(
+      ledger,
+      headers: [
+        texts.date,
+        texts.filterKind,
+        texts.amount,
+        texts.currency,
+        '${texts.amount} (${ledger.base.code})',
+        texts.category,
+        texts.subcategory,
+        texts.person,
+        texts.wallet,
+        texts.toWallet,
+        '${texts.amount} (${texts.toWallet})',
+        '${texts.currency} (${texts.toWallet})',
+        texts.note,
+      ],
+      kindName: (kind) => switch (kind) {
+        EntryKind.expense => texts.expense,
+        EntryKind.income => texts.income,
+        EntryKind.refund => texts.refund,
+        EntryKind.transfer => texts.transfer,
+        EntryKind.given => texts.given,
+        EntryKind.received => texts.received,
+        EntryKind.forgivenByMe => texts.forgivenByMe,
+        EntryKind.forgivenToMe => texts.forgivenToMe,
+        EntryKind.adjustDown => texts.unrecorded,
+        EntryKind.adjustUp => texts.correction,
+      },
+    );
+    final today = CalendarDate.fromLocal(ref.read(clockProvider)());
+    if (await ref.read(saveFileProvider)('dwaneeq-$today.csv', text)) {
+      _tell(texts.exported);
+    }
   });
 
   Future<void> _import() => _run(() async {
@@ -149,6 +190,11 @@ class _BackupPanelState extends ConsumerState<BackupPanel> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: _isBusy ? null : _exportCsv,
+          child: Text(texts.exportCsv),
         ),
       ],
     );

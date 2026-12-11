@@ -595,6 +595,68 @@
   "privacy": "Privacy",
   "privacyText": "Your data is on your devices. If you sign in, a copy is also on the Dwaneeq server, so your devices can share it.\n\nOther users cannot read it. The server's owner could, because it is not encrypted there.\n\nThere are no ads and no tracking. The app asks a public service for exchange rates by date, and GitHub for the newest version. Neither gets any of your data.\n\nYou can save a copy of everything, and delete your account, at any time. Deleted data stays in encrypted backups for up to 12 months.",
   "headsUpSwitch": "Tell me when spending is higher than usual",
+  "shortcuts": "One tap",
+  "shortcutsHelp": "Tap to save it today. Hold for more.",
+  "shortcutOffer": "You log \"{name}\" often. Save it with one tap from now on?",
+  "@shortcutOffer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutMake": "Add a shortcut",
+  "shortcutAmountOnce": "Save with another amount",
+  "shortcutAmount": "Change its amount",
+  "shortcutPin": "Keep it first",
+  "shortcutUnpin": "Do not keep it first",
+  "noThanks": "No",
+  "changeSelected": "Change",
+  "changeSelectedHelp": "What does not fit a transaction stays as it is there.",
+  "changedCount": "Changed: {count}",
+  "@changedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "apply": "Apply",
+  "exportCsv": "Save as a table (CSV)",
+  "wishes": "Things I want",
+  "wishAdd": "Add to what I want",
+  "wishName": "What is it?",
+  "wishDone": "I bought it",
+  "wishLeft": "{amount} left after it",
+  "@wishLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wishShort": "{amount} missing",
+  "@wishShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleOffer": "These come every month. Add them, so they are counted before they are due.",
+  "calendar": "Calendar",
+  "calendarNothing": "Nothing is planned on this day",
+  "subcategories": "Inside the categories",
+  "noSubcategory": "Without a subcategory",
+  "foreignIncome": "Income in foreign currency",
+  "conversions": "Changing foreign money",
+  "conversionsHelp": "What arrived, compared with the market rate of each day.",
+  "conversionRate": "Your rate",
+  "conversionMarket": "Market rate",
+  "conversionLost": "Lost to the rate and fees",
+  "conversionWon": "Better than the market",
+  "prices": "How prices changed",
+  "pricesItem": "Item",
   "foreignMoney": "Foreign money",
   "foreignHelp": "Not counted above. Its value at the latest rate:",
   "lastsTitle": "How long will it last?",

@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../domain/calendar_date.dart';
 import '../domain/models.dart';
 import '../domain/money.dart';
+import '../domain/repeats.dart';
 import '../domain/schedules.dart';
 import 'database.dart';
 import 'tables.dart';
@@ -107,6 +108,40 @@ final class Reader {
                 if (row.rateOn == rows.first.rateOn) row.currency: row.perUsd,
             },
           ),
+  );
+
+  Query<List<Shortcut>> get shortcuts => Query._of(
+    _live(_database.shortcuts)
+      ..orderBy([(row) => OrderingTerm(expression: row.createdAt)]),
+    (rows) => [
+      for (final row in rows)
+        if (row.amountMinor case final amount?)
+          Shortcut(
+            id: row.id,
+            label: row.label,
+            kind: row.kind,
+            amount: Money(amount, row.currency),
+            walletId: row.walletId,
+            categoryId: row.categoryId,
+            personId: row.personId,
+            isPinned: row.isPinned,
+          ),
+    ],
+  );
+
+  /// Oldest first.
+  Query<List<Wish>> get wishes => Query._of(
+    _live(_database.wishes)
+      ..orderBy([(row) => OrderingTerm(expression: row.createdAt)]),
+    (rows) => [
+      for (final row in rows)
+        Wish(
+          id: row.id,
+          name: row.name,
+          price: Money(row.priceMinor, row.currency),
+          isDone: row.doneAt != null,
+        ),
+    ],
   );
 
   Query<List<Schedule>> get schedules => Query._of(

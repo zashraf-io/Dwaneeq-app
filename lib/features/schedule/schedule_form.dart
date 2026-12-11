@@ -11,17 +11,24 @@ import '../../ui/problems.dart';
 import '../entry/entry_draft.dart';
 import '../entry/entry_fields.dart';
 
-void openScheduleForm(BuildContext context, {Schedule? schedule}) =>
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => ScheduleForm(schedule: schedule)),
-    );
+/// [like] is an entry that the new schedule should repeat.
+void openScheduleForm(
+  BuildContext context, {
+  Schedule? schedule,
+  Entry? like,
+}) => Navigator.push(
+  context,
+  MaterialPageRoute<void>(
+    builder: (_) => ScheduleForm(schedule: schedule, like: like),
+  ),
+);
 
 /// Adds a repeated payment or income, or changes one.
 class ScheduleForm extends ConsumerStatefulWidget {
-  const ScheduleForm({super.key, this.schedule});
+  const ScheduleForm({super.key, this.schedule, this.like});
 
   final Schedule? schedule;
+  final Entry? like;
 
   @override
   ConsumerState<ScheduleForm> createState() => _ScheduleFormState();
@@ -29,16 +36,20 @@ class ScheduleForm extends ConsumerStatefulWidget {
 
 class _ScheduleFormState extends ConsumerState<ScheduleForm> {
   late final Schedule? _old = widget.schedule;
-  late String _name = _old?.name ?? '';
-  late EntryKind _kind = _old?.kind ?? EntryKind.expense;
-  late String _amount = _old == null ? '' : EntryDraft.textOf(_old.amount);
+  late String _name = _old?.name ?? widget.like?.note ?? '';
+  late EntryKind _kind = _old?.kind ?? widget.like?.kind ?? EntryKind.expense;
+  late String _amount = switch (_old?.amount ?? widget.like?.amount) {
+    null => '',
+    final amount => EntryDraft.textOf(amount),
+  };
   late AmountMode _mode = _old?.amountMode ?? AmountMode.average;
   late String _every = '${_old?.every ?? 1}';
   late RepeatUnit _unit = _old?.unit ?? RepeatUnit.month;
-  late CalendarDate _start = _old?.startOn ?? _today;
+  late CalendarDate _start = _old?.startOn ?? _firstStart;
   late CalendarDate? _end = _old?.endOn;
   late String? _walletId =
       _old?.walletId ??
+      widget.like?.walletId ??
       ref
           .read(ledgerProvider)
           ?.wallets
@@ -46,13 +57,23 @@ class _ScheduleFormState extends ConsumerState<ScheduleForm> {
           .firstOrNull
           ?.id;
   late String? _toWalletId = _old?.toWalletId;
-  late String? _categoryId = _old?.categoryId;
-  late String? _personId = _old?.personId;
+  late String? _categoryId = _old?.categoryId ?? widget.like?.categoryId;
+  late String? _personId = _old?.personId ?? widget.like?.personId;
   late bool _isAutomatic = _old?.autoSave ?? false;
   bool _wasTried = false;
   bool _isSaving = false;
 
   CalendarDate get _today => CalendarDate.fromLocal(ref.read(clockProvider)());
+
+  /// The next time that [ScheduleForm.like] would come.
+  CalendarDate get _firstStart {
+    final like = widget.like;
+    if (like == null) return _today;
+    for (var months = 1; ; months++) {
+      final next = like.occurredOn.addMonths(months);
+      if (next >= _today) return next;
+    }
+  }
 
   bool get _isTransfer => _kind == EntryKind.transfer;
 

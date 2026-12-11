@@ -9,6 +9,7 @@ import '../../ui/format.dart';
 import '../../ui/look.dart';
 import '../../ui/panels.dart';
 import '../entry/entry_tile.dart';
+import 'change_sheet.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
@@ -67,6 +68,40 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       undoLabel: texts.undo,
       undo: () => forAll(actions.entries.restore),
     );
+  }
+
+  Future<void> _changeSelected(Ledger ledger) async {
+    final texts = context.texts;
+    final messenger = ScaffoldMessenger.of(context);
+    final entries = ref.read(actionsProvider).entries;
+    final ids = {..._selected};
+    final income = ledger.entries.where(
+      (entry) => ids.contains(entry.id) && entry.kind == EntryKind.income,
+    );
+    final change = await askForBulkChange(
+      context,
+      type: income.length == ids.length
+          ? CategoryType.income
+          : CategoryType.expense,
+    );
+    if (change == null) return;
+    try {
+      final before = await entries.reassign(
+        ids,
+        categoryId: change.categoryId,
+        personId: change.personId,
+        walletId: change.walletId,
+      );
+      if (mounted) setState(_selected.clear);
+      showUndo(
+        messenger,
+        message: texts.changedCount('${before.length}'),
+        undoLabel: texts.undo,
+        undo: () => entries.replaceAll(before),
+      );
+    } on EntriesRefused {
+      messenger.showSnackBar(SnackBar(content: Text(texts.problemOther)));
+    }
   }
 
   @override
@@ -139,6 +174,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 Row(
                   spacing: 8,
                   children: [
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => _changeSelected(ledger),
+                        child: Text(texts.changeSelected),
+                      ),
+                    ),
                     Expanded(
                       child: FilledButton(
                         style: FilledButton.styleFrom(

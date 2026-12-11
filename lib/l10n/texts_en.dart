@@ -1062,6 +1062,119 @@ class TextsEn extends Texts {
   String get headsUpSwitch => 'Tell me when spending is higher than usual';
 
   @override
+  String get shortcuts => 'One tap';
+
+  @override
+  String get shortcutsHelp => 'Tap to save it today. Hold for more.';
+
+  @override
+  String shortcutOffer(String name) {
+    return 'You log \"$name\" often. Save it with one tap from now on?';
+  }
+
+  @override
+  String get shortcutMake => 'Add a shortcut';
+
+  @override
+  String get shortcutAmountOnce => 'Save with another amount';
+
+  @override
+  String get shortcutAmount => 'Change its amount';
+
+  @override
+  String get shortcutPin => 'Keep it first';
+
+  @override
+  String get shortcutUnpin => 'Do not keep it first';
+
+  @override
+  String get noThanks => 'No';
+
+  @override
+  String get changeSelected => 'Change';
+
+  @override
+  String get changeSelectedHelp =>
+      'What does not fit a transaction stays as it is there.';
+
+  @override
+  String changedCount(String count) {
+    return 'Changed: $count';
+  }
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get exportCsv => 'Save as a table (CSV)';
+
+  @override
+  String get wishes => 'Things I want';
+
+  @override
+  String get wishAdd => 'Add to what I want';
+
+  @override
+  String get wishName => 'What is it?';
+
+  @override
+  String get wishDone => 'I bought it';
+
+  @override
+  String wishLeft(String amount) {
+    return '$amount left after it';
+  }
+
+  @override
+  String wishShort(String amount) {
+    return '$amount missing';
+  }
+
+  @override
+  String get scheduleOffer =>
+      'These come every month. Add them, so they are counted before they are due.';
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get calendarNothing => 'Nothing is planned on this day';
+
+  @override
+  String get subcategories => 'Inside the categories';
+
+  @override
+  String get noSubcategory => 'Without a subcategory';
+
+  @override
+  String get foreignIncome => 'Income in foreign currency';
+
+  @override
+  String get conversions => 'Changing foreign money';
+
+  @override
+  String get conversionsHelp =>
+      'What arrived, compared with the market rate of each day.';
+
+  @override
+  String get conversionRate => 'Your rate';
+
+  @override
+  String get conversionMarket => 'Market rate';
+
+  @override
+  String get conversionLost => 'Lost to the rate and fees';
+
+  @override
+  String get conversionWon => 'Better than the market';
+
+  @override
+  String get prices => 'How prices changed';
+
+  @override
+  String get pricesItem => 'Item';
+
+  @override
   String get foreignMoney => 'Foreign money';
 
   @override

@@ -318,3 +318,61 @@ class _NameDialogState extends State<_NameDialog> {
     );
   }
 }
+
+/// Asks for an amount above zero in the currency of [initial].
+Future<Money?> askForAmount(
+  BuildContext context, {
+  required String title,
+  required Money initial,
+}) => showDialog<Money>(
+  context: context,
+  builder: (_) => _AmountDialog(title: title, initial: initial),
+);
+
+class _AmountDialog extends StatefulWidget {
+  const _AmountDialog({required this.title, required this.initial});
+
+  final String title;
+  final Money initial;
+
+  @override
+  State<_AmountDialog> createState() => _AmountDialogState();
+}
+
+class _AmountDialogState extends State<_AmountDialog> {
+  String _text = '';
+  bool _isWrong = false;
+
+  void _finish() {
+    try {
+      final money = Money.parse(
+        westernDigits(_text).trim(),
+        widget.initial.currency,
+      );
+      if (money.isPositive) return Navigator.pop(context, money);
+    } on FormatException {
+      // Shown below.
+    }
+    setState(() => _isWrong = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: NumberField(
+      key: const Key('askedAmount'),
+      label: context.texts.amount,
+      suffix: currencySymbol(context, widget.initial.currency),
+      error: _isWrong ? context.texts.problemAmount : null,
+      autofocus: true,
+      onChanged: (text) => _text = text,
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(context.texts.cancel),
+      ),
+      FilledButton(onPressed: _finish, child: Text(context.texts.save)),
+    ],
+  );
+}

@@ -115,6 +115,112 @@ final class EntryActions {
         return saved;
       });
 
+  /// Changes the category, person or wallet of many entries, each given as one
+  /// id of its group. What a value does not fit stays as it is: for example,
+  /// an expense category does not fit income.
+  ///
+  /// Returns the changed groups as they were, for [replaceAll] to undo.
+  Future<List<List<EntryInput>>> reassign(
+    Iterable<String> ids, {
+    String? categoryId,
+    String? personId,
+    String? walletId,
+  }) => _context.change((change) async {
+    final category = categoryId == null
+        ? null
+        : (await _context.read.categories.get()).find(
+            (category) => category.id == categoryId,
+          );
+    final wallet = walletId == null
+        ? null
+        : (await _context.read.wallets.get()).find(
+            (wallet) => wallet.id == walletId,
+          );
+    final before = <List<EntryInput>>[];
+    final after = <List<EntryInput>>[];
+    for (final id in ids) {
+      final group = await _groupOf(id);
+      final canMove =
+          wallet != null &&
+          group.every(
+            (entry) =>
+                entry.walletId != null &&
+                entry.kind != EntryKind.transfer &&
+                entry.amount.currency == wallet.currency,
+          );
+      final canHavePerson =
+          personId != null &&
+          group.length == 1 &&
+          group.single.kind != EntryKind.transfer &&
+          !group.single.kind.isForgiveness &&
+          !_isCorrection(group.single.kind);
+      var isChanged = false;
+      final inputs = [
+        for (final entry in group)
+          () {
+            final newCategory =
+                category != null && entry.kind.categoryType == category.type
+                ? category.id
+                : entry.categoryId;
+            final newPerson = canHavePerson ? personId : entry.personId;
+            final newWallet = canMove ? walletId : entry.walletId;
+            isChanged |=
+                newCategory != entry.categoryId ||
+                newPerson != entry.personId ||
+                newWallet != entry.walletId;
+            return _inputOf(
+              entry,
+              categoryId: newCategory,
+              personId: newPerson,
+              walletId: newWallet,
+            );
+          }(),
+      ];
+      if (!isChanged) continue;
+      after.add(inputs);
+      before.add([
+        for (final entry in group)
+          _inputOf(
+            entry,
+            categoryId: entry.categoryId,
+            personId: entry.personId,
+            walletId: entry.walletId,
+          ),
+      ]);
+    }
+    await replaceAll(after);
+    return before;
+  });
+
+  /// Saves changed groups. Either all of them are saved or none.
+  Future<void> replaceAll(List<List<EntryInput>> groups) =>
+      _context.change((change) async {
+        for (final inputs in groups) {
+          await edit(inputs.first.id!, inputs);
+        }
+      });
+
+  EntryInput _inputOf(
+    Entry entry, {
+    required String? categoryId,
+    required String? personId,
+    required String? walletId,
+  }) => EntryInput(
+    id: entry.id,
+    kind: entry.kind,
+    occurredOn: entry.occurredOn,
+    amount: entry.amount,
+    walletId: walletId,
+    toWalletId: entry.toWalletId,
+    toAmount: entry.toAmount,
+    categoryId: categoryId,
+    personId: personId,
+    // Any other rate is kept, because the day does not change.
+    rate: entry.rateSource == RateSource.user ? entry.rate : null,
+    note: entry.note,
+    refundOfId: entry.refundOfId,
+  );
+
   /// Deletes the entry [id] and the rest of its group.
   Future<void> delete(String id) => _context.change((change) async {
     for (final entry in await _groupOf(id)) {

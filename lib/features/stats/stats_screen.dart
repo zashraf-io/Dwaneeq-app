@@ -9,6 +9,7 @@ import '../../ui/format.dart';
 import '../../ui/look.dart';
 import '../../ui/panels.dart';
 import '../person/person_page.dart';
+import 'more_reports.dart';
 import 'spending_panel.dart';
 
 class StatsScreen extends ConsumerStatefulWidget {
@@ -94,6 +95,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           ],
         ),
         SpendingPanel(report: report, title: texts.monthCategories),
+        SubcategoriesPanel(report: report),
+        ForeignIncomePanel(report: report),
         if (report.people.isNotEmpty)
           Panel(
             title: texts.spentOnPeople,
@@ -105,6 +108,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 ),
             ],
           ),
+        ConversionsPanel(ledger: ledger),
+        PricesPanel(ledger: ledger),
       ],
     );
   }

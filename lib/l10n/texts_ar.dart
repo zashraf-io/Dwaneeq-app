@@ -1049,6 +1049,116 @@ class TextsAr extends Texts {
   String get headsUpSwitch => 'نبّهني عندما تكون النفقات أعلى من المعتاد';
 
   @override
+  String get shortcuts => 'بضغطة واحدة';
+
+  @override
+  String get shortcutsHelp => 'اضغط لحفظها اليوم. اضغط مطولًا للمزيد.';
+
+  @override
+  String shortcutOffer(String name) {
+    return 'تسجّل «$name» كثيرًا. هل تريد حفظها بضغطة واحدة من الآن؟';
+  }
+
+  @override
+  String get shortcutMake => 'إضافة اختصار';
+
+  @override
+  String get shortcutAmountOnce => 'حفظ بمبلغ آخر';
+
+  @override
+  String get shortcutAmount => 'تغيير مبلغها';
+
+  @override
+  String get shortcutPin => 'تثبيتها في الأول';
+
+  @override
+  String get shortcutUnpin => 'إلغاء التثبيت';
+
+  @override
+  String get noThanks => 'لا';
+
+  @override
+  String get changeSelected => 'تغيير';
+
+  @override
+  String get changeSelectedHelp => 'ما لا يناسب عملية يبقى فيها كما هو.';
+
+  @override
+  String changedCount(String count) {
+    return 'تم تغيير: $count';
+  }
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get exportCsv => 'حفظ كجدول (CSV)';
+
+  @override
+  String get wishes => 'أشياء أريدها';
+
+  @override
+  String get wishAdd => 'أضف إلى ما أريده';
+
+  @override
+  String get wishName => 'ما هو؟';
+
+  @override
+  String get wishDone => 'اشتريته';
+
+  @override
+  String wishLeft(String amount) {
+    return 'يبقى بعده $amount';
+  }
+
+  @override
+  String wishShort(String amount) {
+    return 'ينقص $amount';
+  }
+
+  @override
+  String get scheduleOffer => 'هذه تتكرر كل شهر. أضفها حتى تُحسب قبل موعدها.';
+
+  @override
+  String get calendar => 'التقويم';
+
+  @override
+  String get calendarNothing => 'لا شيء مخطط في هذا اليوم';
+
+  @override
+  String get subcategories => 'داخل البنود';
+
+  @override
+  String get noSubcategory => 'بدون بند فرعي';
+
+  @override
+  String get foreignIncome => 'دخل بعملة أجنبية';
+
+  @override
+  String get conversions => 'تحويل العملات';
+
+  @override
+  String get conversionsHelp => 'ما وصلك مقارنة بسعر السوق في كل يوم.';
+
+  @override
+  String get conversionRate => 'السعر الذي حصلت عليه';
+
+  @override
+  String get conversionMarket => 'سعر السوق';
+
+  @override
+  String get conversionLost => 'ضاع في السعر والرسوم';
+
+  @override
+  String get conversionWon => 'أفضل من السوق';
+
+  @override
+  String get prices => 'كيف تغيّرت الأسعار';
+
+  @override
+  String get pricesItem => 'الصنف';
+
+  @override
   String get foreignMoney => 'عملات أجنبية';
 
   @override

@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/ledger.dart';
+import '../../data/repeats.dart';
 import '../../ui/format.dart';
 import '../../ui/look.dart';
 import '../../ui/panels.dart';
 import '../../ui/problems.dart';
+import 'calendar_panel.dart';
 import 'due_panel.dart';
 import 'schedule_form.dart';
 
@@ -31,6 +33,7 @@ class SchedulesPage extends ConsumerWidget {
     }
     final children = [
       DuePanel(ledger: ledger),
+      _Offers(ledger: ledger, today: today),
       if (ledger.schedules.isEmpty)
         Panel(
           children: [Text(texts.schedulesHelp, textAlign: TextAlign.center)],
@@ -43,6 +46,8 @@ class SchedulesPage extends ConsumerWidget {
               _ScheduleLine(schedule, next[schedule.id]),
           ],
         ),
+      if (ledger.schedules.isNotEmpty)
+        CalendarPanel(ledger: ledger, today: today),
       SizedBox(
         width: double.infinity,
         child: TextButton.icon(
@@ -60,6 +65,59 @@ class SchedulesPage extends ConsumerWidget {
           children: [for (final child in children) Centred(child: child)],
         ),
       ),
+    );
+  }
+}
+
+/// Items that came every month and are not planned yet.
+class _Offers extends ConsumerWidget {
+  const _Offers({required this.ledger, required this.today});
+
+  final Ledger ledger;
+  final CalendarDate today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final declined = ref.watch(declinedProvider).value;
+    if (declined == null) return const SizedBox.shrink();
+    final offers = suggestSchedules(
+      ledger.entries,
+      ledger.schedules,
+      today: today,
+      declined: declined,
+    );
+    if (offers.isEmpty) return const SizedBox.shrink();
+    final texts = context.texts;
+    return Panel(
+      children: [
+        Text(
+          texts.scheduleOffer,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: context.look.muted),
+        ),
+        for (final entry in offers.take(3))
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text(
+                  '${entry.note} · ${formatMoney(context, entry.amount)}',
+                ),
+              ),
+              TextButton(
+                onPressed: () => openScheduleForm(context, like: entry),
+                child: Text(texts.add),
+              ),
+              TextButton(
+                onPressed: () async {
+                  await ref.read(actionsProvider).shortcuts.decline(entry);
+                  ref.invalidate(declinedProvider);
+                },
+                child: Text(texts.noThanks),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }
