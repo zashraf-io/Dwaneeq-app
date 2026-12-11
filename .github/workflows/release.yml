@@ -54,7 +54,7 @@ jobs:
           KEY_FILE: ${{ secrets.ANDROID_KEY_BASE64 }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          set -eu
+          set -euo pipefail
           test -n "$KEY_FILE" || { echo "::error::The secret ANDROID_KEY_BASE64 is missing"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "::error::The secret ANDROID_KEY_PASSWORD is missing"; exit 1; }
           # Ignores line breaks and spaces that come with pasting.
@@ -67,13 +67,21 @@ jobs:
             echo "::error::The key file has no key named dwaneeq. Its keys: $names"
             exit 1
           }
+          # The key's own password must be the same as the file's.
+          keytool -certreq -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEY_PASSWORD" \
+            -alias dwaneeq -keypass "$KEY_PASSWORD" -file /dev/null > /dev/null 2>&1 ||
+            { echo "::error::The key dwaneeq has its own password, different from ANDROID_KEY_PASSWORD"; exit 1; }
           {
             echo "storeFile=$RUNNER_TEMP/release.jks"
             echo "storePassword=$KEY_PASSWORD"
             echo "keyAlias=dwaneeq"
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
-          flutter build apk --release --target-platform android-arm,android-arm64
+          flutter build apk --release --target-platform android-arm,android-arm64 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+            # Shown on the run's page, where it can be read without signing in.
+            tail -n 25 "$RUNNER_TEMP/build.log" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g' | sed 's/^/::error title=Build failed::/'
+            exit 1
+          }
           rm android/key.properties "$RUNNER_TEMP/release.jks"
           mv build/app/outputs/flutter-apk/app-release.apk "Dwaneeq-${TAG#v}.apk"
           sha256sum "Dwaneeq-${TAG#v}.apk" > SHA256SUMS
