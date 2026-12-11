@@ -6,7 +6,9 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 Set-Location $root
 
-flutter build windows --release
+# Plugins print notes on the error stream, such as local_auth's "Nuget.exe not
+# found". Only the exit code says whether the build failed.
+cmd /c "flutter build windows --release 2>&1"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $release = Join-Path $root 'build\windows\x64\runner\Release'
 

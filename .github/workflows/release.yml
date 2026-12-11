@@ -88,7 +88,13 @@ jobs:
           rm android/key.properties "$RUNNER_TEMP/release.jks"
           mv build/app/outputs/flutter-apk/app-release.apk "Dwaneeq-${TAG#v}.apk"
           sha256sum "Dwaneeq-${TAG#v}.apk" > SHA256SUMS
-      - run: gh release create "$TAG" "Dwaneeq-${TAG#v}.apk" SHA256SUMS --draft --verify-tag --title "Dwaneeq ${TAG#v}" --generate-notes
+      - name: Make the draft release, or replace its files if this is a second try
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "Dwaneeq-${TAG#v}.apk" SHA256SUMS --clobber
+          else
+            gh release create "$TAG" "Dwaneeq-${TAG#v}.apk" SHA256SUMS --draft --verify-tag --title "Dwaneeq ${TAG#v}" --generate-notes
+          fi
 
   windows:
     needs: android
