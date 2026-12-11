@@ -2,13 +2,13 @@ import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/appearance.dart';
 import 'data/ledger.dart';
-import 'features/add/add_screen.dart';
-import 'features/history/history_screen.dart';
-import 'features/home/home_screen.dart';
 import 'features/setup/setup_screen.dart';
 import 'l10n/texts.dart';
+import 'shell.dart';
 import 'ui/format.dart';
+import 'ui/look.dart';
 
 /// The language chosen on the setup screen. Null follows the device.
 final languageBeforeSetupProvider =
@@ -31,6 +31,7 @@ class DwaneeqApp extends ConsumerWidget {
         profile.value?.language ?? ref.watch(languageBeforeSetupProvider);
     return _Material(
       language: language,
+      appearance: ref.watch(appearanceProvider),
       home: switch (profile) {
         AsyncValue(hasError: true, :final error) => OpenFailed(error!),
         AsyncValue(hasValue: false) => const Scaffold(),
@@ -52,10 +53,15 @@ class OpenFailedApp extends StatelessWidget {
 }
 
 class _Material extends StatelessWidget {
-  const _Material({required this.home, this.language});
+  const _Material({
+    required this.home,
+    this.language,
+    this.appearance = (mode: ThemeMode.dark, colours: ColourTheme.black),
+  });
 
   final Widget home;
   final String? language;
+  final Appearance appearance;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -64,20 +70,10 @@ class _Material extends StatelessWidget {
     locale: language == null ? null : Locale(language!),
     supportedLocales: const [Locale('ar'), Locale('en')],
     localizationsDelegates: Texts.localizationsDelegates,
-    theme: _theme(Brightness.light),
-    darkTheme: _theme(Brightness.dark),
+    theme: Look.of(appearance.colours, Brightness.light).theme,
+    darkTheme: Look.of(appearance.colours, Brightness.dark).theme,
+    themeMode: appearance.mode,
     home: home,
-  );
-
-  ThemeData _theme(Brightness brightness) => ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: const Color(0xFF0B5D57),
-      brightness: brightness,
-    ),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-    ),
-    listTileTheme: const ListTileThemeData(horizontalTitleGap: 12),
   );
 }
 
@@ -104,77 +100,6 @@ class OpenFailed extends StatelessWidget {
             Text(texts.openFailedText),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class Shell extends ConsumerStatefulWidget {
-  const Shell({super.key});
-
-  @override
-  ConsumerState<Shell> createState() => _ShellState();
-}
-
-class _ShellState extends ConsumerState<Shell> {
-  int _tab = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = context.texts;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text([texts.add, texts.home, texts.history][_tab]),
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: texts.language,
-            icon: const Icon(Icons.translate),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'ar', child: Text('العربية')),
-              PopupMenuItem(value: 'en', child: Text('English')),
-            ],
-            onSelected: (language) async {
-              final profile = ref.read(profileProvider).value;
-              if (profile == null) return;
-              await ref
-                  .read(actionsProvider)
-                  .profile
-                  .edit(
-                    language: language,
-                    reminderTime: profile.reminderTime,
-                    headsUpOn: profile.headsUpOn,
-                  );
-            },
-          ),
-        ],
-      ),
-      // Keeps what is typed while looking at another tab.
-      body: IndexedStack(
-        index: _tab,
-        children: const [AddScreen(), HomeScreen(), HistoryScreen()],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (tab) {
-          FocusScope.of(context).unfocus();
-          setState(() => _tab = tab);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.add_circle_outline),
-            selectedIcon: const Icon(Icons.add_circle),
-            label: texts.add,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: const Icon(Icons.account_balance_wallet),
-            label: texts.home,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history),
-            label: texts.history,
-          ),
-        ],
       ),
     );
   }

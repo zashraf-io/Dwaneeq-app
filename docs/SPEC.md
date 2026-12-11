@@ -1,6 +1,6 @@
 # Dwaneeq V2 specification
 
-Status: third draft, 11 December 2026. Phase 1 (core) is done. Phase 2 (the phone app) is in progress: first setup, the entry form, home and history work.
+Status: third draft, 11 December 2026. Phase 1 (core) is done. Phase 2 (the phone app) is in progress: every V1 section is back in its own style, rates are filled in automatically, and backup files work. Schedules, the text box and the reminder are next.
 
 This file is public with the repo. It must never contain real balances, names or entries. All examples are invented.
 
@@ -108,8 +108,10 @@ The rate comes from the first source that applies:
 
 1. A rate typed by the user.
 2. The market rate for that date.
-3. The latest saved rate, if it is at most 3 days older than the entry. It is marked as an estimate and replaced **once**, when the real rate for that date arrives. After that it is fixed.
-4. Otherwise the app asks the user for a rate. It never assumes 1.
+3. The nearest saved rate, however old. It is marked as an estimate, shown with its date, and replaced **once**, when the real rate for that date arrives. After that it is fixed.
+4. Only if no rate was ever saved, the app asks the user for one. It never assumes 1.
+
+Typing a rate is always optional otherwise. The form shows the rate it will use and the day it is from.
 
 ### Conversion
 
@@ -141,7 +143,9 @@ Gains are shown on their own line and are not part of income. Editing an older f
 
 ### Market rates
 
-A daily job stores one rate per currency per date from `open.er-api.com`, which needs no key and includes EGP, USD, SAR, AED, EUR and GBP. The app must show the link "Rates By Exchange Rate API". Unconverted foreign money is valued at the latest rate and labelled as an estimate with the rate's date.
+The app gets one rate per currency per date from the free [currency-api](https://github.com/fawazahmed0/exchange-api), which needs no key, has a second address for when the first fails, and also has **past dates**. It looks for today's rates when it starts or comes back to the front, for the day of an entry while it is typed, and for every day that has an estimated entry. A request contains only the date. From phase 3, the daily job also saves the rates in Supabase, for devices that cannot reach the source.
+
+Unconverted foreign money is valued at the latest rate and labelled as an estimate with the rate's date.
 
 ## 5. People and debts
 
@@ -154,7 +158,7 @@ When money goes out and the entry names a person, the app asks one question: **"
 
 When money comes in from a person, the user chooses between income, a repayment, and money they owe or are keeping. The last two are both `received`. If the person already owes the user, repayment is suggested first.
 
-"Forgive" closes all or part of a balance. The person's page lists every entry, separated into debts and spending for them.
+"Forgive" closes all or part of a balance. **No more can be forgiven than is owed,** so forgiving never turns a debt into its opposite. For every debt, the form shows the balance before and after saving. The person's page lists every entry, separated into debts and spending for them.
 
 ## 6. Categories
 
@@ -294,14 +298,19 @@ If a category's spending this month is more than twice its usual level by the sa
 
 ## 10. Screens
 
-The interface is in Arabic (right to left) and English, in light and dark themes, with Western digits by default. Phone navigation has four tabs.
+The interface is in Arabic (right to left) and English, with Western digits. It keeps the look of V1: panels on a near-black page with darker tiles inside, centred titles, a filled button for what is chosen, green income and red expenses, and the gold logo. V1's seven colour themes each have a dark and a light version, chosen per device. Tests check that all text in them is readable.
+
+The menu has V1's sections. On the phone, the ones used every day are also in a bar at the bottom, with Add in gold in the middle.
 
 | Phone screen | Contents |
 |---|---|
-| **Add** (opens first) | Due items, shortcuts, form or text box, today's entries |
-| **Home** | Free to spend, wallets (rarely used ones collapsed), foreign money, debts |
-| **History** | Entries by day, search, filters, edit, delete with Undo |
-| **More** | Reports, people, categories, schedules, wish list, "To sort", import/export, settings |
+| **Home** (opens first, as in V1) | This month's income, expenses, net and free to spend, wallets, debts, spending by category, recent entries |
+| **Add** | Due items, shortcuts, form or text box, today's entries |
+| **History** | Entries by day, search, filters by type, category, wallet, currency and dates, edit, delete one or several with Undo |
+| **Free to spend** | Section 9: the calculation, foreign money, how long it lasts, "Can I afford it?", heads-up |
+| **Stats** | Totals, income and expenses by month, and one month's categories and people. A category opens its entries in History |
+| **Settings** | Appearance, theme, language, main currency, categories, people, wallets, backup file. Later schedules, wish list and "To sort" |
+| **Currency calculator** | Conversion at the latest rates, and how old they are |
 | Entry details | All fields, grouped rows, change of kind |
 | Transfer | Two wallets, two amounts if currencies differ, fee, calculated rate |
 | Wallet | Balance, entries, "Correct balance" |
@@ -551,7 +560,7 @@ Every push runs formatting, analysis and all tests.
 | V1 bug | V2 test |
 |---|---|
 | Past totals changed with today's rate | Adding a new rate leaves all fixed base values unchanged |
-| A missing rate counted as 1 | A foreign entry without a rate asks for one |
+| A missing rate counted as 1 | A foreign entry uses a saved rate, or asks for one if there is none |
 | An expense was saved under an income category | Changing the kind clears the category |
 | A repeated category name crashed the app | The same name works for another type, parent and user |
 | Deleting a category orphaned its entries | Used categories can only be archived or merged |
@@ -577,13 +586,11 @@ Each phase ends with something that can be checked. The next one starts only whe
 |---|---|---|
 | **0. Setup** | Public repo with its safety checks, Flutter project, automatic tests, signing key | An empty app installs on the phone and opens on Windows |
 | **1. Core** | `domain`, SQLite, backup file format, V1 importer | V1 data imports, and monthly totals match V1 apart from the listed exclusions |
-| **2. Phone, offline** | First setup, Add, Home, History, wallets, transfers with typed rates, people, categories, schedules, reminder, import/export | **The owner stops using phone notes for 2 weeks** |
-| **3. Sync** | Supabase, Google sign-in, sync, daily rates, encrypted backups, Android self-update | All sync and security tests pass, and a backup is restored successfully |
+| **2. Phone, offline** | First setup, Add, Home, History, wallets, transfers, automatic rates, reports, people, categories, schedules, reminder, import/export | **The owner stops using phone notes for 2 weeks** |
+| **3. Sync** | Supabase, Google sign-in, sync, rates in Supabase, encrypted backups, Android self-update | All sync and security tests pass, and a backup is restored successfully |
 | **4. Windows** | Wide layouts, bulk entry, schedule calendar, installer with self-update | A month is reviewed and corrected on the desktop, and the changes appear on the phone |
-| **5. Insight** | Reports, how long it lasts, "Can I afford it?", heads-up, shortcut and schedule suggestions, home-screen widget | Figures match hand-checked examples |
+| **5. Insight** | More reports (subcategories, conversions, price history), shortcut and schedule suggestions, home-screen widget | Figures match hand-checked examples |
 | **6. Friends** | Invitations, privacy note, account deletion | After 2–4 weeks of the owner's use without lost or doubled entries, 2–3 friends join |
-
-Daily rates are in phase 3 because foreign income is a core need. Until then, rates are typed by hand.
 
 Until phase 3, the phone holds the only copy of new data. The app therefore reminds the user to export a backup file every week during phase 2.
 
@@ -597,8 +604,8 @@ Free-plan facts were checked on 11 December 2026 and can change.
 | Supabase pauses free projects after 1 week of inactivity | Daily job and daily use. If it still pauses, devices keep working and the project can be restored |
 | Supabase's free plan has no automatic backups | Weekly encrypted dump, plus a full copy on every device |
 | Supabase's free plan is limited to 500 MB | Expected use is a few MB per user per year |
-| GitHub disables scheduled jobs in public repos after 60 days without activity, and can delay or drop runs | The daily and weekly jobs are in the private `dwaneeq-backups` repo. A missed day is covered by the 3-day rule in section 4 |
-| The rate service changes or stops | Only one job depends on it, and rates can always be typed. Its terms forbid redistribution, so recheck them before friends join and before any public release |
+| GitHub disables scheduled jobs in public repos after 60 days without activity, and can delay or drop runs | The daily and weekly jobs are in the private `dwaneeq-backups` repo. A missed day is filled in later, because the rate source has past dates |
+| The rate service changes or stops | Only one function reads it. Saved rates stay usable, and a rate can always be typed |
 | Android's developer verification is planned to expand worldwide in 2027 | Before phase 6, check the announced free account for limited distribution (up to 20 devices) |
 | Google Play needs 12 testers for 14 days, and probably a registration fee | Not needed for V2.0 |
 | Private data or a key is committed to the public repo | Ignore rules, automatic checks, invented test data. A leaked key is replaced at once, because git history keeps it |

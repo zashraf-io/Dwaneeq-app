@@ -12,7 +12,7 @@ class TextsAr extends Texts {
   String get appName => 'دوانيق';
 
   @override
-  String get add => 'تسجيل';
+  String get add => 'إضافة';
 
   @override
   String get home => 'الرئيسية';
@@ -60,10 +60,10 @@ class TextsAr extends Texts {
   String get note => 'ملاحظة';
 
   @override
-  String get category => 'الفئة';
+  String get category => 'البند';
 
   @override
-  String get subcategory => 'الفئة الفرعية';
+  String get subcategory => 'البند الفرعي';
 
   @override
   String get wallet => 'المحفظة';
@@ -158,10 +158,10 @@ class TextsAr extends Texts {
   String get addPerson => 'لشخص';
 
   @override
-  String get newCategory => 'فئة جديدة';
+  String get newCategory => 'بند جديد';
 
   @override
-  String get newSubcategory => 'فئة فرعية جديدة';
+  String get newSubcategory => 'بند فرعي جديد';
 
   @override
   String get newPerson => 'شخص جديد';
@@ -195,7 +195,7 @@ class TextsAr extends Texts {
       'لا يوجد شيء بعد. ستظهر هنا نفقاتك ودخلك يومًا بيوم.';
 
   @override
-  String get search => 'بحث في الملاحظات والفئات والأشخاص';
+  String get search => 'بحث في الملاحظات والبنود والأشخاص';
 
   @override
   String get noResults => 'لا توجد نتائج';
@@ -207,7 +207,7 @@ class TextsAr extends Texts {
   String get cannotEdit => 'هذه المجموعة يمكن حذفها فقط من هنا.';
 
   @override
-  String get unsorted => 'بدون فئة';
+  String get unsorted => 'بدون بند';
 
   @override
   String get unrecorded => 'غير مسجّل';
@@ -337,7 +337,7 @@ class TextsAr extends Texts {
   String get problemArrived => 'اكتب المبلغ الذي وصل';
 
   @override
-  String get problemRate => 'اكتب سعر الصرف';
+  String get problemRate => 'لا يوجد سعر محفوظ بعد. اتصل بالإنترنت أو اكتبه.';
 
   @override
   String get problemPerson => 'اختر الشخص';
@@ -372,4 +372,401 @@ class TextsAr extends Texts {
 
   @override
   String get openTooNew => 'بياناتك محفوظة بإصدار أحدث. حدّث التطبيق.';
+
+  @override
+  String get addTitle => 'إضافة عملية';
+
+  @override
+  String get homeTitle => 'الصفحة الرئيسية';
+
+  @override
+  String get menu => 'القائمة';
+
+  @override
+  String get stats => 'إحصائيات';
+
+  @override
+  String get statsTitle => 'إحصائياتك!';
+
+  @override
+  String get plan => 'المتاح للصرف';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get calculator => 'حاسبة العملات';
+
+  @override
+  String get clear => 'مسح';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get monthBalance => 'رصيدك للشهر الحالي';
+
+  @override
+  String get net => 'الصافي';
+
+  @override
+  String get remaining => 'المتاح للصرف';
+
+  @override
+  String get monthCategories => 'توزيع النفقات للشهر';
+
+  @override
+  String get noSpendingYet => 'لا توجد نفقات بعد';
+
+  @override
+  String get recent => 'المعاملات الحديثة';
+
+  @override
+  String get viewAll => 'عرض الكل';
+
+  @override
+  String get totalIncome => 'الدخل الكلي';
+
+  @override
+  String get totalSpending => 'النفقات الكلية';
+
+  @override
+  String get barTitle => 'الدخل والنفقات على مدار الشهور';
+
+  @override
+  String get barHelp => 'اضغط على شهر لترى تفاصيله.';
+
+  @override
+  String get month => 'الشهر';
+
+  @override
+  String get exchangeGain => 'فرق سعر العملة';
+
+  @override
+  String get forgivenDebts => 'ديون سامحت فيها';
+
+  @override
+  String get spentOnPeople => 'نفقات على الأشخاص';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterKind => 'النوع';
+
+  @override
+  String get dateFrom => 'من تاريخ';
+
+  @override
+  String get dateTo => 'إلى تاريخ';
+
+  @override
+  String get clearFilters => 'إلغاء الفلاتر';
+
+  @override
+  String get filters => 'الفلاتر';
+
+  @override
+  String entryCount(String count) {
+    return 'عدد العمليات: $count';
+  }
+
+  @override
+  String selectedCount(String count) {
+    return 'المحدد: $count';
+  }
+
+  @override
+  String get deleteSelected => 'حذف المحدد';
+
+  @override
+  String get selectHelp => 'اضغط مطولًا على عملية لتحديد أكثر من واحدة.';
+
+  @override
+  String thisRate(String from, String rate, String to) {
+    return '1 $from = $rate $to';
+  }
+
+  @override
+  String rateOfDay(String date) {
+    return 'سعر يوم $date';
+  }
+
+  @override
+  String rateEstimate(String date) {
+    return 'سعر يوم $date. سيُصحَّح وحده عندما يصل سعر اليوم الصحيح.';
+  }
+
+  @override
+  String get rateSaved => 'محفوظ مع هذه العملية';
+
+  @override
+  String get rateLoading => 'جاري جلب السعر…';
+
+  @override
+  String get otherRate => 'سعر آخر';
+
+  @override
+  String get dayRate => 'استخدم سعر اليوم';
+
+  @override
+  String get balanceNow => 'الآن';
+
+  @override
+  String get balanceAfter => 'بعد الحفظ';
+
+  @override
+  String get settled => 'لا شيء بينكما';
+
+  @override
+  String theyOwe(String amount) {
+    return 'عليه لك $amount';
+  }
+
+  @override
+  String youOweAmount(String amount) {
+    return 'له عليك $amount';
+  }
+
+  @override
+  String allOfIt(String amount) {
+    return 'المبلغ كله: $amount';
+  }
+
+  @override
+  String problemForgiveNone(String name) {
+    return '$name ليس عليه لك شيء لتسامحه فيه. إن كنت أعطيته فلوسًا فسجّلها أولًا بـ«أعطيت».';
+  }
+
+  @override
+  String problemForgivenNone(String name) {
+    return 'ليس عليك شيء لـ$name. إن كنت أخذت منه فلوسًا فسجّلها أولًا بـ«أخذت».';
+  }
+
+  @override
+  String problemForgiveMore(String amount) {
+    return 'المبلغ أكبر من الدين، وهو $amount';
+  }
+
+  @override
+  String get paidBack => 'ردّ الفلوس';
+
+  @override
+  String get forgive => 'سامحه';
+
+  @override
+  String get personEntries => 'العمليات';
+
+  @override
+  String get iPaidBack => 'رددت الفلوس';
+
+  @override
+  String get rename => 'تغيير الاسم';
+
+  @override
+  String get archive => 'إخفاء';
+
+  @override
+  String get unarchive => 'إظهار';
+
+  @override
+  String get archived => 'مخفي';
+
+  @override
+  String get mergeInto => 'دمج في بند آخر';
+
+  @override
+  String get mergeHelp =>
+      'تنتقل كل عملياته إلى البند الذي تختاره. لا يمكن التراجع عن الدمج.';
+
+  @override
+  String get problemInUse => 'تم استخدامه من قبل، لذلك يمكن إخفاؤه فقط.';
+
+  @override
+  String get problemMerge => 'لا يمكن دمج هذين البندين';
+
+  @override
+  String get problemDefaultWallet => 'اجعل محفظة أخرى هي الأساسية أولًا';
+
+  @override
+  String get billsLater =>
+      'الفواتير لا تُخصم بعد. ستُخصم عند إضافة المدفوعات المجدولة.';
+
+  @override
+  String get foreignMoney => 'عملات أجنبية';
+
+  @override
+  String get foreignHelp => 'غير محسوبة أعلاه. قيمتها بآخر سعر:';
+
+  @override
+  String get lastsTitle => 'هتكفي لإمتى؟';
+
+  @override
+  String lastsDays(String count) {
+    return 'حوالي $count يومًا بمعدل نفقاتك المعتاد';
+  }
+
+  @override
+  String get lastsYear => 'أكثر من سنة بمعدل نفقاتك المعتاد';
+
+  @override
+  String get usualPerDay => 'معدل اليوم';
+
+  @override
+  String get lastsLater =>
+      'يظهر هذا بعد 4 أسابيع من الاستخدام، فيها عمليات في 20 يومًا على الأقل.';
+
+  @override
+  String get affordTitle => 'أقدر أشتريه؟';
+
+  @override
+  String get price => 'السعر';
+
+  @override
+  String get leftAfter => 'المتبقي بعده';
+
+  @override
+  String get headsUpTitle => 'أعلى من المعتاد';
+
+  @override
+  String usually(String amount, String usual) {
+    return '$amount، والمعتاد $usual حتى هذا اليوم';
+  }
+
+  @override
+  String get swap => 'تبديل';
+
+  @override
+  String get ratesDate => 'آخر تحديث للأسعار';
+
+  @override
+  String get ratesFresh => 'محدّث';
+
+  @override
+  String get ratesOld => 'غير محدّث. اتصل بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get ratesNone => 'لا توجد أسعار بعد';
+
+  @override
+  String get update => 'تحديث';
+
+  @override
+  String get look => 'المظهر';
+
+  @override
+  String get dark => 'داكن';
+
+  @override
+  String get light => 'فاتح';
+
+  @override
+  String get likeDevice => 'مثل الجهاز';
+
+  @override
+  String get theme => 'الثيم';
+
+  @override
+  String get black => 'أسود';
+
+  @override
+  String get grey => 'رمادي';
+
+  @override
+  String get blue => 'أزرق';
+
+  @override
+  String get green => 'أخضر';
+
+  @override
+  String get purple => 'بنفسجي';
+
+  @override
+  String get red => 'أحمر';
+
+  @override
+  String get yellow => 'أصفر';
+
+  @override
+  String get myData => 'بياناتك';
+
+  @override
+  String get categories => 'البنود';
+
+  @override
+  String get people => 'الأشخاص';
+
+  @override
+  String get backup => 'النسخة الاحتياطية';
+
+  @override
+  String get backupHelp =>
+      'الملف فيه كل بياناتك وغير مشفّر. احفظه في مكان خاص.';
+
+  @override
+  String get export => 'حفظ نسخة';
+
+  @override
+  String get importFile => 'فتح نسخة';
+
+  @override
+  String get importAdd => 'أضفها';
+
+  @override
+  String get exported => 'تم حفظ النسخة';
+
+  @override
+  String get importTitle => 'إضافة هذه البيانات؟';
+
+  @override
+  String importText(String entries, String present) {
+    return 'عمليات جديدة: $entries. موجود بالفعل: $present. لن يتغير شيء من بياناتك.';
+  }
+
+  @override
+  String get importNothing => 'كل ما في هذا الملف موجود بالفعل';
+
+  @override
+  String get imported => 'تمت إضافة البيانات';
+
+  @override
+  String get problemFile => 'هذا الملف ليس نسخة من دوانيق، أو أنه تالف';
+
+  @override
+  String get problemFileNew => 'هذه النسخة من إصدار أحدث. حدّث التطبيق.';
+
+  @override
+  String get problemFileCurrency => 'العملة الأساسية في هذه النسخة مختلفة';
+
+  @override
+  String problemFileRows(String count) {
+    return 'لم يُضف شيء: في الملف $count سطور غير صحيحة';
+  }
+
+  @override
+  String get problemCurrencyFixed => 'لا يمكن تغييرها بعد أول عملية';
+
+  @override
+  String get problemCurrencyWallet => 'توجد محفظة لها رصيد افتتاحي بعملة أخرى';
+
+  @override
+  String get currencyEgp => 'جنيه مصري';
+
+  @override
+  String get currencyUsd => 'دولار أمريكي';
+
+  @override
+  String get currencySar => 'ريال سعودي';
+
+  @override
+  String get currencyAed => 'درهم إماراتي';
+
+  @override
+  String get currencyEur => 'يورو';
+
+  @override
+  String get currencyGbp => 'جنيه إسترليني';
+
+  @override
+  String get currencyKwd => 'دينار كويتي';
 }

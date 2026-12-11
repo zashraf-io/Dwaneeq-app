@@ -341,7 +341,8 @@ class TextsEn extends Texts {
   String get problemArrived => 'Enter the amount that arrived';
 
   @override
-  String get problemRate => 'Enter the exchange rate';
+  String get problemRate =>
+      'No rate is saved yet. Connect to the internet or type it.';
 
   @override
   String get problemPerson => 'Choose a person';
@@ -377,4 +378,404 @@ class TextsEn extends Texts {
   @override
   String get openTooNew =>
       'Your data was saved by a newer version. Update the app.';
+
+  @override
+  String get addTitle => 'Add Transaction';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get stats => 'Stats';
+
+  @override
+  String get statsTitle => 'Your statistics!';
+
+  @override
+  String get plan => 'Free to spend';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get calculator => 'Currency calculator';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get monthBalance => 'Your balance for this month';
+
+  @override
+  String get net => 'Net';
+
+  @override
+  String get remaining => 'Free to spend';
+
+  @override
+  String get monthCategories => 'Where the money went';
+
+  @override
+  String get noSpendingYet => 'No expenses yet';
+
+  @override
+  String get recent => 'Recent transactions';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get totalIncome => 'Total income';
+
+  @override
+  String get totalSpending => 'Total expenses';
+
+  @override
+  String get barTitle => 'Income and expenses by month';
+
+  @override
+  String get barHelp => 'Tap a month to see its details.';
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String get exchangeGain => 'Exchange gain';
+
+  @override
+  String get forgivenDebts => 'Debts you forgave';
+
+  @override
+  String get spentOnPeople => 'Spent on people';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterKind => 'Type';
+
+  @override
+  String get dateFrom => 'From';
+
+  @override
+  String get dateTo => 'To';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String entryCount(String count) {
+    return 'Transactions: $count';
+  }
+
+  @override
+  String selectedCount(String count) {
+    return 'Selected: $count';
+  }
+
+  @override
+  String get deleteSelected => 'Delete selected';
+
+  @override
+  String get selectHelp => 'Press and hold a transaction to select several.';
+
+  @override
+  String thisRate(String from, String rate, String to) {
+    return '1 $from = $rate $to';
+  }
+
+  @override
+  String rateOfDay(String date) {
+    return 'Rate of $date';
+  }
+
+  @override
+  String rateEstimate(String date) {
+    return 'Rate of $date. It is corrected by itself when the right day\'s rate arrives.';
+  }
+
+  @override
+  String get rateSaved => 'Saved with this transaction';
+
+  @override
+  String get rateLoading => 'Getting the rate…';
+
+  @override
+  String get otherRate => 'Other rate';
+
+  @override
+  String get dayRate => 'Use the day\'s rate';
+
+  @override
+  String get balanceNow => 'Now';
+
+  @override
+  String get balanceAfter => 'After saving';
+
+  @override
+  String get settled => 'nothing between you';
+
+  @override
+  String theyOwe(String amount) {
+    return 'owes you $amount';
+  }
+
+  @override
+  String youOweAmount(String amount) {
+    return 'you owe $amount';
+  }
+
+  @override
+  String allOfIt(String amount) {
+    return 'All of it: $amount';
+  }
+
+  @override
+  String problemForgiveNone(String name) {
+    return '$name owes you nothing, so there is nothing to forgive. If you gave money, save it first with \"I gave\".';
+  }
+
+  @override
+  String problemForgivenNone(String name) {
+    return 'You owe $name nothing. If you took money, save it first with \"I received\".';
+  }
+
+  @override
+  String problemForgiveMore(String amount) {
+    return 'This is more than the $amount that is owed';
+  }
+
+  @override
+  String get paidBack => 'Paid back';
+
+  @override
+  String get forgive => 'Forgive';
+
+  @override
+  String get personEntries => 'Transactions';
+
+  @override
+  String get iPaidBack => 'I paid back';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get archive => 'Hide';
+
+  @override
+  String get unarchive => 'Show again';
+
+  @override
+  String get archived => 'Hidden';
+
+  @override
+  String get mergeInto => 'Merge into another';
+
+  @override
+  String get mergeHelp =>
+      'All its transactions move to the one you choose. This cannot be undone.';
+
+  @override
+  String get problemInUse => 'It was used before, so it can only be hidden.';
+
+  @override
+  String get problemMerge => 'These two cannot be merged';
+
+  @override
+  String get problemDefaultWallet => 'Make another wallet the default first';
+
+  @override
+  String get billsLater =>
+      'Bills are not subtracted yet. They will be when scheduled payments are added.';
+
+  @override
+  String get foreignMoney => 'Foreign money';
+
+  @override
+  String get foreignHelp => 'Not counted above. Its value at the latest rate:';
+
+  @override
+  String get lastsTitle => 'How long will it last?';
+
+  @override
+  String lastsDays(String count) {
+    return 'About $count days, at your usual spending';
+  }
+
+  @override
+  String get lastsYear => 'More than a year, at your usual spending';
+
+  @override
+  String get usualPerDay => 'Your usual day';
+
+  @override
+  String get lastsLater =>
+      'This appears after 4 weeks of use, with transactions on at least 20 days.';
+
+  @override
+  String get affordTitle => 'Can I afford it?';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get leftAfter => 'Left after it';
+
+  @override
+  String get headsUpTitle => 'Higher than usual';
+
+  @override
+  String usually(String amount, String usual) {
+    return '$amount, usually $usual by this day';
+  }
+
+  @override
+  String get swap => 'Swap';
+
+  @override
+  String get ratesDate => 'Rates updated on';
+
+  @override
+  String get ratesFresh => 'Up to date';
+
+  @override
+  String get ratesOld => 'Not updated. Connect to the internet and try again.';
+
+  @override
+  String get ratesNone => 'No rates yet';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get look => 'Appearance';
+
+  @override
+  String get dark => 'Dark';
+
+  @override
+  String get light => 'Light';
+
+  @override
+  String get likeDevice => 'Like the phone';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get black => 'Black';
+
+  @override
+  String get grey => 'Grey';
+
+  @override
+  String get blue => 'Blue';
+
+  @override
+  String get green => 'Green';
+
+  @override
+  String get purple => 'Purple';
+
+  @override
+  String get red => 'Red';
+
+  @override
+  String get yellow => 'Yellow';
+
+  @override
+  String get myData => 'Your data';
+
+  @override
+  String get categories => 'Categories';
+
+  @override
+  String get people => 'People';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupHelp =>
+      'The file has all your data and is not encrypted. Keep it somewhere private.';
+
+  @override
+  String get export => 'Save a copy';
+
+  @override
+  String get importFile => 'Open a copy';
+
+  @override
+  String get importAdd => 'Add it';
+
+  @override
+  String get exported => 'The copy was saved';
+
+  @override
+  String get importTitle => 'Add this data?';
+
+  @override
+  String importText(String entries, String present) {
+    return 'New transactions: $entries. Already here: $present. Nothing you have is changed.';
+  }
+
+  @override
+  String get importNothing => 'Everything in this file is already here';
+
+  @override
+  String get imported => 'The data was added';
+
+  @override
+  String get problemFile => 'This is not a Dwaneeq copy, or it is damaged';
+
+  @override
+  String get problemFileNew =>
+      'This copy is from a newer version. Update the app.';
+
+  @override
+  String get problemFileCurrency => 'This copy has a different main currency';
+
+  @override
+  String problemFileRows(String count) {
+    return 'Nothing was added: $count rows in the file are wrong';
+  }
+
+  @override
+  String get problemCurrencyFixed =>
+      'It cannot be changed after the first transaction';
+
+  @override
+  String get problemCurrencyWallet =>
+      'Empty the opening balance of your other wallets first';
+
+  @override
+  String get currencyEgp => 'Egyptian pound';
+
+  @override
+  String get currencyUsd => 'US dollar';
+
+  @override
+  String get currencySar => 'Saudi riyal';
+
+  @override
+  String get currencyAed => 'UAE dirham';
+
+  @override
+  String get currencyEur => 'Euro';
+
+  @override
+  String get currencyGbp => 'British pound';
+
+  @override
+  String get currencyKwd => 'Kuwaiti dinar';
 }

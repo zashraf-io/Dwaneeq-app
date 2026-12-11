@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/ledger.dart';
 import '../../ui/format.dart';
+import '../../ui/panels.dart';
 import '../entry/entry_draft.dart';
 import '../entry/entry_editor.dart';
 import '../entry/entry_tile.dart';
@@ -61,13 +62,15 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       key: ObjectKey(draft),
       draft: draft,
       onSaved: _onSaved,
+      title: texts.addTitle,
+      onClear: () => setState(() => _draft = _newDraft()),
       below: [
-        const Divider(height: 32),
-        Text(
-          todays.isEmpty ? texts.nothingToday : texts.todaysEntries,
-          style: Theme.of(context).textTheme.titleMedium,
+        Panel(
+          title: todays.isEmpty ? texts.nothingToday : texts.todaysEntries,
+          children: [
+            if (todays.isNotEmpty) EntryRows(groups: todays, ledger: ledger),
+          ],
         ),
-        for (final group in todays) EntryTile(group: group, ledger: ledger),
       ],
     );
   }

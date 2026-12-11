@@ -2,6 +2,10 @@ import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:dwaneeq/app.dart';
 import 'package:dwaneeq/data/ledger.dart';
+import 'package:dwaneeq/data/rates.dart';
+import 'package:dwaneeq/features/settings/backup.dart';
+import 'package:dwaneeq/ui/look.dart';
+import 'package:dwaneeq/ui/panels.dart';
 import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter/material.dart' hide Actions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,8 +24,15 @@ void main() {
   late Actions actions;
   var now = DateTime(2026, 3, 15, 20);
 
+  /// What can be downloaded. Nothing, as if there were no internet.
+  late Map<String, String> online;
+  late String? chosenFile;
+  late String? savedFile;
+
   setUp(() {
     now = DateTime(2026, 3, 15, 20);
+    online = {};
+    chosenFile = savedFile = null;
     database = LocalDatabase(
       DatabaseConnection(
         NativeDatabase.memory(),
@@ -35,7 +46,19 @@ void main() {
   });
   tearDown(() => database.close());
 
-  Future<void> start(WidgetTester tester, {String language = 'en'}) async {
+  /// Also waits for work that shows nothing until it is done.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> start(
+    WidgetTester tester, {
+    String language = 'en',
+    String? open,
+  }) async {
     // A small phone. Text that does not fit fails the test.
     tester.view
       ..physicalSize = const Size(360 * 2, 1500 * 2)
@@ -48,11 +71,26 @@ void main() {
         overrides: [
           actionsProvider.overrideWithValue(actions),
           clockProvider.overrideWithValue(() => now),
+          rateSourceProvider.overrideWithValue(
+            (date) async => switch (online['$date']) {
+              null => null,
+              final rate => [MarketRate(date, egp, Rate.parse(rate))],
+            },
+          ),
+          openFileProvider.overrideWithValue(() async => chosenFile),
+          saveFileProvider.overrideWithValue((name, text) async {
+            savedFile = text;
+            return true;
+          }),
         ],
         child: const DwaneeqApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
+    if (open != null) {
+      await tester.tap(find.text(open).last);
+      await settle(tester);
+    }
   }
 
   Future<void> setUpCash({String language = 'en'}) => actions.profile.setUp(
@@ -70,12 +108,12 @@ void main() {
 
   Future<void> tap(WidgetTester tester, String text) async {
     await tester.tap(find.text(text).last);
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   Future<void> type(WidgetTester tester, String key, String text) async {
     await tester.enterText(find.byKey(Key(key)), text);
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   Future<void> create(WidgetTester tester, String name) async {
@@ -86,7 +124,7 @@ void main() {
       ),
       name,
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tap(tester, 'Create');
   }
 
@@ -97,10 +135,10 @@ void main() {
     await tester.tap(
       find.descendant(
         of: under(label).first,
-        matching: find.byType(ActionChip),
+        matching: find.widgetWithText(ChoiceButton, 'New'),
       ),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   testWidgets('from the first start to the first purchase', (tester) async {
@@ -116,6 +154,7 @@ void main() {
     await type(tester, 'walletName', 'Fawry');
     await tap(tester, 'Save');
     await tap(tester, 'Start');
+    await tap(tester, 'Add');
 
     await type(tester, 'amount', '12٫5');
     await tapNewUnder(tester, 'Category');
@@ -144,7 +183,7 @@ void main() {
     tester,
   ) async {
     await setUpCash();
-    await start(tester);
+    await start(tester, open: 'Add');
     await tap(tester, 'Save');
     expect(find.text('Enter an amount above zero'), findsOneWidget);
     expect(await actions.read.entries().get(), isEmpty);
@@ -155,7 +194,7 @@ void main() {
   ) async {
     await setUpCash();
     await actions.people.add('Omar');
-    await start(tester);
+    await start(tester, open: 'Add');
     await type(tester, 'amount', '300');
     await tap(tester, 'Omar');
     await tap(tester, 'Yes, their part');
@@ -173,14 +212,14 @@ void main() {
     expect(find.textContaining('-300'), findsOneWidget);
     await tap(tester, 'Home');
     expect(find.text('owes you'), findsOneWidget);
-    expect(find.textContaining('200'), findsOneWidget);
+    expect(find.textContaining('200'), findsWidgets);
   });
 
   testWidgets('an entry can be changed, deleted and brought back', (
     tester,
   ) async {
     await setUpCash();
-    await start(tester);
+    await start(tester, open: 'Add');
     await type(tester, 'amount', '20');
     await type(tester, 'note', 'tea');
     await tap(tester, 'Save');
@@ -191,7 +230,7 @@ void main() {
 
     await tap(tester, 'tea · Cash');
     await tester.tap(find.byTooltip('Delete'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(await actions.read.entries().get(), isEmpty);
     await tap(tester, 'Undo');
     expect((await actions.read.entries().get()).single.amount, e('25'));
@@ -199,7 +238,7 @@ void main() {
 
   testWidgets('the same purchase twice is asked about', (tester) async {
     await setUpCash();
-    await start(tester);
+    await start(tester, open: 'Add');
     for (var i = 0; i < 2; i++) {
       await type(tester, 'amount', '20');
       await tap(tester, 'Save');
@@ -212,24 +251,74 @@ void main() {
     expect(await actions.read.entries().get(), hasLength(2));
   });
 
-  testWidgets('dollars ask for their rate, and converting for both amounts', (
+  Future<void> addPayPal() => actions.wallets.add(
+    WalletInput(
+      name: 'PayPal',
+      type: WalletType.online,
+      opening: const Money.zero(usd),
+      openingDate: CalendarDate.parse('2026-01-01'),
+    ),
+  );
+
+  testWidgets('the rate of the day is used without typing it', (tester) async {
+    await setUpCash();
+    await addPayPal();
+    online = {'2026-03-15': '50', '2026-03-14': '49'};
+    await start(tester, open: 'Add');
+    await tap(tester, 'Income');
+    await tap(tester, 'PayPal');
+    await type(tester, 'amount', '100');
+    expect(find.textContaining('Rate of 15 March 2026'), findsOneWidget);
+    await tap(tester, 'Yesterday');
+    expect(find.textContaining('Rate of 14 March 2026'), findsOneWidget);
+    await tap(tester, 'Save');
+    expect((await actions.read.entries().get()).single.base, e('4900'));
+
+    await tap(tester, 'Income');
+    await tap(tester, 'PayPal');
+    await type(tester, 'amount', '200');
+    await tap(tester, 'Other rate');
+    await type(tester, 'rate', '48');
+    await tap(tester, 'Save');
+    final typed = (await actions.read.entries().get()).last;
+    expect((typed.base, typed.rateSource), (e('9600'), RateSource.user));
+  });
+
+  testWidgets('without internet the last rate is used, then corrected', (
     tester,
   ) async {
     await setUpCash();
-    await actions.wallets.add(
-      WalletInput(
-        name: 'PayPal',
-        type: WalletType.online,
-        opening: const Money.zero(usd),
-        openingDate: CalendarDate.parse('2026-01-01'),
-      ),
-    );
-    await start(tester);
+    await addPayPal();
+    await actions.rates.save([
+      MarketRate(CalendarDate.parse('2026-02-01'), egp, Rate.parse('47')),
+    ]);
+    await start(tester, open: 'Add');
+    await tap(tester, 'Income');
+    await tap(tester, 'PayPal');
+    await type(tester, 'amount', '100');
+    expect(find.textContaining('Rate of 1 February 2026'), findsOneWidget);
+    await tap(tester, 'Save');
+    expect((await actions.read.entries().get()).single.base, e('4700'));
+
+    online = {'2026-03-15': '50'};
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle(tester);
+    expect((await actions.read.entries().get()).single.base, e('5000'));
+  });
+
+  testWidgets('a rate is asked for only if none was ever saved', (
+    tester,
+  ) async {
+    await setUpCash();
+    await addPayPal();
+    await start(tester, open: 'Add');
     await tap(tester, 'Income');
     await tap(tester, 'PayPal');
     await type(tester, 'amount', '100');
     await tap(tester, 'Save');
-    expect(find.text('Enter the exchange rate'), findsOneWidget);
+    expect(find.textContaining('No rate is saved yet'), findsOneWidget);
     await type(tester, 'rate', '50');
     await tap(tester, 'Save');
     expect((await actions.read.entries().get()).single.base, e('5000'));
@@ -239,15 +328,170 @@ void main() {
     await tester.tap(
       find.descendant(of: wallets, matching: find.text('PayPal')),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(
       find.descendant(of: under('To').first, matching: find.text('Cash')),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
     await type(tester, 'amount', '100');
     await type(tester, 'arrived', '5100');
     await tap(tester, 'Save');
     expect((await actions.read.entries().get()).last.toAmount, e('5100'));
+  });
+
+  testWidgets('forgiving clears a debt and never turns it around', (
+    tester,
+  ) async {
+    await setUpCash();
+    final omar = await actions.people.add('Omar');
+    await start(tester, open: 'Add');
+    await tap(tester, 'Debt');
+    await tap(tester, 'Omar');
+    await tap(tester, 'I forgave');
+    await type(tester, 'amount', '224');
+    expect(find.textContaining('Omar owes you nothing'), findsOneWidget);
+    await tap(tester, 'Save');
+    expect(await actions.read.entries().get(), isEmpty);
+
+    await tap(tester, 'I gave');
+    expect(find.textContaining('owes you 224'), findsNothing);
+    expect(find.textContaining('224'), findsWidgets);
+    await tap(tester, 'Save');
+    await tap(tester, 'Home');
+    expect(find.text('owes you'), findsOneWidget);
+    await tap(tester, 'Omar');
+    await tap(tester, 'Forgive');
+    await type(tester, 'amount', '225');
+    await tap(tester, 'Save');
+    expect(find.textContaining('This is more than the'), findsOneWidget);
+    await tester.tap(find.textContaining('All of it'));
+    await settle(tester);
+    await tap(tester, 'Save');
+    expect(find.text('nothing between you'), findsOneWidget);
+    expect(personBalances(await actions.read.entries().get())[omar], {
+      egp: e('0'),
+    });
+  });
+
+  testWidgets('Stats shows a month, and a category opens its entries', (
+    tester,
+  ) async {
+    await setUpCash();
+    final wallet = (await actions.read.wallets.get()).single.id;
+    final food = await actions.categories.add('Food', CategoryType.expense);
+    for (final (on, kind, amount, category) in [
+      ('2026-01-05', EntryKind.expense, '70', food),
+      ('2026-03-02', EntryKind.income, '900', null),
+      ('2026-03-03', EntryKind.expense, '30', food),
+      ('2026-03-04', EntryKind.expense, '10', null),
+    ]) {
+      await actions.entries.add([
+        EntryInput(
+          kind: kind,
+          occurredOn: CalendarDate.parse(on),
+          amount: e(amount),
+          walletId: wallet,
+          categoryId: category,
+          note: on,
+        ),
+      ]);
+    }
+    await start(tester, open: 'Stats');
+    // All time, then March.
+    expect(find.text('\u2066790\u2069 EGP'), findsOneWidget);
+    expect(find.text('\u2066860\u2069 EGP'), findsOneWidget);
+    expect(find.text('\u206675.0%\u2069'), findsOneWidget);
+    expect(find.text('2026-02'), findsOneWidget);
+    await tap(tester, '2026-01');
+    expect(find.text('\u2066100.0%\u2069'), findsOneWidget);
+    await tap(tester, 'Food');
+    expect(
+      find.text(
+        'Transactions: 1 · Press and hold a transaction to '
+        'select several.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('2026-01-05 · Cash'), findsOneWidget);
+    await tap(tester, 'Clear filters');
+    expect(find.text('2026-03-04 · Cash'), findsOneWidget);
+  });
+
+  testWidgets('several entries are deleted and brought back together', (
+    tester,
+  ) async {
+    await setUpCash();
+    final wallet = (await actions.read.wallets.get()).single.id;
+    for (final note in ['one', 'two', 'three']) {
+      await actions.entries.add([
+        EntryInput(
+          kind: EntryKind.expense,
+          occurredOn: CalendarDate.parse('2026-03-10'),
+          amount: e('20'),
+          walletId: wallet,
+          note: note,
+        ),
+      ]);
+    }
+    await start(tester, open: 'History');
+    await tester.longPress(find.text('one · Cash').last);
+    await settle(tester);
+    await tap(tester, 'two · Cash');
+    await tap(tester, 'Delete selected');
+    expect((await actions.read.entries().get()).single.note, 'three');
+    await tap(tester, 'Undo');
+    expect(await actions.read.entries().get(), hasLength(3));
+  });
+
+  testWidgets('settings change the look, and a copy brings data back', (
+    tester,
+  ) async {
+    await setUpCash();
+    await actions.categories.add('Food', CategoryType.expense);
+    await start(tester, open: 'Menu');
+    await tap(tester, 'Settings');
+    await tap(tester, 'Light');
+    await tap(tester, 'Blue');
+    final look = tester.element(find.text('Blue')).look;
+    expect(look.page, Look.of(ColourTheme.blue, Brightness.light).page);
+
+    await tap(tester, 'Save a copy');
+    chosenFile = savedFile;
+    await tap(tester, 'Open a copy');
+    expect(
+      find.text('Everything in this file is already here'),
+      findsOneWidget,
+    );
+    chosenFile = 'something else';
+    await tap(tester, 'Open a copy');
+    expect(find.textContaining('not a Dwaneeq copy'), findsOneWidget);
+
+    await tap(tester, 'Categories');
+    await tap(tester, 'Food');
+    await tap(tester, 'Rename');
+    await tester.enterText(find.byType(TextFormField).last, 'Meals');
+    await tap(tester, 'Save');
+    expect((await actions.read.categories.get()).single.name, 'Meals');
+  });
+
+  testWidgets('the calculator and the plan use the latest rate', (
+    tester,
+  ) async {
+    await setUpCash();
+    await addPayPal();
+    online = {'2026-03-15': '50'};
+    await start(tester, open: 'Menu');
+    await tap(tester, 'Currency calculator');
+    await type(tester, 'calculatorAmount', '20');
+    expect(find.text('\u20661,000\u2069 EGP'), findsOneWidget);
+    await tester.tap(find.byTooltip('Swap'));
+    await settle(tester);
+    expect(find.text('\u20660.40\u2069 \$'), findsOneWidget);
+
+    await tap(tester, 'Menu');
+    await tap(tester, 'Free to spend');
+    await type(tester, 'price', '300');
+    expect(find.text('\u2066700\u2069 EGP'), findsOneWidget);
   });
 
   testWidgets('correcting a balance shows what will be saved', (tester) async {
@@ -285,13 +529,13 @@ void main() {
     }
     await start(tester);
     expect(
-      Directionality.of(tester.element(find.byType(NavigationBar))),
+      Directionality.of(tester.element(find.text('السجل'))),
       TextDirection.rtl,
     );
     await tap(tester, 'السجل');
     expect(find.text('الثلاثاء 10 مارس'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, 'قهوه');
-    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('search')), 'قهوه');
+    await settle(tester);
     expect(find.text('قهوة · Cash'), findsOneWidget);
     expect(find.text('عيش · Cash'), findsNothing);
   });

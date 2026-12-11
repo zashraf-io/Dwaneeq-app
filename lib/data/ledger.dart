@@ -76,6 +76,40 @@ final class Ledger {
   late final balances = walletBalances(wallets, entries);
   late final debts = personBalances(entries);
 
+  late final costs = calculateCurrencyCosts(
+    wallets: wallets,
+    entries: entries,
+    baseCurrency: base,
+  );
+
+  /// What [personId] owes in each currency, without the entries in [except].
+  Map<Currency, Money> debtsOf(
+    String? personId, {
+    Set<String> except = const {},
+  }) =>
+      (except.isEmpty
+          ? debts
+          : personBalances(
+              entries.where((entry) => !except.contains(entry.id)),
+            ))[personId] ??
+      const {};
+
+  /// The place of each top-level expense category in the chart colours. It
+  /// follows spending over all time, so a category has one colour everywhere.
+  late final categoryPlaces = () {
+    final amounts =
+        spendingByCategory(
+          entries,
+          tree,
+          base,
+          topLevelOnly: true,
+        ).entries.where((amount) => amount.key != null).toList()..sort((a, b) {
+          final bySize = b.value.compareTo(a.value);
+          return bySize != 0 ? bySize : a.key!.compareTo(b.key!);
+        });
+    return {for (final (place, amount) in amounts.indexed) amount.key!: place};
+  }();
+
   List<Wallet> get activeWallets => [
     for (final wallet in wallets)
       if (!wallet.isArchived) wallet,

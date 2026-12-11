@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/ledger.dart';
+import '../../data/rates.dart';
 import '../../ui/fields.dart';
 import '../../ui/format.dart';
 import '../entry/entry_draft.dart';
+import '../entry/rate_field.dart';
 
 /// Asks for a wallet. [save] can refuse it, and the dialog then stays open.
 Future<void> showWalletDialog(
@@ -20,7 +22,7 @@ Future<void> showWalletDialog(
       _WalletDialog(base: base, today: today, save: save, initial: initial),
 );
 
-class _WalletDialog extends StatefulWidget {
+class _WalletDialog extends ConsumerStatefulWidget {
   const _WalletDialog({
     required this.base,
     required this.today,
@@ -34,10 +36,10 @@ class _WalletDialog extends StatefulWidget {
   final WalletInput? initial;
 
   @override
-  State<_WalletDialog> createState() => _WalletDialogState();
+  ConsumerState<_WalletDialog> createState() => _WalletDialogState();
 }
 
-class _WalletDialogState extends State<_WalletDialog> {
+class _WalletDialogState extends ConsumerState<_WalletDialog> {
   late String _name = widget.initial?.name ?? '';
   late WalletType _type = widget.initial?.type ?? WalletType.card;
   late Currency _currency = widget.initial?.opening.currency ?? widget.base;
@@ -49,6 +51,9 @@ class _WalletDialogState extends State<_WalletDialog> {
   String? _nameError;
   String? _openingError;
   String? _rateError;
+
+  RateQuestion get _rateQuestion =>
+      (currency: _currency, base: widget.base, date: widget.today);
 
   Future<void> _save() async {
     final texts = context.texts;
@@ -65,8 +70,14 @@ class _WalletDialogState extends State<_WalletDialog> {
     Rate? rate;
     if (_currency != widget.base && !opening.isZero) {
       try {
-        rate = Rate.parse(cleanNumber(_rate));
+        rate = _rate.trim().isEmpty
+            ? await rateWithoutTyping(ref, _rateQuestion)
+            : Rate.parse(cleanNumber(_rate));
       } on FormatException {
+        rate = null;
+      }
+      if (!mounted) return;
+      if (rate == null) {
         setState(() => _rateError = texts.problemRate);
         return;
       }
@@ -124,13 +135,20 @@ class _WalletDialogState extends State<_WalletDialog> {
             ),
           ),
           DropdownButtonFormField<Currency>(
+            isExpanded: true,
             initialValue: _currency,
             decoration: InputDecoration(labelText: texts.currency),
             items: [
               for (final currency in Currency.all)
-                DropdownMenuItem(value: currency, child: Text(currency.code)),
+                DropdownMenuItem(
+                  value: currency,
+                  child: Text(currencyName(context, currency)),
+                ),
             ],
-            onChanged: (currency) => setState(() => _currency = currency!),
+            onChanged: (currency) => setState(() {
+              _currency = currency!;
+              _rate = '';
+            }),
           ),
           NumberField(
             key: const Key('walletOpening'),
@@ -142,13 +160,10 @@ class _WalletDialogState extends State<_WalletDialog> {
             onChanged: (text) => setState(() => _opening = text),
           ),
           if (_currency != widget.base && _opening.isNotEmpty)
-            NumberField(
-              key: const Key('walletRate'),
-              label: texts.rate(
-                currencySymbol(context, _currency),
-                currencySymbol(context, widget.base),
-              ),
-              initialValue: _rate,
+            RateField(
+              key: ValueKey(_currency),
+              question: _rateQuestion,
+              text: _rate,
               error: _rateError,
               onChanged: (text) => _rate = text,
             ),

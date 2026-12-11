@@ -2,7 +2,7 @@
 
 An offline-first personal finance app for Android and Windows, in Arabic and English. It is made for irregular income, many small daily purchases and money spread over several wallets.
 
-**Status:** early development. The first phone screens work, but the app is not ready for real data yet. The full plan is in [docs/SPEC.md](docs/SPEC.md).
+**Status:** early development. The phone screens work, but the app is still being tested. The full plan is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Build
 

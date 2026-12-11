@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'format.dart';
+import 'panels.dart';
 
 /// Accepts digits of any keyboard and one decimal point.
 class NumberFormatter extends TextInputFormatter {
@@ -96,7 +97,7 @@ class Labelled extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         child,
         if (error != null)
           Text(
@@ -119,6 +120,7 @@ class Choices<T> extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.onCleared,
+    this.fillOf,
     this.newLabel,
     this.onNew,
   });
@@ -131,6 +133,9 @@ class Choices<T> extends StatelessWidget {
   /// Lets a second tap remove the choice.
   final VoidCallback? onCleared;
 
+  /// The colour of an item when it is chosen. Null is the theme's.
+  final Color? Function(T item)? fillOf;
+
   final String? newLabel;
 
   /// Adds a button at the end for something that is not in the list.
@@ -139,27 +144,38 @@ class Choices<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Wrap(
     spacing: 8,
+    runSpacing: 8,
     children: [
       for (final item in items)
-        ChoiceChip(
-          label: Text(labelOf(item)),
-          selected: item == selected,
-          onSelected: (isSelected) {
-            if (isSelected) {
-              onSelected(item);
-            } else {
-              onCleared?.call();
-            }
-          },
+        ChoiceButton(
+          label: labelOf(item),
+          isChosen: item == selected,
+          fill: fillOf?.call(item),
+          onTap: () => item == selected ? onCleared?.call() : onSelected(item),
         ),
       if (onNew != null)
-        ActionChip(
-          avatar: const Icon(Icons.add, size: 18),
-          label: Text(newLabel ?? context.texts.newItem),
-          onPressed: onNew,
+        ChoiceButton(
+          icon: Icons.add,
+          label: newLabel ?? context.texts.newItem,
+          isChosen: false,
+          onTap: onNew,
         ),
     ],
   );
+}
+
+Future<CalendarDate?> pickDate(
+  BuildContext context, {
+  required CalendarDate shown,
+  required CalendarDate last,
+}) async {
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: DateTime(shown.year, shown.month, shown.day),
+    firstDate: DateTime(2000),
+    lastDate: DateTime(last.year, last.month, last.day),
+  );
+  return picked == null ? null : CalendarDate.fromLocal(picked);
 }
 
 /// Asks for a name and shows similar ones, so nothing is created twice.
@@ -172,35 +188,57 @@ Future<String?> askForName(
 }) => showDialog<String>(
   context: context,
   builder: (context) =>
-      _NameDialog(title: title, existing: existing, create: create),
+      _NameDialog(title: title, existing: existing, save: create),
+);
+
+/// Asks for another name instead of [name].
+Future<void> askToRename(
+  BuildContext context, {
+  required String name,
+  required Future<void> Function(String name) rename,
+}) => showDialog<String>(
+  context: context,
+  builder: (context) => _NameDialog(
+    title: context.texts.rename,
+    name: name,
+    existing: const [],
+    save: (name) async {
+      await rename(name);
+      return name;
+    },
+  ),
 );
 
 class _NameDialog extends StatefulWidget {
   const _NameDialog({
     required this.title,
     required this.existing,
-    required this.create,
+    required this.save,
+    this.name,
   });
 
   final String title;
   final List<({String id, String name})> existing;
-  final Future<String> Function(String name) create;
+  final Future<String> Function(String name) save;
+
+  /// The present name of something that is renamed.
+  final String? name;
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
 }
 
 class _NameDialogState extends State<_NameDialog> {
-  String _name = '';
+  late String _name = widget.name ?? '';
   String? _error;
   bool _isBusy = false;
 
-  Future<void> _create() async {
+  Future<void> _save() async {
     if (_isBusy) return;
     _isBusy = true;
     final texts = context.texts;
     try {
-      final id = await widget.create(_name);
+      final id = await widget.save(_name);
       if (mounted) Navigator.pop(context, id);
     } on ActionRefused catch (refused) {
       // An equal name is simply chosen.
@@ -231,7 +269,8 @@ class _NameDialogState extends State<_NameDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextField(
+          TextFormField(
+            initialValue: _name,
             autofocus: true,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
@@ -242,7 +281,7 @@ class _NameDialogState extends State<_NameDialog> {
               _name = text;
               _error = null;
             }),
-            onSubmitted: (_) => _create(),
+            onFieldSubmitted: (_) => _save(),
           ),
           if (matches.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -251,9 +290,10 @@ class _NameDialogState extends State<_NameDialog> {
               spacing: 8,
               children: [
                 for (final item in matches.take(6))
-                  ActionChip(
-                    label: Text(item.name),
-                    onPressed: () => Navigator.pop(context, item.id),
+                  ChoiceButton(
+                    label: item.name,
+                    isChosen: false,
+                    onTap: () => Navigator.pop(context, item.id),
                   ),
               ],
             ),
@@ -265,7 +305,12 @@ class _NameDialogState extends State<_NameDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(context.texts.cancel),
         ),
-        FilledButton(onPressed: _create, child: Text(context.texts.create)),
+        FilledButton(
+          onPressed: _save,
+          child: Text(
+            widget.name == null ? context.texts.create : context.texts.save,
+          ),
+        ),
       ],
     );
   }

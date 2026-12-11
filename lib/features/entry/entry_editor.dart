@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/ledger.dart';
+import '../../data/rates.dart';
 import '../../ui/fields.dart';
 import '../../ui/format.dart';
+import '../../ui/look.dart';
+import '../../ui/panels.dart';
 import 'entry_draft.dart';
+import 'rate_field.dart';
 
 /// The entry form, with its save button kept above the keyboard.
 class EntryEditor extends ConsumerStatefulWidget {
@@ -14,6 +18,8 @@ class EntryEditor extends ConsumerStatefulWidget {
     required this.draft,
     required this.onSaved,
     this.editedId,
+    this.title,
+    this.onClear,
     this.below = const [],
   });
 
@@ -22,6 +28,12 @@ class EntryEditor extends ConsumerStatefulWidget {
 
   /// An entry of the group that is changed, or null for a new one.
   final String? editedId;
+
+  /// Null if the page has its own.
+  final String? title;
+
+  /// Empties the form.
+  final VoidCallback? onClear;
 
   /// Shown after the form.
   final List<Widget> below;
@@ -34,7 +46,18 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
   DraftProblem? _problem;
   bool _isSaving = false;
 
+  /// Makes a new amount field when the amount is filled in by a button.
+  int _filledAmounts = 0;
+
   EntryDraft get _draft => widget.draft;
+
+  CalendarDate get _today => CalendarDate.fromLocal(ref.read(clockProvider)());
+
+  RateQuestion _rateQuestion(Ledger ledger) => (
+    currency: _draft.currencyIn(ledger),
+    base: ledger.base,
+    date: _draft.date ?? _today,
+  );
 
   void _change(VoidCallback change) => setState(() {
     change();
@@ -47,11 +70,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
     final messenger = ScaffoldMessenger.of(context);
     final List<EntryInput> inputs;
     try {
-      inputs = _draft.build(
-        ledger,
-        today: CalendarDate.fromLocal(ref.read(clockProvider)()),
-        feeNote: texts.feeNote,
-      );
+      inputs = _draft.build(ledger, today: _today, feeNote: texts.feeNote);
     } on DraftIncomplete catch (incomplete) {
       setState(() => _problem = incomplete.problem);
       return;
@@ -59,6 +78,13 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
 
     setState(() => _isSaving = true);
     try {
+      if (_draft.needsRate(ledger) &&
+          _draft.rateText.trim().isEmpty &&
+          _draft.rateKept(ledger, _today) == null &&
+          await rateWithoutTyping(ref, _rateQuestion(ledger)) == null) {
+        if (mounted) setState(() => _problem = DraftProblem.rate);
+        return;
+      }
       final isNew = widget.editedId == null;
       if (isNew && _isRepeated(ledger, inputs) && !await _confirmRepeat()) {
         return;
@@ -120,36 +146,69 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
   Widget build(BuildContext context) {
     final ledger = ref.watch(ledgerProvider);
     if (ledger == null) return const Center(child: CircularProgressIndicator());
+    final fill = _fillOf(_draft.kind);
     return Column(
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
-              for (final field in _fields(ledger))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: field,
+              if (widget.title != null) PageTitle(widget.title!),
+              Centred(
+                child: Panel(
+                  children: [
+                    for (final (index, field) in _fields(ledger).indexed)
+                      Padding(
+                        padding: EdgeInsets.only(top: index == 0 ? 0 : 18),
+                        child: field,
+                      ),
+                  ],
                 ),
-              ...widget.below,
+              ),
+              for (final widget in widget.below) Centred(child: widget),
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: FilledButton(
-              onPressed: _isSaving ? null : () => _save(ledger),
-              child: Text(context.texts.save),
+        Centred(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            child: Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: FilledButton(
+                    style: fill == null
+                        ? null
+                        : FilledButton.styleFrom(
+                            backgroundColor: fill,
+                            foregroundColor: Colors.white,
+                          ),
+                    onPressed: _isSaving ? null : () => _save(ledger),
+                    child: Text(context.texts.save),
+                  ),
+                ),
+                if (widget.onClear != null)
+                  Expanded(
+                    child: TextButton(
+                      onPressed: widget.onClear,
+                      child: Text(context.texts.clear),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
       ],
     );
   }
+
+  static Color? _fillOf(DraftKind kind) => switch (kind) {
+    DraftKind.expense => Look.expenseFill,
+    DraftKind.income => Look.incomeFill,
+    _ => null,
+  };
 
   List<Widget> _fields(Ledger ledger) {
     final texts = context.texts;
@@ -162,15 +221,6 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
         _problem == problem ? text : null;
 
     return [
-      NumberField(
-        key: const Key('amount'),
-        label: texts.amount,
-        initialValue: draft.amountText,
-        suffix: symbol,
-        isLarge: true,
-        error: errorIf(DraftProblem.amount, texts.problemAmount),
-        onChanged: (text) => _change(() => draft.amountText = text),
-      ),
       Choices<DraftKind>(
         items: [
           for (final kind in DraftKind.values)
@@ -186,6 +236,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
           DraftKind.debt => texts.debt,
           DraftKind.refund => texts.refund,
         },
+        fillOf: _fillOf,
         selected: draft.kind,
         onSelected: (kind) => _change(() {
           final before = draft.categoryType;
@@ -193,7 +244,27 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
           if (draft.categoryType != before) draft.categoryId = null;
         }),
       ),
+      KeyedSubtree(
+        key: ValueKey(_filledAmounts),
+        child: NumberField(
+          key: const Key('amount'),
+          label: texts.amount,
+          initialValue: draft.amountText,
+          suffix: symbol,
+          isLarge: true,
+          error:
+              errorIf(DraftProblem.amount, texts.problemAmount) ??
+              (_problem == DraftProblem.forgive &&
+                      !draft.canForgive(ledger).isZero
+                  ? texts.problemForgiveMore(
+                      formatMoney(context, draft.canForgive(ledger)),
+                    )
+                  : null),
+          onChanged: (text) => _change(() => draft.amountText = text),
+        ),
+      ),
       if (draft.kind == DraftKind.refund) Text(texts.refundHelp),
+      if (isDebt) ..._personFields(ledger, symbol),
       if (isDebt)
         Labelled(
           label: switch (draft.debt) {
@@ -214,6 +285,7 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
             onSelected: (debt) => _change(() => draft.debt = debt),
           ),
         ),
+      if (isDebt && draft.personId != null) _debtPreview(ledger),
       if (draft.categoryType case final type?) ..._categoryFields(ledger, type),
       if (draft.hasWallet)
         Labelled(
@@ -259,14 +331,16 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
         ),
       ],
       if (draft.needsRate(ledger))
-        NumberField(
-          key: const Key('rate'),
-          label: texts.rate(symbol, currencySymbol(context, ledger.base)),
-          initialValue: draft.rateText,
+        RateField(
+          // Another currency or day has another rate.
+          key: ValueKey(currency),
+          question: _rateQuestion(ledger),
+          text: draft.rateText,
+          kept: draft.rateKept(ledger, _today),
           error: errorIf(DraftProblem.rate, texts.problemRate),
           onChanged: (text) => _change(() => draft.rateText = text),
         ),
-      if (!isTransfer) ..._personFields(ledger, symbol),
+      if (!isTransfer && !isDebt) ..._personFields(ledger, symbol),
       _dateField(),
       TextFormField(
         key: const Key('note'),
@@ -276,6 +350,76 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
         onChanged: (text) => draft.note = text,
       ),
     ];
+  }
+
+  /// What is between the two people now, and what this entry makes of it.
+  Widget _debtPreview(Ledger ledger) {
+    final texts = context.texts;
+    final look = context.look;
+    final draft = _draft;
+    final name = ledger.peopleById[draft.personId]?.name ?? '';
+    final before = draft.debtBefore(ledger);
+    final after = draft.debtAfter(ledger);
+    final most = draft.canForgive(ledger);
+    final hasNothingToForgive = draft.isForgiving && most.isZero;
+    String words(Money balance) => balance.isZero
+        ? texts.settled
+        : balance.isPositive
+        ? texts.theyOwe(formatMoney(context, balance))
+        : texts.youOweAmount(formatMoney(context, balance.abs()));
+    Widget line(String label, Money balance) => Row(
+      children: [
+        Expanded(
+          child: Text(label, style: TextStyle(color: look.muted)),
+        ),
+        Flexible(
+          flex: 2,
+          child: Text(
+            words(balance),
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    );
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: look.tile,
+        borderRadius: BorderRadius.circular(Look.corner),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          line(texts.balanceNow, before),
+          if (hasNothingToForgive)
+            Text(
+              draft.debt == DebtKind.forgivenByMe
+                  ? texts.problemForgiveNone(name)
+                  : texts.problemForgivenNone(name),
+              style: TextStyle(color: look.bad),
+            )
+          else ...[
+            if (after != null &&
+                after != before &&
+                // Forgiving never turns a debt around.
+                (!draft.isForgiving ||
+                    after.isZero ||
+                    after.isNegative == before.isNegative))
+              line(texts.balanceAfter, after),
+            if (draft.isForgiving)
+              TextButton(
+                onPressed: () => _change(() {
+                  draft.amountText = EntryDraft.textOf(most);
+                  _filledAmounts++;
+                }),
+                child: Text(texts.allOfIt(formatMoney(context, most))),
+              ),
+          ],
+        ],
+      ),
+    );
   }
 
   List<Widget> _categoryFields(Ledger ledger, CategoryType type) {
@@ -446,31 +590,26 @@ class _EntryEditorState extends ConsumerState<EntryEditor> {
       label: texts.date,
       child: Wrap(
         spacing: 8,
+        runSpacing: 8,
         children: [
-          ChoiceChip(
-            label: Text(texts.today),
-            selected: date == today,
-            onSelected: (_) => _change(() => _draft.date = null),
+          ChoiceButton(
+            label: texts.today,
+            isChosen: date == today,
+            onTap: () => _change(() => _draft.date = null),
           ),
-          ChoiceChip(
-            label: Text(texts.yesterday),
-            selected: date == yesterday,
-            onSelected: (_) => _change(() => _draft.date = yesterday),
+          ChoiceButton(
+            label: texts.yesterday,
+            isChosen: date == yesterday,
+            onTap: () => _change(() => _draft.date = yesterday),
           ),
-          ChoiceChip(
-            label: Text(
-              isOther ? formatDate(context, date, now) : texts.otherDay,
-            ),
-            selected: isOther,
-            onSelected: (_) async {
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: DateTime(date.year, date.month, date.day),
-                firstDate: DateTime(2000),
-                lastDate: DateTime(today.year, today.month, today.day),
-              );
+          ChoiceButton(
+            icon: Icons.calendar_month,
+            label: isOther ? formatDate(context, date, now) : texts.otherDay,
+            isChosen: isOther,
+            onTap: () async {
+              final picked = await pickDate(context, shown: date, last: today);
               if (picked != null && mounted) {
-                _change(() => _draft.date = CalendarDate.fromLocal(picked));
+                _change(() => _draft.date = picked);
               }
             },
           ),

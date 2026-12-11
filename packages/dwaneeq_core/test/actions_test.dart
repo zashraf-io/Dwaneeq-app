@@ -289,6 +289,59 @@ void main() {
     });
   });
 
+  group('forgiving', () {
+    EntryInput debt(
+      EntryKind kind,
+      String amount,
+      String person, {
+      String? id,
+    }) => EntryInput(
+      id: id,
+      kind: kind,
+      occurredOn: day('2026-03-10'),
+      amount: e(amount),
+      walletId: kind.isForgiveness ? null : cash,
+      personId: person,
+    );
+    final refusesTooMuch = refusesEntry(EntryProblem.forgivesTooMuch);
+
+    test('only what is owed can be forgiven', () async {
+      final omar = await actions.people.add('Omar');
+      Future<void> add(EntryKind kind, String amount) =>
+          actions.entries.add([debt(kind, amount, omar)]);
+      await expectLater(add(EntryKind.forgivenByMe, '10'), refusesTooMuch);
+      await expectLater(add(EntryKind.forgivenToMe, '10'), refusesTooMuch);
+      await add(EntryKind.given, '224');
+      await add(EntryKind.received, '10');
+      await expectLater(add(EntryKind.forgivenByMe, '215'), refusesTooMuch);
+      await expectLater(add(EntryKind.forgivenToMe, '1'), refusesTooMuch);
+      await add(EntryKind.forgivenByMe, '214');
+      expect(personBalances(await entries())[omar]![egp], e('0'));
+
+      await add(EntryKind.received, '30');
+      await expectLater(add(EntryKind.forgivenByMe, '1'), refusesTooMuch);
+      await add(EntryKind.forgivenToMe, '30');
+      expect(personBalances(await entries())[omar]![egp], e('0'));
+    });
+
+    test('changing it does not count it twice', () async {
+      final omar = await actions.people.add('Omar');
+      await actions.entries.add([debt(EntryKind.given, '100', omar)]);
+      final id = (await actions.entries.add([
+        debt(EntryKind.forgivenByMe, '60', omar),
+      ])).single.id;
+      await actions.entries.edit(id, [
+        debt(EntryKind.forgivenByMe, '100', omar, id: id),
+      ]);
+      await expectLater(
+        actions.entries.edit(id, [
+          debt(EntryKind.forgivenByMe, '101', omar, id: id),
+        ]),
+        refusesTooMuch,
+      );
+    });
+  });
+
   group('editing and deleting', () {
     test('only the changed columns are sent', () async {
       final saved = await actions.entries.add([expense('5', note: 'tea')]);
@@ -429,14 +482,59 @@ void main() {
       expect((await entries()).single.rateSource, RateSource.market);
       await actions.rates.save([market('2026-03-10', '53')]);
       expect((await entries()).single.base, e('5200'));
-
-      await expectLater(
-        actions.entries.add([
-          foreign(EntryKind.income, '100', wallet, on: '2026-03-14'),
-        ]),
-        refusesEntry(EntryProblem.baseValueMissing),
-      );
     });
+
+    test(
+      'without a rate near the day, the nearest saved one is used',
+      () async {
+        final wallet = await dollars();
+        await actions.rates.save([
+          market('2026-01-05', '45'),
+          market('2026-03-12', '60'),
+        ]);
+        await actions.entries.add([
+          foreign(EntryKind.income, '1', wallet, on: '2026-03-01'),
+          foreign(EntryKind.income, '1', wallet, on: '2026-01-02'),
+        ]);
+        expect(
+          (await entries()).map((entry) => (entry.base, entry.rateSource)),
+          [(e('45'), RateSource.estimate), (e('45'), RateSource.estimate)],
+        );
+        expect(await actions.rates.missingDays(), [
+          day('2026-01-02'),
+          day('2026-03-01'),
+        ]);
+        await actions.rates.save([
+          market('2026-01-02', '44'),
+          market('2026-03-01', '58'),
+        ]);
+        expect((await entries()).map((entry) => entry.base), [
+          e('44'),
+          e('58'),
+        ]);
+        expect(await actions.rates.missingDays(), isEmpty);
+      },
+    );
+
+    test(
+      'a day on which one of two currencies is missing is skipped',
+      () async {
+        await actions.rates.save([
+          MarketRate(day('2026-03-08'), Currency.eur, Rate.parse('0.8')),
+          market('2026-03-08', '40'),
+          market('2026-03-09', '50'),
+        ]);
+        final found = await actions.rates.suggest(
+          Currency.eur,
+          day('2026-03-10'),
+        );
+        expect(found!.date, day('2026-03-08'));
+        expect(found.rate, Rate.parse('50'));
+        final latest = (await actions.read.latestRates.get())!;
+        expect(latest.date, day('2026-03-09'));
+        expect(latest.perUsd, {Currency.egp: Rate.parse('50')});
+      },
+    );
 
     test('a linked refund has the rate of its purchase', () async {
       final wallet = await dollars(opening: '100', rate: '40');

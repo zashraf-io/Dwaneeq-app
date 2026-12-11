@@ -2,8 +2,12 @@ import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/history_filter.dart';
 import '../../data/ledger.dart';
+import '../../ui/fields.dart';
 import '../../ui/format.dart';
+import '../../ui/look.dart';
+import '../../ui/panels.dart';
 import '../entry/entry_tile.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
@@ -14,20 +18,55 @@ class HistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
-  String _search = '';
+  final _search = TextEditingController();
 
-  bool _matches(Ledger ledger, List<Entry> group) {
-    final text = comparable(_search);
-    return text.isEmpty ||
-        group.any(
-          (entry) => [
-            entry.note,
-            ledger.categoryName(entry.categoryId),
-            ledger.peopleById[entry.personId]?.name,
-            ledger.walletsById[entry.walletId]?.name,
-            entry.amount.toDecimalString(),
-          ].any((value) => value != null && comparable(value).contains(text)),
-        );
+  /// The first entry id of each selected group.
+  final _selected = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _search.text = ref.read(historyFilterProvider).search;
+    // Other screens open History with their own filter.
+    ref.listenManual(historyFilterProvider, (_, filter) {
+      if (_search.text != filter.search) _search.text = filter.search;
+      _selected.clear();
+    });
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _show(HistoryFilter filter) =>
+      ref.read(historyFilterProvider.notifier).show(filter);
+
+  void _select(List<Entry> group) => setState(() {
+    final id = group.first.id;
+    if (!_selected.remove(id)) _selected.add(id);
+  });
+
+  Future<void> _deleteSelected() async {
+    final texts = context.texts;
+    final messenger = ScaffoldMessenger.of(context);
+    final actions = ref.read(actionsProvider);
+    final ids = [..._selected];
+    Future<void> forAll(Future<void> Function(String id) change) =>
+        actions.together(() async {
+          for (final id in ids) {
+            await change(id);
+          }
+        });
+    await forAll(actions.entries.delete);
+    if (mounted) setState(_selected.clear);
+    showUndo(
+      messenger,
+      message: texts.deleted,
+      undoLabel: texts.undo,
+      undo: () => forAll(actions.entries.restore),
+    );
   }
 
   @override
@@ -35,79 +74,251 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final ledger = ref.watch(ledgerProvider);
     if (ledger == null) return const Center(child: CircularProgressIndicator());
     final texts = context.texts;
-    if (ledger.entries.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Text(texts.nothingYet, textAlign: TextAlign.center),
-        ),
-      );
-    }
+    final filter = ref.watch(historyFilterProvider);
 
     final days = <CalendarDate, List<List<Entry>>>{};
+    var count = 0;
     for (final group in groupsOf(ledger.entries)) {
-      if (_matches(ledger, group)) {
-        (days[group.first.occurredOn] ??= []).add(group);
-      }
+      if (!filter.matches(ledger, group)) continue;
+      (days[group.first.occurredOn] ??= []).add(group);
+      count++;
     }
     final dates = days.keys.toList()..sort((a, b) => b.compareTo(a));
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: texts.search,
-              prefixIcon: const Icon(Icons.search),
-            ),
-            onChanged: (text) => setState(() => _search = text),
+        Expanded(
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Centred(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        PageTitle(texts.history),
+                        Panel(children: [_filters(ledger, filter)]),
+                        Text(
+                          ledger.entries.isEmpty
+                              ? texts.nothingYet
+                              : count == 0
+                              ? texts.noResults
+                              : '${texts.entryCount('$count')} · '
+                                    '${texts.selectHelp}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: context.look.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                sliver: SliverList.builder(
+                  itemCount: dates.length,
+                  itemBuilder: (context, index) => Centred(
+                    child: _day(ledger, dates[index], days[dates[index]]!),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        Expanded(
-          child: dates.isEmpty
-              ? Center(child: Text(texts.noResults))
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: dates.length,
-                  itemBuilder: (context, index) =>
-                      _day(ledger, dates[index], days[dates[index]]!),
+        if (_selected.isNotEmpty)
+          Container(
+            color: context.look.panel,
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: Column(
+              spacing: 8,
+              children: [
+                Text(texts.selectedCount('${_selected.length}')),
+                Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Look.expenseFill,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: _deleteSelected,
+                        child: Text(texts.deleteSelected),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(_selected.clear),
+                      child: Text(texts.cancel),
+                    ),
+                  ],
                 ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _filters(Ledger ledger, HistoryFilter filter) {
+    final texts = context.texts;
+    final categories = [
+      for (final type in CategoryType.values) ...ledger.categoriesFor(type),
+    ];
+    final isListed =
+        filter.categoryId == null ||
+        filter.categoryId == HistoryFilter.unsorted ||
+        categories.any((category) => category.id == filter.categoryId);
+    final currencies = {for (final w in ledger.wallets) w.currency};
+    String orAll(String? name) => name ?? texts.filterAll;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        TextField(
+          key: const Key('search'),
+          controller: _search,
+          decoration: InputDecoration(
+            hintText: texts.search,
+            prefixIcon: const Icon(Icons.search),
+            isDense: true,
+          ),
+          onChanged: (text) => _show(filter.copyWith(search: text)),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OptionMenu<KindFilter>(
+              label: texts.filterKind,
+              items: KindFilter.values,
+              labelOf: (kind) => switch (kind) {
+                KindFilter.all => texts.filterAll,
+                KindFilter.expense => texts.expense,
+                KindFilter.income => texts.income,
+                KindFilter.transfer => texts.transfer,
+                KindFilter.debt => texts.debt,
+                KindFilter.refund => texts.refund,
+                KindFilter.correction => texts.correction,
+              },
+              value: filter.kind,
+              onChanged: (kind) => _show(filter.copyWith(kind: kind)),
+            ),
+            OptionMenu<String?>(
+              label: texts.category,
+              items: [
+                null,
+                for (final category in categories) category.id,
+                HistoryFilter.unsorted,
+                // A hidden one or a subcategory that another screen asked for.
+                if (!isListed) filter.categoryId,
+              ],
+              labelOf: (id) => id == HistoryFilter.unsorted
+                  ? texts.unsorted
+                  : orAll(ledger.categoryName(id)),
+              value: filter.categoryId,
+              onChanged: (id) => _show(filter.copyWith(categoryId: () => id)),
+            ),
+            OptionMenu<String?>(
+              label: texts.wallet,
+              items: [null, for (final wallet in ledger.wallets) wallet.id],
+              labelOf: (id) => orAll(ledger.walletsById[id]?.name),
+              value: filter.walletId,
+              onChanged: (id) => _show(filter.copyWith(walletId: () => id)),
+            ),
+            if (currencies.length > 1)
+              OptionMenu<Currency?>(
+                label: texts.currency,
+                items: [null, ...currencies],
+                labelOf: (currency) => orAll(currency?.code),
+                value: filter.currency,
+                onChanged: (currency) =>
+                    _show(filter.copyWith(currency: () => currency)),
+              ),
+            _dateButton(
+              texts.dateFrom,
+              filter.from,
+              (date) => filter.copyWith(from: () => date),
+            ),
+            _dateButton(
+              texts.dateTo,
+              filter.to,
+              (date) => filter.copyWith(to: () => date),
+            ),
+            if (!filter.isEmpty)
+              ChoiceButton(
+                icon: Icons.close,
+                label: texts.clearFilters,
+                isChosen: false,
+                onTap: () => _show(const HistoryFilter()),
+              ),
+          ],
         ),
       ],
     );
   }
 
+  Widget _dateButton(
+    String label,
+    CalendarDate? date,
+    HistoryFilter Function(CalendarDate date) withDate,
+  ) => ChoiceButton(
+    icon: Icons.calendar_month,
+    label: date == null ? label : '$label \u2066$date\u2069',
+    isChosen: date != null,
+    onTap: () async {
+      final today = CalendarDate.fromLocal(ref.read(clockProvider)());
+      final last = today.lastOfMonth;
+      final picked = await pickDate(
+        context,
+        shown: date == null || date > last ? today : date,
+        last: last,
+      );
+      if (picked != null) _show(withDate(picked));
+    },
+  );
+
   Widget _day(Ledger ledger, CalendarDate date, List<List<Entry>> groups) {
-    final theme = Theme.of(context);
     final spent = groups
         .expand((group) => group)
         .fold(
           Money.zero(ledger.base),
           (sum, entry) => sum + spendingOf(entry, ledger.base),
         );
-    final style = theme.textTheme.labelLarge?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
+    final style = TextStyle(
+      color: context.look.muted,
+      fontWeight: FontWeight.w600,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  formatDate(context, date, ref.read(clockProvider)()),
-                  style: style,
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        spacing: 6,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    formatDate(context, date, ref.read(clockProvider)()),
+                    style: style,
+                  ),
                 ),
-              ),
-              if (!spent.isZero)
-                Text(formatMoney(context, spent), style: style),
-            ],
+                if (!spent.isZero)
+                  Text(formatMoney(context, spent), style: style),
+              ],
+            ),
           ),
-        ),
-        for (final group in groups) EntryTile(group: group, ledger: ledger),
-      ],
+          EntryRows(
+            groups: groups,
+            ledger: ledger,
+            selected: _selected,
+            onSelect: _select,
+          ),
+        ],
+      ),
     );
   }
 }

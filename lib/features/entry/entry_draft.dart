@@ -27,6 +27,9 @@ enum DraftProblem {
   wallet,
   toWallet,
   myPart,
+
+  /// More is forgiven than is owed.
+  forgive,
 }
 
 final class DraftIncomplete implements Exception {
@@ -93,7 +96,10 @@ final class EntryDraft {
       ..toAmountText = entry.toAmount == null ? '' : textOf(entry.toAmount!)
       ..categoryId = data.tree.resolve(entry.categoryId)?.id
       ..personId = entry.personId
-      ..rateText = entry.rate?.toString() ?? ''
+      .._savedRate = entry
+      // Any other rate was not typed, and stays as it is while nothing that
+      // decides it changes.
+      ..rateText = entry.rateSource == RateSource.user ? '${entry.rate}' : ''
       ..note = entry.note
       ..date = entry.occurredOn;
   }
@@ -111,6 +117,21 @@ final class EntryDraft {
   Entry? _fee;
   String? _givenId;
   String? _refundOfId;
+  Entry? _savedRate;
+
+  /// The saved entries that this form changes.
+  Set<String> get ownIds => {?_mainId, ?_fee?.id, ?_givenId};
+
+  /// The rate that saving keeps although none is typed.
+  Rate? rateKept(Ledger data, CalendarDate today) {
+    final saved = _savedRate;
+    return saved != null &&
+            saved.rateSource != RateSource.user &&
+            saved.amount.currency == currencyIn(data) &&
+            saved.occurredOn == (date ?? today)
+        ? saved.rate
+        : null;
+  }
 
   DraftKind kind;
   DebtKind debt = DebtKind.given;
@@ -135,10 +156,31 @@ final class EntryDraft {
   /// Imported history, which has no wallet.
   bool isReportOnly = false;
 
-  bool get hasWallet => !isReportOnly && !_isForgiving;
+  bool get hasWallet => !isReportOnly && !isForgiving;
 
-  bool get _isForgiving =>
+  bool get isForgiving =>
       kind == DraftKind.debt && debt.entryKind.isForgiveness;
+
+  /// What the chosen person owes before this entry. Negative is what the user
+  /// owes them.
+  Money debtBefore(Ledger data) {
+    final currency = currencyIn(data);
+    return data.debtsOf(personId, except: ownIds)[currency] ??
+        Money.zero(currency);
+  }
+
+  /// The same after it, or null while the amount is not a number.
+  Money? debtAfter(Ledger data) {
+    final before = debtBefore(data);
+    try {
+      final amount = Money.parse(cleanNumber(amountText), before.currency);
+      return debt.entryKind.personSign > 0 ? before + amount : before - amount;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Money canForgive(Ledger data) => owedUnder(debt.entryKind, debtBefore(data));
 
   CategoryType? get categoryType => switch (kind) {
     DraftKind.expense || DraftKind.refund => CategoryType.expense,
@@ -159,13 +201,15 @@ final class EntryDraft {
   }
 
   /// Whether the value in base currency is only known from a rate.
+  ///
+  /// It is filled in from the saved rates if the user does not type one.
   bool needsRate(Ledger data) {
     if (currencyIn(data) == data.base) return false;
     return switch (kind) {
       // A fee is spending, so it needs a value too.
       DraftKind.transfer =>
         feeText.trim().isNotEmpty || _isBetweenForeign(data),
-      DraftKind.debt => _isForgiving,
+      DraftKind.debt => isForgiving,
       DraftKind.expense => !(asksIfReturning && returning == Returning.all),
       _ => true,
     };
@@ -203,13 +247,15 @@ final class EntryDraft {
     if (kind == DraftKind.debt && personId == null) stop(DraftProblem.person);
 
     Rate? rate;
-    if (needsRate(data)) {
+    if (needsRate(data) && rateText.trim().isNotEmpty) {
       try {
         rate = Rate.parse(cleanNumber(rateText));
       } on FormatException {
         stop(DraftProblem.rate);
       }
     }
+
+    if (isForgiving && amount > canForgive(data)) stop(DraftProblem.forgive);
 
     final returning = asksIfReturning ? this.returning : Returning.none;
     EntryInput entry(

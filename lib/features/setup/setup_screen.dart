@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app.dart';
 import '../../data/ledger.dart';
 import '../../ui/format.dart';
+import '../../ui/panels.dart';
 import '../wallet/wallet_dialogs.dart';
 
 /// Shown once, before anything is saved.
@@ -84,7 +85,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final texts = context.texts;
-    final theme = Theme.of(context);
     final wallets = _shown;
     return Scaffold(
       body: SafeArea(
@@ -92,7 +92,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(16),
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
@@ -103,63 +103,74 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       child: Text(context.isArabic ? 'English' : 'العربية'),
                     ),
                   ),
-                  Text(texts.welcome, style: theme.textTheme.headlineMedium),
-                  const SizedBox(height: 8),
-                  Text(texts.welcomeText),
-                  const SizedBox(height: 24),
-                  DropdownButtonFormField<Currency>(
-                    initialValue: _base,
-                    decoration: InputDecoration(
-                      labelText: texts.mainCurrency,
-                      helperText: texts.mainCurrencyHelp,
-                      helperMaxLines: 3,
-                    ),
-                    items: [
-                      for (final currency in Currency.all)
-                        DropdownMenuItem(
-                          value: currency,
-                          child: Text(currency.code),
-                        ),
-                    ],
-                    // Rates typed for wallets belong to the chosen currency.
-                    onChanged: _wallets != null
-                        ? null
-                        : (currency) => setState(() => _base = currency!),
+                  Image.asset(
+                    'assets/logo.png',
+                    height: 110,
+                    excludeFromSemantics: true,
                   ),
-                  const SizedBox(height: 16),
-                  for (final (index, wallet) in wallets.indexed)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(walletIcon(wallet.type)),
-                      title: Text(wallet.name),
-                      subtitle: Text(formatMoney(context, wallet.opening)),
-                      trailing: wallets.length == 1
-                          ? const Icon(Icons.edit_outlined)
-                          : IconButton(
-                              tooltip: texts.remove,
-                              icon: const Icon(Icons.close),
-                              onPressed: () => setState(
-                                () => _wallets = [...wallets]..removeAt(index),
-                              ),
+                  PageTitle(texts.welcome),
+                  Text(texts.welcomeText, textAlign: TextAlign.center),
+                  const SizedBox(height: 20),
+                  Panel(
+                    children: [
+                      DropdownButtonFormField<Currency>(
+                        isExpanded: true,
+                        initialValue: _base,
+                        decoration: InputDecoration(
+                          labelText: texts.mainCurrency,
+                          helperText: texts.mainCurrencyHelp,
+                          helperMaxLines: 3,
+                        ),
+                        items: [
+                          for (final currency in Currency.all)
+                            DropdownMenuItem(
+                              value: currency,
+                              child: Text(currencyName(context, currency)),
                             ),
-                      onTap: () => _edit(index),
-                    ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      icon: const Icon(Icons.add),
-                      label: Text(texts.addWallet),
-                      onPressed: _edit,
-                    ),
+                        ],
+                        // Rates typed for wallets belong to the chosen currency.
+                        onChanged: _wallets != null
+                            ? null
+                            : (currency) => setState(() => _base = currency!),
+                      ),
+                    ],
+                  ),
+                  Panel(
+                    title: texts.wallets,
+                    children: [
+                      for (final (index, wallet) in wallets.indexed)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(walletIcon(wallet.type)),
+                          title: Text(wallet.name),
+                          subtitle: Text(formatMoney(context, wallet.opening)),
+                          trailing: wallets.length == 1
+                              ? const Icon(Icons.edit_outlined)
+                              : IconButton(
+                                  tooltip: texts.remove,
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () => setState(
+                                    () =>
+                                        _wallets = [...wallets]
+                                          ..removeAt(index),
+                                  ),
+                                ),
+                          onTap: () => _edit(index),
+                        ),
+                      TextButton.icon(
+                        icon: const Icon(Icons.add, size: 18),
+                        label: Text(texts.addWallet),
+                        onPressed: _edit,
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: SizedBox(
                 width: double.infinity,
-                height: 52,
                 child: FilledButton(
                   onPressed: _isSaving ? null : _start,
                   child: Text(texts.start),

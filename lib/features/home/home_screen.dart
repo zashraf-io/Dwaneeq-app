@@ -2,181 +2,176 @@ import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/history_filter.dart';
 import '../../data/ledger.dart';
+import '../../data/plan.dart';
+import '../../data/report.dart';
+import '../../data/section.dart';
 import '../../ui/format.dart';
+import '../../ui/look.dart';
+import '../../ui/panels.dart';
+import '../entry/entry_tile.dart';
+import '../person/person_page.dart';
+import '../stats/spending_panel.dart';
 import '../wallet/wallet_dialogs.dart';
+import '../wallet/wallet_sheet.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
+
+  static const _recentCount = 5;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ledger = ref.watch(ledgerProvider);
     if (ledger == null) return const Center(child: CircularProgressIndicator());
     final texts = context.texts;
-    final theme = Theme.of(context);
     final today = CalendarDate.fromLocal(ref.read(clockProvider)());
-    final money = calculateFreeToSpend(
-      walletBalances: ledger.balances,
-      personBalances: ledger.debts,
-      schedules: const [],
-      events: const [],
-      entries: ledger.entries,
-      baseCurrency: ledger.base,
-      today: today,
-    );
-    final month = totalsFor(
-      ledger.entries,
-      const [],
-      ledger.base,
+    final month = Report.month(ledger, today);
+    final money = freeToSpend(ledger, today);
+    final section = ref.read(sectionProvider.notifier);
+    final thisMonth = HistoryFilter(
       from: today.firstOfMonth,
-      to: today,
+      to: today.lastOfMonth,
     );
     final debts = [
       for (final person in ledger.people)
-        for (final balance
-            in (ledger.debts[person.id] ?? const <Currency, Money>{}).values)
+        for (final balance in ledger.debtsOf(person.id).values)
           if (!balance.isZero) (person, balance),
     ];
+    final recent = groupsOf(ledger.entries).take(_recentCount).toList();
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return PageBody(
+      title: texts.homeTitle,
       children: [
-        Card.filled(
-          color: theme.colorScheme.primaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(color: theme.colorScheme.onPrimaryContainer),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    money.notYours.isZero ? texts.inWallets : texts.reallyYours,
+        Panel(
+          title: texts.monthBalance,
+          children: [
+            TileGrid(
+              tiles: [
+                AmountTile(
+                  texts.income,
+                  month.totals.income,
+                  onTap: () => section.openHistory(
+                    thisMonth.copyWith(kind: KindFilter.income),
                   ),
-                  Text(
-                    formatMoney(context, money.reallyYours),
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      color: theme.colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
+                ),
+                AmountTile(
+                  texts.spending,
+                  month.totals.spending,
+                  onTap: () => section.openHistory(
+                    thisMonth.copyWith(kind: KindFilter.expense),
                   ),
-                  if (!money.notYours.isZero) ...[
-                    const SizedBox(height: 12),
-                    _Line(texts.inWallets, money.inWallets),
-                    _Line(texts.notYours, -money.notYours),
-                  ],
-                ],
+                ),
+                AmountTile(
+                  texts.net,
+                  month.net,
+                  isColoured: true,
+                  onTap: () => section.open(Section.stats),
+                ),
+                AmountTile(
+                  texts.remaining,
+                  money.free,
+                  isColoured: true,
+                  onTap: () => section.open(Section.plan),
+                ),
+              ],
+            ),
+          ],
+        ),
+        Panel(
+          title: texts.wallets,
+          children: [
+            for (final wallet in ledger.activeWallets)
+              _Line(
+                icon: walletIcon(wallet.type),
+                title: wallet.name,
+                subtitle: wallet.isDefault ? texts.defaultWallet : null,
+                amount: ledger.balances[wallet.id]!,
+                onTap: () => showWalletSheet(context, ref, wallet),
+              ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(texts.addWallet),
+              onPressed: () => showWalletDialog(
+                context,
+                base: ledger.base,
+                today: today,
+                save: ref.read(actionsProvider).wallets.add,
               ),
             ),
-          ),
+          ],
         ),
-        _Title(texts.thisMonth),
-        _Line(texts.spending, month.spending),
-        _Line(texts.income, month.income),
-        _Title(texts.wallets),
-        for (final wallet in ledger.activeWallets)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(walletIcon(wallet.type)),
-            title: Text(wallet.name),
-            subtitle: wallet.isDefault ? Text(texts.defaultWallet) : null,
-            trailing: Text(
-              formatMoney(context, ledger.balances[wallet.id]!),
-              style: theme.textTheme.titleMedium,
-            ),
-            onTap: () => _showWallet(context, ref, wallet),
+        if (debts.isNotEmpty)
+          Panel(
+            title: texts.debts,
+            children: [
+              for (final (person, balance) in debts)
+                _Line(
+                  icon: Icons.person_outline,
+                  title: person.name,
+                  subtitle: balance.isPositive ? texts.owesYou : texts.youOwe,
+                  amount: balance.abs(),
+                  colour: balance.isPositive
+                      ? context.look.good
+                      : context.look.bad,
+                  onTap: () => openPerson(context, person.id),
+                ),
+            ],
           ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(texts.addWallet),
-            onPressed: () => showWalletDialog(
-              context,
-              base: ledger.base,
-              today: today,
-              save: ref.read(actionsProvider).wallets.add,
-            ),
-          ),
+        SpendingPanel(report: month, title: texts.monthCategories),
+        Panel(
+          title: texts.recent,
+          children: [
+            if (recent.isEmpty)
+              Text(texts.nothingYet, textAlign: TextAlign.center)
+            else ...[
+              EntryRows(groups: recent, ledger: ledger, showsDate: true),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => section.openHistory(const HistoryFilter()),
+                child: Text(texts.viewAll),
+              ),
+            ],
+          ],
         ),
-        if (debts.isNotEmpty) _Title(texts.debts),
-        for (final (person, balance) in debts)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.person_outline),
-            title: Text(person.name),
-            subtitle: Text(balance.isPositive ? texts.owesYou : texts.youOwe),
-            trailing: Text(
-              formatMoney(context, balance.abs()),
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
       ],
     );
   }
-
-  void _showWallet(BuildContext context, WidgetRef ref, Wallet wallet) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.balance),
-              title: Text(context.texts.correctBalance),
-              onTap: () {
-                Navigator.pop(sheet);
-                showDialog<void>(
-                  context: context,
-                  builder: (_) => CorrectBalanceDialog(wallet: wallet),
-                );
-              },
-            ),
-            if (!wallet.isDefault)
-              ListTile(
-                leading: const Icon(Icons.star_outline),
-                title: Text(context.texts.makeDefault),
-                onTap: () {
-                  Navigator.pop(sheet);
-                  ref.read(actionsProvider).wallets.makeDefault(wallet.id);
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Title extends StatelessWidget {
-  const _Title(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 24, bottom: 4),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-  );
 }
 
 class _Line extends StatelessWidget {
-  const _Line(this.label, this.amount);
+  const _Line({
+    required this.icon,
+    required this.title,
+    required this.amount,
+    required this.onTap,
+    this.subtitle,
+    this.colour,
+  });
 
-  final String label;
+  final IconData icon;
+  final String title;
+  final String? subtitle;
   final Money amount;
+  final Color? colour;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      children: [
-        Expanded(child: Text(label)),
-        Text(formatMoney(context, amount)),
-      ],
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+    leading: Icon(icon),
+    title: Text(title),
+    subtitle: subtitle == null ? null : Text(subtitle!),
+    trailing: Text(
+      formatMoney(context, amount),
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: colour ?? context.look.text,
+      ),
     ),
+    onTap: onTap,
   );
 }

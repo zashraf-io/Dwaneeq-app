@@ -44,3 +44,39 @@ String formatDate(BuildContext context, CalendarDate date, DateTime now) {
     format.format(DateTime(date.year, date.month, date.day)),
   );
 }
+
+/// Such as `March 2026`.
+String formatMonth(BuildContext context, CalendarDate month) => westernDigits(
+  DateFormat(
+    'MMMM y',
+    Localizations.localeOf(context).languageCode,
+  ).format(DateTime(month.year, month.month)),
+);
+
+/// Such as `12 March 2026`.
+String formatFullDate(BuildContext context, CalendarDate date) => westernDigits(
+  DateFormat(
+    'd MMMM y',
+    Localizations.localeOf(context).languageCode,
+  ).format(DateTime(date.year, date.month, date.day)),
+);
+
+/// [rate] with two decimals, or more if it is below one.
+String formatRate(Rate rate) {
+  final value = double.parse('$rate');
+  return '\u2066${value.toStringAsFixed(value < 1 ? 4 : 2)}\u2069';
+}
+
+String currencyName(BuildContext context, Currency currency) {
+  final texts = context.texts;
+  return switch (currency) {
+    Currency.egp => texts.currencyEgp,
+    Currency.usd => texts.currencyUsd,
+    Currency.sar => texts.currencySar,
+    Currency.aed => texts.currencyAed,
+    Currency.eur => texts.currencyEur,
+    Currency.gbp => texts.currencyGbp,
+    Currency.kwd => texts.currencyKwd,
+    _ => currency.code,
+  };
+}

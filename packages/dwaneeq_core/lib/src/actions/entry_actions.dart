@@ -45,7 +45,8 @@ final class EntryInput {
   final String? categoryId;
   final String? personId;
 
-  /// A rate typed by the user. Null uses the market rate.
+  /// A rate typed by the user. Null uses the rate of the day, and replaces a
+  /// rate that was typed before.
   final Rate? rate;
   final String note;
   final String? rawText;
@@ -217,6 +218,14 @@ final class EntryActions {
       for (final person in await _context.read.people.get()) person.id,
     };
 
+    final debts = inputs.any((input) => input.kind.isForgiveness)
+        ? personBalances(
+            (await _context.read.entries().get()).where(
+              (entry) => !existing.containsKey(entry.id),
+            ),
+          )
+        : const <String, Map<Currency, Money>>{};
+
     final entries = <Entry>[];
     final problems = <List<EntryProblem>>[];
     for (final (index, input) in inputs.indexed) {
@@ -266,6 +275,14 @@ final class EntryActions {
                 purchase.kind != EntryKind.expense ||
                 entry.kind != EntryKind.refund))
           EntryProblem.refundOfUnknown,
+        if (entry.kind.isForgiveness &&
+            entry.amount >
+                owedUnder(
+                  entry.kind,
+                  debts[entry.personId]?[entry.amount.currency] ??
+                      Money.zero(entry.amount.currency),
+                ))
+          EntryProblem.forgivesTooMuch,
       ]);
     }
     if (problems.any((list) => list.isNotEmpty)) {
@@ -346,11 +363,11 @@ final class EntryActions {
     return found == null ? _noValue : at(found.rate, found.source);
   }
 
-  /// The day, and where the rate came from, are unchanged.
+  /// The old rate was not typed, and what decides it is unchanged.
   bool _isSameMoment(Entry old, EntryInput input) =>
-      old.rateSource == RateSource.user ||
-      (old.occurredOn == input.occurredOn &&
-          old.refundOfId == input.refundOfId);
+      old.rateSource != RateSource.user &&
+      old.occurredOn == input.occurredOn &&
+      old.refundOfId == input.refundOfId;
 
   /// What [input]'s amount cost on average, or null if nothing was held.
   Future<Money?> _averageCost(EntryInput input, Currency base) async {

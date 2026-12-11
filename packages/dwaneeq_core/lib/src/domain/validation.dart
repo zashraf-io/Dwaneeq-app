@@ -18,6 +18,9 @@ enum EntryProblem {
   personMissing,
   personUnknown,
   refundOfUnknown,
+
+  /// More is forgiven than is owed.
+  forgivesTooMuch,
   baseValueMissing,
   baseValueWrong,
 }

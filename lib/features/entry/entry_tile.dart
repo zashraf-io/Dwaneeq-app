@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/ledger.dart';
 import '../../ui/format.dart';
+import '../../ui/look.dart';
 import 'entry_draft.dart';
 import 'entry_editor.dart';
 
@@ -16,16 +17,73 @@ List<List<Entry>> groupsOf(Iterable<Entry> entries) {
   return groups.values.toList().reversed.toList();
 }
 
-class EntryTile extends ConsumerWidget {
-  const EntryTile({super.key, required this.group, required this.ledger});
+/// Entries as the striped rows of a table.
+class EntryRows extends StatelessWidget {
+  const EntryRows({
+    super.key,
+    required this.groups,
+    required this.ledger,
+    this.showsDate = false,
+    this.selected = const {},
+    this.onSelect,
+  });
+
+  final List<List<Entry>> groups;
+  final Ledger ledger;
+  final bool showsDate;
+
+  /// The first entry id of every selected group.
+  final Set<String> selected;
+
+  /// Adds or removes a group. Null if this list has no selection.
+  final ValueChanged<List<Entry>>? onSelect;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(Look.corner),
+    child: Column(
+      children: [
+        for (final (index, group) in groups.indexed)
+          EntryTile(
+            group: group,
+            ledger: ledger,
+            isStriped: index.isEven,
+            showsDate: showsDate,
+            isSelected: selected.contains(group.first.id),
+            onTap: selected.isEmpty ? null : () => onSelect!(group),
+            onLongPress: onSelect == null ? null : () => onSelect!(group),
+          ),
+      ],
+    ),
+  );
+}
+
+class EntryTile extends StatelessWidget {
+  const EntryTile({
+    super.key,
+    required this.group,
+    required this.ledger,
+    this.isStriped = false,
+    this.showsDate = false,
+    this.isSelected = false,
+    this.onTap,
+    this.onLongPress,
+  });
 
   final List<Entry> group;
   final Ledger ledger;
+  final bool isStriped;
+  final bool showsDate;
+  final bool isSelected;
+
+  /// Null opens the entry.
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final texts = context.texts;
-    final colors = Theme.of(context).colorScheme;
+    final look = context.look;
     final main = group.firstWhere(
       (entry) => entry.kind == EntryKind.transfer,
       orElse: () => group.first,
@@ -53,6 +111,7 @@ class EntryTile extends ConsumerWidget {
     };
     final wallet = ledger.walletsById[main.walletId]?.name;
     final details = [
+      if (showsDate) '\u2066${main.occurredOn}\u2069',
       if (main.kind == EntryKind.refund) texts.refund,
       if (main.note.isNotEmpty) main.note,
       ?ledger.peopleById[(given ?? main).personId]?.name,
@@ -70,26 +129,61 @@ class EntryTile extends ConsumerWidget {
     final isIn = main.kind.walletSign > 0;
     final hasSign =
         main.kind.walletSign != 0 && main.kind != EntryKind.transfer;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title),
-      subtitle: details.isEmpty ? null : Text(details),
-      trailing: Text(
-        formatMoney(
-          context,
-          isShared ? main.amount + given.amount : main.amount,
-          sign: !hasSign ? '' : (isIn ? '+' : '-'),
+    final icon = switch (main.kind) {
+      EntryKind.transfer => Icons.swap_horiz,
+      EntryKind.refund => Icons.undo,
+      EntryKind.forgivenByMe ||
+      EntryKind.forgivenToMe => Icons.handshake_outlined,
+      EntryKind.adjustDown || EntryKind.adjustUp => Icons.balance,
+      _ when isIn => Icons.south_west,
+      _ => Icons.north_east,
+    };
+    final colour = !hasSign ? look.text : (isIn ? look.good : look.bad);
+    return Material(
+      color: isSelected
+          ? look.chosen.withValues(alpha: 0.28)
+          : (isStriped ? look.tile : look.panel),
+      child: ListTile(
+        dense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+        selected: isSelected,
+        leading: Icon(
+          isSelected ? Icons.check_circle : icon,
+          size: 20,
+          color: isSelected ? look.text : colour,
         ),
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: isIn ? colors.primary : colors.onSurface,
-          fontWeight: FontWeight.w600,
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: look.text,
+          ),
         ),
-      ),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => EntryPage(group: group, ledger: ledger),
+        subtitle: details.isEmpty
+            ? null
+            : Text(details, style: TextStyle(fontSize: 13, color: look.muted)),
+        trailing: Text(
+          formatMoney(
+            context,
+            isShared ? main.amount + given.amount : main.amount,
+            sign: !hasSign ? '' : (isIn ? '+' : '-'),
+          ),
+          style: TextStyle(
+            fontSize: 15,
+            color: colour,
+            fontWeight: FontWeight.w700,
+          ),
         ),
+        onLongPress: onLongPress,
+        onTap:
+            onTap ??
+            () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => EntryPage(group: group, ledger: ledger),
+              ),
+            ),
       ),
     );
   }

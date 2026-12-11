@@ -143,7 +143,7 @@
   "problemAmount": "Enter an amount above zero",
   "problemNumber": "Enter a number",
   "problemArrived": "Enter the amount that arrived",
-  "problemRate": "Enter the exchange rate",
+  "problemRate": "No rate is saved yet. Connect to the internet or type it.",
   "problemPerson": "Choose a person",
   "problemWallet": "Choose a wallet",
   "problemToWallet": "Choose where it went",
@@ -154,5 +154,243 @@
   "problemOther": "Not saved. Check the values and try again.",
   "openFailed": "Your data could not be opened",
   "openFailedText": "Nothing was deleted. Do not uninstall the app, because that would remove your data.",
-  "openTooNew": "Your data was saved by a newer version. Update the app."
+  "openTooNew": "Your data was saved by a newer version. Update the app.",
+  "addTitle": "Add Transaction",
+  "homeTitle": "Home",
+  "menu": "Menu",
+  "stats": "Stats",
+  "statsTitle": "Your statistics!",
+  "plan": "Free to spend",
+  "settings": "Settings",
+  "calculator": "Currency calculator",
+  "clear": "Clear",
+  "close": "Close",
+  "monthBalance": "Your balance for this month",
+  "net": "Net",
+  "remaining": "Free to spend",
+  "monthCategories": "Where the money went",
+  "noSpendingYet": "No expenses yet",
+  "recent": "Recent transactions",
+  "viewAll": "View all",
+  "totalIncome": "Total income",
+  "totalSpending": "Total expenses",
+  "barTitle": "Income and expenses by month",
+  "barHelp": "Tap a month to see its details.",
+  "month": "Month",
+  "exchangeGain": "Exchange gain",
+  "forgivenDebts": "Debts you forgave",
+  "spentOnPeople": "Spent on people",
+  "filterAll": "All",
+  "filterKind": "Type",
+  "dateFrom": "From",
+  "dateTo": "To",
+  "clearFilters": "Clear filters",
+  "filters": "Filters",
+  "entryCount": "Transactions: {count}",
+  "@entryCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedCount": "Selected: {count}",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSelected": "Delete selected",
+  "selectHelp": "Press and hold a transaction to select several.",
+  "thisRate": "1 {from} = {rate} {to}",
+  "@thisRate": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "rateOfDay": "Rate of {date}",
+  "@rateOfDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rateEstimate": "Rate of {date}. It is corrected by itself when the right day's rate arrives.",
+  "@rateEstimate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rateSaved": "Saved with this transaction",
+  "rateLoading": "Getting the rate…",
+  "otherRate": "Other rate",
+  "dayRate": "Use the day's rate",
+  "balanceNow": "Now",
+  "balanceAfter": "After saving",
+  "settled": "nothing between you",
+  "theyOwe": "owes you {amount}",
+  "@theyOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "youOweAmount": "you owe {amount}",
+  "@youOweAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "allOfIt": "All of it: {amount}",
+  "@allOfIt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "problemForgiveNone": "{name} owes you nothing, so there is nothing to forgive. If you gave money, save it first with \"I gave\".",
+  "@problemForgiveNone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "problemForgivenNone": "You owe {name} nothing. If you took money, save it first with \"I received\".",
+  "@problemForgivenNone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "problemForgiveMore": "This is more than the {amount} that is owed",
+  "@problemForgiveMore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidBack": "Paid back",
+  "forgive": "Forgive",
+  "personEntries": "Transactions",
+  "iPaidBack": "I paid back",
+  "rename": "Rename",
+  "archive": "Hide",
+  "unarchive": "Show again",
+  "archived": "Hidden",
+  "mergeInto": "Merge into another",
+  "mergeHelp": "All its transactions move to the one you choose. This cannot be undone.",
+  "problemInUse": "It was used before, so it can only be hidden.",
+  "problemMerge": "These two cannot be merged",
+  "problemDefaultWallet": "Make another wallet the default first",
+  "billsLater": "Bills are not subtracted yet. They will be when scheduled payments are added.",
+  "foreignMoney": "Foreign money",
+  "foreignHelp": "Not counted above. Its value at the latest rate:",
+  "lastsTitle": "How long will it last?",
+  "lastsDays": "About {count} days, at your usual spending",
+  "@lastsDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lastsYear": "More than a year, at your usual spending",
+  "usualPerDay": "Your usual day",
+  "lastsLater": "This appears after 4 weeks of use, with transactions on at least 20 days.",
+  "affordTitle": "Can I afford it?",
+  "price": "Price",
+  "leftAfter": "Left after it",
+  "headsUpTitle": "Higher than usual",
+  "usually": "{amount}, usually {usual} by this day",
+  "@usually": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "usual": {
+        "type": "String"
+      }
+    }
+  },
+  "swap": "Swap",
+  "ratesDate": "Rates updated on",
+  "ratesFresh": "Up to date",
+  "ratesOld": "Not updated. Connect to the internet and try again.",
+  "ratesNone": "No rates yet",
+  "update": "Update",
+  "look": "Appearance",
+  "dark": "Dark",
+  "light": "Light",
+  "likeDevice": "Like the phone",
+  "theme": "Theme",
+  "black": "Black",
+  "grey": "Grey",
+  "blue": "Blue",
+  "green": "Green",
+  "purple": "Purple",
+  "red": "Red",
+  "yellow": "Yellow",
+  "myData": "Your data",
+  "categories": "Categories",
+  "people": "People",
+  "backup": "Backup",
+  "backupHelp": "The file has all your data and is not encrypted. Keep it somewhere private.",
+  "export": "Save a copy",
+  "importFile": "Open a copy",
+  "importAdd": "Add it",
+  "exported": "The copy was saved",
+  "importTitle": "Add this data?",
+  "importText": "New transactions: {entries}. Already here: {present}. Nothing you have is changed.",
+  "@importText": {
+    "placeholders": {
+      "entries": {
+        "type": "String"
+      },
+      "present": {
+        "type": "String"
+      }
+    }
+  },
+  "importNothing": "Everything in this file is already here",
+  "imported": "The data was added",
+  "problemFile": "This is not a Dwaneeq copy, or it is damaged",
+  "problemFileNew": "This copy is from a newer version. Update the app.",
+  "problemFileCurrency": "This copy has a different main currency",
+  "problemFileRows": "Nothing was added: {count} rows in the file are wrong",
+  "@problemFileRows": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "problemCurrencyFixed": "It cannot be changed after the first transaction",
+  "problemCurrencyWallet": "Empty the opening balance of your other wallets first",
+  "currencyEgp": "Egyptian pound",
+  "currencyUsd": "US dollar",
+  "currencySar": "Saudi riyal",
+  "currencyAed": "UAE dirham",
+  "currencyEur": "Euro",
+  "currencyGbp": "British pound",
+  "currencyKwd": "Kuwaiti dinar"
 }

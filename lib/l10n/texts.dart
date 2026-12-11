@@ -730,7 +730,7 @@ abstract class Texts {
   /// No description provided for @problemRate.
   ///
   /// In en, this message translates to:
-  /// **'Enter the exchange rate'**
+  /// **'No rate is saved yet. Connect to the internet or type it.'**
   String get problemRate;
 
   /// No description provided for @problemPerson.
@@ -798,6 +798,732 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Your data was saved by a newer version. Update the app.'**
   String get openTooNew;
+
+  /// No description provided for @addTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Transaction'**
+  String get addTitle;
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
+
+  /// No description provided for @menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menu;
+
+  /// No description provided for @stats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get stats;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statistics!'**
+  String get statsTitle;
+
+  /// No description provided for @plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free to spend'**
+  String get plan;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency calculator'**
+  String get calculator;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @monthBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance for this month'**
+  String get monthBalance;
+
+  /// No description provided for @net.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get net;
+
+  /// No description provided for @remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Free to spend'**
+  String get remaining;
+
+  /// No description provided for @monthCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the money went'**
+  String get monthCategories;
+
+  /// No description provided for @noSpendingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses yet'**
+  String get noSpendingYet;
+
+  /// No description provided for @recent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent transactions'**
+  String get recent;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @totalIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Total income'**
+  String get totalIncome;
+
+  /// No description provided for @totalSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Total expenses'**
+  String get totalSpending;
+
+  /// No description provided for @barTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and expenses by month'**
+  String get barTitle;
+
+  /// No description provided for @barHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a month to see its details.'**
+  String get barHelp;
+
+  /// No description provided for @month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get month;
+
+  /// No description provided for @exchangeGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange gain'**
+  String get exchangeGain;
+
+  /// No description provided for @forgivenDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts you forgave'**
+  String get forgivenDebts;
+
+  /// No description provided for @spentOnPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent on people'**
+  String get spentOnPeople;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterKind;
+
+  /// No description provided for @dateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get dateFrom;
+
+  /// No description provided for @dateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get dateTo;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @entryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions: {count}'**
+  String entryCount(String count);
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count}'**
+  String selectedCount(String count);
+
+  /// No description provided for @deleteSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selected'**
+  String get deleteSelected;
+
+  /// No description provided for @selectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold a transaction to select several.'**
+  String get selectHelp;
+
+  /// No description provided for @thisRate.
+  ///
+  /// In en, this message translates to:
+  /// **'1 {from} = {rate} {to}'**
+  String thisRate(String from, String rate, String to);
+
+  /// No description provided for @rateOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate of {date}'**
+  String rateOfDay(String date);
+
+  /// No description provided for @rateEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate of {date}. It is corrected by itself when the right day\'s rate arrives.'**
+  String rateEstimate(String date);
+
+  /// No description provided for @rateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved with this transaction'**
+  String get rateSaved;
+
+  /// No description provided for @rateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the rate…'**
+  String get rateLoading;
+
+  /// No description provided for @otherRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Other rate'**
+  String get otherRate;
+
+  /// No description provided for @dayRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the day\'s rate'**
+  String get dayRate;
+
+  /// No description provided for @balanceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get balanceNow;
+
+  /// No description provided for @balanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After saving'**
+  String get balanceAfter;
+
+  /// No description provided for @settled.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing between you'**
+  String get settled;
+
+  /// No description provided for @theyOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'owes you {amount}'**
+  String theyOwe(String amount);
+
+  /// No description provided for @youOweAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'you owe {amount}'**
+  String youOweAmount(String amount);
+
+  /// No description provided for @allOfIt.
+  ///
+  /// In en, this message translates to:
+  /// **'All of it: {amount}'**
+  String allOfIt(String amount);
+
+  /// No description provided for @problemForgiveNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you nothing, so there is nothing to forgive. If you gave money, save it first with \"I gave\".'**
+  String problemForgiveNone(String name);
+
+  /// No description provided for @problemForgivenNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {name} nothing. If you took money, save it first with \"I received\".'**
+  String problemForgivenNone(String name);
+
+  /// No description provided for @problemForgiveMore.
+  ///
+  /// In en, this message translates to:
+  /// **'This is more than the {amount} that is owed'**
+  String problemForgiveMore(String amount);
+
+  /// No description provided for @paidBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back'**
+  String get paidBack;
+
+  /// No description provided for @forgive.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgive'**
+  String get forgive;
+
+  /// No description provided for @personEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get personEntries;
+
+  /// No description provided for @iPaidBack.
+  ///
+  /// In en, this message translates to:
+  /// **'I paid back'**
+  String get iPaidBack;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Show again'**
+  String get unarchive;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get archived;
+
+  /// No description provided for @mergeInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into another'**
+  String get mergeInto;
+
+  /// No description provided for @mergeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'All its transactions move to the one you choose. This cannot be undone.'**
+  String get mergeHelp;
+
+  /// No description provided for @problemInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'It was used before, so it can only be hidden.'**
+  String get problemInUse;
+
+  /// No description provided for @problemMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'These two cannot be merged'**
+  String get problemMerge;
+
+  /// No description provided for @problemDefaultWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Make another wallet the default first'**
+  String get problemDefaultWallet;
+
+  /// No description provided for @billsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills are not subtracted yet. They will be when scheduled payments are added.'**
+  String get billsLater;
+
+  /// No description provided for @foreignMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign money'**
+  String get foreignMoney;
+
+  /// No description provided for @foreignHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted above. Its value at the latest rate:'**
+  String get foreignHelp;
+
+  /// No description provided for @lastsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How long will it last?'**
+  String get lastsTitle;
+
+  /// No description provided for @lastsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'About {count} days, at your usual spending'**
+  String lastsDays(String count);
+
+  /// No description provided for @lastsYear.
+  ///
+  /// In en, this message translates to:
+  /// **'More than a year, at your usual spending'**
+  String get lastsYear;
+
+  /// No description provided for @usualPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual day'**
+  String get usualPerDay;
+
+  /// No description provided for @lastsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears after 4 weeks of use, with transactions on at least 20 days.'**
+  String get lastsLater;
+
+  /// No description provided for @affordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I afford it?'**
+  String get affordTitle;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get price;
+
+  /// No description provided for @leftAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Left after it'**
+  String get leftAfter;
+
+  /// No description provided for @headsUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher than usual'**
+  String get headsUpTitle;
+
+  /// No description provided for @usually.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, usually {usual} by this day'**
+  String usually(String amount, String usual);
+
+  /// No description provided for @swap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get swap;
+
+  /// No description provided for @ratesDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates updated on'**
+  String get ratesDate;
+
+  /// No description provided for @ratesFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get ratesFresh;
+
+  /// No description provided for @ratesOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Not updated. Connect to the internet and try again.'**
+  String get ratesOld;
+
+  /// No description provided for @ratesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No rates yet'**
+  String get ratesNone;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @look.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get look;
+
+  /// No description provided for @dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get dark;
+
+  /// No description provided for @light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get light;
+
+  /// No description provided for @likeDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Like the phone'**
+  String get likeDevice;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @black.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get black;
+
+  /// No description provided for @grey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get grey;
+
+  /// No description provided for @blue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get blue;
+
+  /// No description provided for @green.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get green;
+
+  /// No description provided for @purple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get purple;
+
+  /// No description provided for @red.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get red;
+
+  /// No description provided for @yellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get yellow;
+
+  /// No description provided for @myData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get myData;
+
+  /// No description provided for @categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// No description provided for @people.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get people;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @backupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has all your data and is not encrypted. Keep it somewhere private.'**
+  String get backupHelp;
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get export;
+
+  /// No description provided for @importFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a copy'**
+  String get importFile;
+
+  /// No description provided for @importAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it'**
+  String get importAdd;
+
+  /// No description provided for @exported.
+  ///
+  /// In en, this message translates to:
+  /// **'The copy was saved'**
+  String get exported;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this data?'**
+  String get importTitle;
+
+  /// No description provided for @importText.
+  ///
+  /// In en, this message translates to:
+  /// **'New transactions: {entries}. Already here: {present}. Nothing you have is changed.'**
+  String importText(String entries, String present);
+
+  /// No description provided for @importNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in this file is already here'**
+  String get importNothing;
+
+  /// No description provided for @imported.
+  ///
+  /// In en, this message translates to:
+  /// **'The data was added'**
+  String get imported;
+
+  /// No description provided for @problemFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Dwaneeq copy, or it is damaged'**
+  String get problemFile;
+
+  /// No description provided for @problemFileNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy is from a newer version. Update the app.'**
+  String get problemFileNew;
+
+  /// No description provided for @problemFileCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy has a different main currency'**
+  String get problemFileCurrency;
+
+  /// No description provided for @problemFileRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was added: {count} rows in the file are wrong'**
+  String problemFileRows(String count);
+
+  /// No description provided for @problemCurrencyFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be changed after the first transaction'**
+  String get problemCurrencyFixed;
+
+  /// No description provided for @problemCurrencyWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the opening balance of your other wallets first'**
+  String get problemCurrencyWallet;
+
+  /// No description provided for @currencyEgp.
+  ///
+  /// In en, this message translates to:
+  /// **'Egyptian pound'**
+  String get currencyEgp;
+
+  /// No description provided for @currencyUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'US dollar'**
+  String get currencyUsd;
+
+  /// No description provided for @currencySar.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi riyal'**
+  String get currencySar;
+
+  /// No description provided for @currencyAed.
+  ///
+  /// In en, this message translates to:
+  /// **'UAE dirham'**
+  String get currencyAed;
+
+  /// No description provided for @currencyEur.
+  ///
+  /// In en, this message translates to:
+  /// **'Euro'**
+  String get currencyEur;
+
+  /// No description provided for @currencyGbp.
+  ///
+  /// In en, this message translates to:
+  /// **'British pound'**
+  String get currencyGbp;
+
+  /// No description provided for @currencyKwd.
+  ///
+  /// In en, this message translates to:
+  /// **'Kuwaiti dinar'**
+  String get currencyKwd;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

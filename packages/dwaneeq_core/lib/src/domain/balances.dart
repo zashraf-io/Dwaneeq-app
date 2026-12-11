@@ -48,6 +48,13 @@ Map<String, Map<Currency, Money>> personBalances(Iterable<Entry> entries) {
   return balances;
 }
 
+/// How much of a person's [balance] can be forgiven with [kind]. Only money
+/// that is owed can be forgiven, so a debt never turns into its opposite.
+Money owedUnder(EntryKind kind, Money balance) {
+  final owed = kind == EntryKind.forgivenByMe ? balance : -balance;
+  return owed.isPositive ? owed : Money.zero(balance.currency);
+}
+
 /// The correction that makes a wallet match its real balance, or null if it
 /// already does.
 ({EntryKind kind, Money amount})? balanceCorrection({

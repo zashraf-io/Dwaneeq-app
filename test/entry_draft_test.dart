@@ -102,6 +102,16 @@ void main() {
   };
   for (final MapEntry(key: name, value: create) in drafts.entries) {
     test('a saved $name opens in the form as it was', () async {
+      // Something to forgive.
+      await actions.entries.add([
+        EntryInput(
+          kind: EntryKind.given,
+          occurredOn: today,
+          amount: e('214'),
+          walletId: cash,
+          personId: omar,
+        ),
+      ]);
       final inputs = await build(create());
       final saved = await actions.entries.add(inputs);
       final read = EntryDraft.of(saved, await ledger())!;
@@ -109,7 +119,7 @@ void main() {
       expect(summary(again), summary(inputs));
       expect(again.map((input) => input.id), saved.map((entry) => entry.id));
       await actions.entries.edit(saved.first.id, again);
-      expect((await ledger()).entries, hasLength(saved.length));
+      expect((await ledger()).entries, hasLength(saved.length + 1));
     });
   }
 
@@ -124,27 +134,55 @@ void main() {
     expect(inputs.single.categoryId, isNull);
   });
 
-  test('the fee of a foreign transfer needs a rate', () async {
+  test('the fee of a foreign transfer gets the typed rate', () async {
     final draft = EntryDraft(kind: DraftKind.transfer, walletId: paypal)
       ..toWalletId = cash
       ..amountText = '100'
       ..toAmountText = '5000'
-      ..feeText = '2';
-    await expectLater(
-      () => build(draft),
-      throwsA(
-        isA<DraftIncomplete>().having(
-          (incomplete) => incomplete.problem,
-          'problem',
-          DraftProblem.rate,
-        ),
-      ),
-    );
-    draft.rateText = '50';
+      ..feeText = '2'
+      ..rateText = '50';
     final inputs = await build(draft);
     expect(inputs.first.rate, isNull);
     expect(inputs.last.rate, Rate.parse('50'));
     await actions.entries.add(inputs);
+  });
+
+  test('a rate that was not typed stays with its day only', () async {
+    await actions.rates.save([
+      MarketRate(today, egp, Rate.parse('50')),
+      MarketRate(today.addDays(-1), egp, Rate.parse('49')),
+    ]);
+    final saved = await actions.entries.add(
+      await build(EntryDraft(walletId: paypal)..amountText = '5'),
+    );
+    final draft = EntryDraft.of(saved, await ledger())!;
+    expect(draft.rateText, isEmpty);
+    expect(draft.rateKept(await ledger(), today), Rate.parse('50'));
+    draft.date = today.addDays(-1);
+    expect(draft.rateKept(await ledger(), today), isNull);
+    final changed = await actions.entries.edit(
+      saved.single.id,
+      await build(draft),
+    );
+    expect(changed.single.base, e('245'));
+  });
+
+  test('removing a typed rate brings back the rate of the day', () async {
+    await actions.rates.save([MarketRate(today, egp, Rate.parse('50'))]);
+    final saved = await actions.entries.add(
+      await build(
+        EntryDraft(walletId: paypal)
+          ..amountText = '5'
+          ..rateText = '60',
+      ),
+    );
+    expect(saved.single.base, e('300'));
+    final draft = EntryDraft.of(saved, await ledger())!..rateText = '';
+    final changed = await actions.entries.edit(
+      saved.single.id,
+      await build(draft),
+    );
+    expect(changed.single.base, e('250'));
   });
 
   test('a corrected balance is not opened in the form', () async {

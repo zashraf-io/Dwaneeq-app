@@ -21,6 +21,8 @@ final class Query<T> {
       Query._(() async => read(await rows.get()), () => rows.watch().map(read));
 }
 
+typedef LatestRates = ({CalendarDate date, Map<Currency, Rate> perUsd});
+
 /// Reads the user's data. Deleted rows are never returned.
 final class Reader {
   const Reader(this._database);
@@ -87,6 +89,25 @@ final class Reader {
     ]);
     return Query._of(rows, (rows) => rows.map(entryOf).toList());
   }
+
+  /// The newest saved exchange rates, as units per US dollar. Null if there
+  /// are none.
+  Query<LatestRates?> get latestRates => Query._of(
+    _database.select(_database.exchangeRates)
+      ..orderBy([
+        (row) => OrderingTerm(expression: row.rateOn, mode: OrderingMode.desc),
+      ])
+      ..limit(Currency.all.length),
+    (rows) => rows.isEmpty
+        ? null
+        : (
+            date: rows.first.rateOn,
+            perUsd: {
+              for (final row in rows)
+                if (row.rateOn == rows.first.rateOn) row.currency: row.perUsd,
+            },
+          ),
+  );
 
   Query<List<Schedule>> get schedules => Query._of(
     _live(_database.schedules)
