@@ -189,6 +189,9 @@ class EntryTile extends StatelessWidget {
   }
 }
 
+/// Keeps a message off the buttons at the bottom.
+const aboveButtons = EdgeInsets.fromLTRB(16, 0, 16, 80);
+
 /// Shows "Saved" or "Deleted" with a way back.
 void showUndo(
   ScaffoldMessengerState messenger, {
@@ -202,9 +205,8 @@ void showUndo(
       SnackBar(
         content: Text(message),
         persist: false,
-        // Above the save button, so the next entry can be saved at once.
         behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+        margin: aboveButtons,
         action: SnackBarAction(label: undoLabel, onPressed: undo),
       ),
     );

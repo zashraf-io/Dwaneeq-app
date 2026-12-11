@@ -601,6 +601,109 @@ void main() {
     expect(find.text('Waiting for you'), findsNothing);
   });
 
+  testWidgets('notes are read, checked and saved together', (tester) async {
+    await setUpCash();
+    await actions.categories.add('Coffee', CategoryType.expense);
+    await start(tester, open: 'Add');
+    await tap(tester, 'Notes');
+    await type(tester, 'notes', '''
+12/3
+20 coffee
+100 income gift
+13/3
+10 pens (3)
+30 bread
+5 bread''');
+    await tap(tester, 'Review');
+    expect(find.text('Friday 13 March'), findsOneWidget);
+
+    await tap(tester, 'Save all (5)');
+    expect(await actions.read.entries().get(), isEmpty);
+    expect(find.text('Check the 1 marked lines first'), findsOneWidget);
+    await tap(tester, 'It is right');
+
+    // A category that is chosen once is used for the same words.
+    await tester.tap(find.text('bread · Cash').first);
+    await settle(tester);
+    await tapNewUnder(tester, 'Category');
+    await create(tester, 'Food');
+    await tap(tester, 'Done');
+    expect(find.text('Food'), findsNWidgets(2));
+
+    await tap(tester, 'Save all (5)');
+    final entries = await actions.read.entries().get();
+    expect(
+      [for (final entry in entries) '${entry.occurredOn.day} ${entry.amount}'],
+      [
+        '12 ${e('20')}',
+        '12 ${e('100')}',
+        '13 ${e('10')}',
+        '13 ${e('30')}',
+        '13 ${e('5')}',
+      ],
+    );
+    expect(entries.first.rawText, '20 coffee');
+    expect(entries.first.categoryId, isNotNull);
+    expect(entries[1].kind, EntryKind.income);
+    expect(await actions.drafts.read('notes'), isEmpty);
+
+    await tap(tester, 'Undo');
+    expect(await actions.read.entries().get(), isEmpty);
+  });
+
+  testWidgets('what is typed is kept, and old notes change no wallet', (
+    tester,
+  ) async {
+    await setUpCash();
+    await start(tester, open: 'Add');
+    await tap(tester, 'Notes');
+    await type(tester, 'notes', '12/3\n20 coffee');
+    await tester.pumpWidget(const SizedBox());
+    await start(tester, open: 'Add');
+    await tap(tester, 'Notes');
+    expect(find.text('12/3\n20 coffee'), findsOneWidget);
+
+    await tap(tester, 'Old notes');
+    await tap(tester, 'Review');
+    await tap(tester, 'Save all (1)');
+    final entry = (await actions.read.entries().get()).single;
+    expect(entry.walletId, isNull);
+    expect(entry.isReportOnly, isTrue);
+    final wallets = await actions.read.wallets.get();
+    expect(walletBalances(wallets, [entry]).values.single, e('1000'));
+  });
+
+  testWidgets('a wrong letter is corrected only if the user agrees', (
+    tester,
+  ) async {
+    await setUpCash();
+    await actions.categories.add('Transport', CategoryType.expense);
+    await start(tester, open: 'Add');
+    await tap(tester, 'Notes');
+    await type(tester, 'notes', '76 transprot');
+    await tap(tester, 'Review');
+    expect(find.text('Transport'), findsNothing);
+    await tap(tester, 'Did you mean “Transport”?');
+    expect(find.text('Transport'), findsOneWidget);
+  });
+
+  testWidgets('after midnight the day is asked once', (tester) async {
+    now = DateTime(2026, 3, 16, 1);
+    await setUpCash();
+    await start(tester, open: 'Add');
+    await tester.tap(find.text('Yesterday').first);
+    await settle(tester);
+    expect(find.textContaining('after midnight'), findsNothing);
+    for (final amount in ['20', '30']) {
+      await type(tester, 'amount', amount);
+      await tap(tester, 'Save');
+    }
+    final entries = await actions.read.entries().get();
+    expect(entries.map((entry) => '${entry.occurredOn}').toSet(), {
+      '2026-03-15',
+    });
+  });
+
   testWidgets('Arabic runs from right to left and searches all spellings', (
     tester,
   ) async {

@@ -399,6 +399,94 @@
   "problemEvery": "Enter a whole number",
   "problemSchedule": "These details do not fit together",
   "problemScheduleStart": "Choose a first date after the dates you already confirmed or skipped",
+  "withForm": "Form",
+  "asNotes": "Notes",
+  "notesHint": "12/3\n20 coffee\n76 transport",
+  "notesHelp": "One item on each line, as in your notes. A date is for the lines below it. Nothing is saved before you review it.",
+  "oldNotes": "Old notes",
+  "oldNotesHelp": "They count in reports and do not change your wallets",
+  "review": "Review",
+  "notesEmpty": "There is nothing to save here",
+  "toCheck": "To check: {count}",
+  "@toCheck": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "allOf": "All: {count}",
+  "@allOf": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "saveAll": "Save all ({count})",
+  "@saveAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "savedCount": "Saved: {count}",
+  "@savedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checkFirst": "Check the {count} marked lines first",
+  "@checkFirst": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "isRight": "It is right",
+  "done": "Done",
+  "leaveOut": "Leave it out",
+  "noAmount": "No amount",
+  "didYouMean": "Did you mean “{word}”?",
+  "@didYouMean": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnedWhy": "{category}: you chose this {count} times for these words",
+  "@learnedWhy": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "doubtNoAmount": "The amount is not clear",
+  "doubtNumbers": "There is another number or unit in the line",
+  "doubtCurrency": "The currency is not known",
+  "doubtWallet": "Choose a wallet",
+  "doubtMoves": "Is this a debt, a refund or a transfer?",
+  "doubtIncome": "Is this income?",
+  "doubtUnusual": "Usually it is about {amount}",
+  "@doubtUnusual": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "doubtDate": "Check the date",
+  "doubtIncomplete": "Something is missing",
+  "nightTitle": "It is after midnight. Which day are you logging?",
   "foreignMoney": "Foreign money",
   "foreignHelp": "Not counted above. Its value at the latest rate:",
   "lastsTitle": "How long will it last?",

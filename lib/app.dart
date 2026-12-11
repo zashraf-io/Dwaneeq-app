@@ -56,7 +56,7 @@ class _Material extends StatelessWidget {
   const _Material({
     required this.home,
     this.language,
-    this.appearance = (mode: ThemeMode.dark, colours: ColourTheme.black),
+    this.appearance = AppearanceSettings.first,
   });
 
   final Widget home;

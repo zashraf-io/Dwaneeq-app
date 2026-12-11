@@ -92,6 +92,27 @@ final class EntryDraft {
       ..date = item.payOn < today ? item.payOn : null;
   }
 
+  /// What was read from one line of the user's notes.
+  static EntryDraft ofNote(
+    NoteLine line, {
+    required bool isReportOnly,
+    CalendarDate? dayWithoutDate,
+  }) =>
+      EntryDraft(
+          kind: line.kind == EntryKind.income
+              ? DraftKind.income
+              : DraftKind.expense,
+          walletId: line.walletId,
+        )
+        ..isReportOnly = isReportOnly
+        ..currency = line.currency
+        ..amountText = line.amount == null ? '' : textOf(line.amount!)
+        ..categoryId = line.categoryId
+        ..personId = line.personId
+        ..note = line.note
+        ..date = line.date ?? dayWithoutDate
+        ..rawText = line.text;
+
   static EntryDraft? _ofMain(Entry entry, Ledger data) {
     final kind = switch (entry.kind) {
       EntryKind.expense => DraftKind.expense,

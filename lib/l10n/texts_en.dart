@@ -748,6 +748,111 @@ class TextsEn extends Texts {
       'Choose a first date after the dates you already confirmed or skipped';
 
   @override
+  String get withForm => 'Form';
+
+  @override
+  String get asNotes => 'Notes';
+
+  @override
+  String get notesHint => '12/3\n20 coffee\n76 transport';
+
+  @override
+  String get notesHelp =>
+      'One item on each line, as in your notes. A date is for the lines below it. Nothing is saved before you review it.';
+
+  @override
+  String get oldNotes => 'Old notes';
+
+  @override
+  String get oldNotesHelp =>
+      'They count in reports and do not change your wallets';
+
+  @override
+  String get review => 'Review';
+
+  @override
+  String get notesEmpty => 'There is nothing to save here';
+
+  @override
+  String toCheck(String count) {
+    return 'To check: $count';
+  }
+
+  @override
+  String allOf(String count) {
+    return 'All: $count';
+  }
+
+  @override
+  String saveAll(String count) {
+    return 'Save all ($count)';
+  }
+
+  @override
+  String savedCount(String count) {
+    return 'Saved: $count';
+  }
+
+  @override
+  String checkFirst(String count) {
+    return 'Check the $count marked lines first';
+  }
+
+  @override
+  String get isRight => 'It is right';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get leaveOut => 'Leave it out';
+
+  @override
+  String get noAmount => 'No amount';
+
+  @override
+  String didYouMean(String word) {
+    return 'Did you mean “$word”?';
+  }
+
+  @override
+  String learnedWhy(String category, String count) {
+    return '$category: you chose this $count times for these words';
+  }
+
+  @override
+  String get doubtNoAmount => 'The amount is not clear';
+
+  @override
+  String get doubtNumbers => 'There is another number or unit in the line';
+
+  @override
+  String get doubtCurrency => 'The currency is not known';
+
+  @override
+  String get doubtWallet => 'Choose a wallet';
+
+  @override
+  String get doubtMoves => 'Is this a debt, a refund or a transfer?';
+
+  @override
+  String get doubtIncome => 'Is this income?';
+
+  @override
+  String doubtUnusual(String amount) {
+    return 'Usually it is about $amount';
+  }
+
+  @override
+  String get doubtDate => 'Check the date';
+
+  @override
+  String get doubtIncomplete => 'Something is missing';
+
+  @override
+  String get nightTitle => 'It is after midnight. Which day are you logging?';
+
+  @override
   String get foreignMoney => 'Foreign money';
 
   @override

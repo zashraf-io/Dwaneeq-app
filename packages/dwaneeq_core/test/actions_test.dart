@@ -305,6 +305,33 @@ void main() {
     );
     final refusesTooMuch = refusesEntry(EntryProblem.forgivesTooMuch);
 
+    test('only history can be without a wallet', () async {
+      final input = EntryInput(
+        kind: EntryKind.expense,
+        occurredOn: day('2026-01-05'),
+        amount: e('20'),
+      );
+      await expectLater(
+        actions.entries.add([input]),
+        throwsA(isA<EntriesRefused>()),
+      );
+      final saved = await actions.entries.addAll([
+        [input],
+      ], isHistory: true);
+
+      expect(saved.single.single.source, EntrySource.import);
+      expect(saved.single.single.isReportOnly, isTrue);
+    });
+
+    test('a draft is kept on the device until it is emptied', () async {
+      expect(await actions.drafts.read('notes'), '');
+      await actions.drafts.write('notes', '20 coffee');
+      await actions.drafts.write('notes', '20 coffee\n5 bread');
+      expect(await actions.drafts.read('notes'), '20 coffee\n5 bread');
+      await actions.drafts.write('notes', '');
+      expect(await actions.drafts.read('notes'), '');
+    });
+
     test('only what is owed can be forgiven', () async {
       final omar = await actions.people.add('Omar');
       Future<void> add(EntryKind kind, String amount) =>

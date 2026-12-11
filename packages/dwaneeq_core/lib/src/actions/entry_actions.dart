@@ -61,11 +61,36 @@ final class EntryActions {
   LocalDatabase get _db => _context.database;
 
   /// Saves [inputs] as one new entry, or as one group if there are several.
-  Future<List<Entry>> add(List<EntryInput> inputs) => _context.change((change) {
-    if (inputs.any((input) => input.id != null)) {
-      throw ArgumentError('A new entry has no id yet');
+  Future<List<Entry>> add(List<EntryInput> inputs) async =>
+      (await addAll([inputs])).single;
+
+  /// Saves several entries or groups in their order. If one of them is wrong,
+  /// nothing is saved.
+  ///
+  /// Only old history, [isHistory], can be without a wallet. It counts in
+  /// reports and in no balance.
+  Future<List<List<Entry>>> addAll(
+    List<List<EntryInput>> groups, {
+    bool isHistory = false,
+  }) => _context.change((change) async {
+    final saved = <List<Entry>>[];
+    var order = 0;
+    for (final inputs in groups) {
+      if (inputs.any((input) => input.id != null)) {
+        throw ArgumentError('A new entry has no id yet');
+      }
+      saved.add(
+        await _save(
+          change,
+          inputs,
+          groupId: inputs.length > 1 ? newId() : null,
+          source: isHistory ? EntrySource.import : EntrySource.app,
+          order: order,
+        ),
+      );
+      order += inputs.length;
     }
-    return _save(change, inputs, groupId: inputs.length > 1 ? newId() : null);
+    return saved;
   });
 
   /// Replaces the entry [id], and its whole group if it has one, with
@@ -206,6 +231,8 @@ final class EntryActions {
     Map<String, Entry> existing = const {},
     String? groupId,
     String? scheduleEventId,
+    EntrySource source = EntrySource.app,
+    int order = 0,
   }) async {
     final base = await _context.baseCurrency();
     final wallets = {
@@ -240,9 +267,10 @@ final class EntryActions {
                 : derivedId(scheduleEventId, 'entry')),
         kind: input.kind,
         occurredOn: input.occurredOn,
-        // Keeps the order of the rows in one group.
+        // Keeps the order of what is saved together.
         createdAt:
-            old?.createdAt ?? change.at.add(Duration(microseconds: index)),
+            old?.createdAt ??
+            change.at.add(Duration(microseconds: order + index)),
         amount: input.amount,
         walletId: input.walletId,
         toWalletId: input.toWalletId,
@@ -257,7 +285,7 @@ final class EntryActions {
         groupId: groupId,
         refundOfId: input.refundOfId,
         scheduleEventId: old?.scheduleEventId ?? scheduleEventId,
-        source: old?.source ?? EntrySource.app,
+        source: old?.source ?? source,
       );
       entries.add(entry);
       problems.add([

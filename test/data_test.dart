@@ -53,10 +53,15 @@ void main() {
     expect(start().read(appearanceProvider).colours, ColourTheme.black);
     start()
         .read(appearanceProvider.notifier)
-        .choose(mode: ThemeMode.light, colours: ColourTheme.red);
+        .choose(
+          mode: ThemeMode.light,
+          colours: ColourTheme.red,
+          writesNotes: true,
+        );
     expect(start().read(appearanceProvider), (
       mode: ThemeMode.light,
       colours: ColourTheme.red,
+      writesNotes: true,
     ));
     file.writeAsStringSync('{"mode":');
     expect(start().read(appearanceProvider).mode, ThemeMode.dark);

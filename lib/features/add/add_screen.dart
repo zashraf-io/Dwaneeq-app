@@ -2,13 +2,17 @@ import 'package:dwaneeq_core/dwaneeq_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/appearance.dart';
 import '../../data/ledger.dart';
+import '../../ui/fields.dart';
 import '../../ui/format.dart';
 import '../../ui/panels.dart';
 import '../entry/entry_draft.dart';
 import '../entry/entry_editor.dart';
 import '../entry/entry_tile.dart';
 import '../schedule/due_panel.dart';
+import 'night_question.dart';
+import 'notes_form.dart';
 
 class AddScreen extends ConsumerStatefulWidget {
   const AddScreen({super.key});
@@ -26,7 +30,9 @@ class _AddScreenState extends ConsumerState<AddScreen> {
     FocusScope.of(context).unfocus();
     setState(() {
       // Yesterday's purchases are usually logged one after the other.
-      _draft = _newDraft()..date = _draft?.date;
+      final day = _draft?.date;
+      _draft = _newDraft();
+      if (day != null) _draft!.date = day;
     });
     showUndo(
       ScaffoldMessenger.of(context),
@@ -43,7 +49,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         .where((wallet) => wallet.isDefault)
         .firstOrNull
         ?.id,
-  );
+  )..date = nightDay(ref);
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +64,44 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           .toList()
           .reversed,
     );
+    final writesNotes = ref.watch(
+      appearanceProvider.select((appearance) => appearance.writesNotes),
+    );
+    final above = [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Center(
+          child: Choices<bool>(
+            items: const [false, true],
+            labelOf: (notes) => notes ? texts.asNotes : texts.withForm,
+            selected: writesNotes,
+            onSelected: (notes) => ref
+                .read(appearanceProvider.notifier)
+                .choose(writesNotes: notes),
+          ),
+        ),
+      ),
+      NightQuestion(
+        onAnswer: (day) => setState(() {
+          if (day != today) draft.date ??= day;
+        }),
+      ),
+      DuePanel(ledger: ledger, most: 2),
+    ];
+    final below = [
+      Panel(
+        title: todays.isEmpty ? texts.nothingToday : texts.todaysEntries,
+        children: [
+          if (todays.isNotEmpty) EntryRows(groups: todays, ledger: ledger),
+        ],
+      ),
+    ];
+    if (writesNotes) {
+      return PageBody(
+        title: texts.addTitle,
+        children: [...above, const NotesForm(), ...below],
+      );
+    }
     return EntryEditor(
       // A new draft starts with empty fields.
       key: ObjectKey(draft),
@@ -65,15 +109,8 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       onSaved: _onSaved,
       title: texts.addTitle,
       onClear: () => setState(() => _draft = _newDraft()),
-      above: [DuePanel(ledger: ledger, most: 2)],
-      below: [
-        Panel(
-          title: todays.isEmpty ? texts.nothingToday : texts.todaysEntries,
-          children: [
-            if (todays.isNotEmpty) EntryRows(groups: todays, ledger: ledger),
-          ],
-        ),
-      ],
+      above: above,
+      below: below,
     );
   }
 }

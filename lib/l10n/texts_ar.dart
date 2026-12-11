@@ -741,6 +741,110 @@ class TextsAr extends Texts {
       'اختر أول موعد بعد المواعيد التي أكدتها أو تخطيتها';
 
   @override
+  String get withForm => 'بالأزرار';
+
+  @override
+  String get asNotes => 'كتابة';
+
+  @override
+  String get notesHint => 'نفقات 12/3\n20ج قهوة\n76ج مواصلات\n100ج دخل مصروف';
+
+  @override
+  String get notesHelp =>
+      'كل عملية في سطر كما تكتب في ملاحظاتك. التاريخ للسطور التي تحته. لا يُحفظ شيء قبل مراجعتك.';
+
+  @override
+  String get oldNotes => 'ملاحظات قديمة';
+
+  @override
+  String get oldNotesHelp => 'تُحسب في التقارير ولا تغيّر أرصدة المحافظ';
+
+  @override
+  String get review => 'مراجعة';
+
+  @override
+  String get notesEmpty => 'لا يوجد شيء للحفظ';
+
+  @override
+  String toCheck(String count) {
+    return 'تحتاج مراجعة: $count';
+  }
+
+  @override
+  String allOf(String count) {
+    return 'الكل: $count';
+  }
+
+  @override
+  String saveAll(String count) {
+    return 'حفظ الكل ($count)';
+  }
+
+  @override
+  String savedCount(String count) {
+    return 'تم حفظ $count';
+  }
+
+  @override
+  String checkFirst(String count) {
+    return 'راجع السطور المحددة أولًا ($count)';
+  }
+
+  @override
+  String get isRight => 'صحيح';
+
+  @override
+  String get done => 'تم';
+
+  @override
+  String get leaveOut => 'استبعاد';
+
+  @override
+  String get noAmount => 'بدون مبلغ';
+
+  @override
+  String didYouMean(String word) {
+    return 'هل تقصد “$word”؟';
+  }
+
+  @override
+  String learnedWhy(String category, String count) {
+    return '$category: اخترته $count مرات لنفس الكلام';
+  }
+
+  @override
+  String get doubtNoAmount => 'المبلغ غير واضح';
+
+  @override
+  String get doubtNumbers => 'يوجد رقم آخر أو وحدة قياس في السطر';
+
+  @override
+  String get doubtCurrency => 'العملة غير معروفة';
+
+  @override
+  String get doubtWallet => 'اختر المحفظة';
+
+  @override
+  String get doubtMoves => 'هل هذا سلف أو استرداد أو تحويل؟';
+
+  @override
+  String get doubtIncome => 'هل هذا دخل؟';
+
+  @override
+  String doubtUnusual(String amount) {
+    return 'المعتاد حوالي $amount';
+  }
+
+  @override
+  String get doubtDate => 'تأكد من التاريخ';
+
+  @override
+  String get doubtIncomplete => 'توجد بيانات ناقصة';
+
+  @override
+  String get nightTitle => 'الساعة بعد منتصف الليل. تسجّل لأي يوم؟';
+
+  @override
   String get foreignMoney => 'عملات أجنبية';
 
   @override

@@ -1453,6 +1453,180 @@ abstract class Texts {
   /// **'Choose a first date after the dates you already confirmed or skipped'**
   String get problemScheduleStart;
 
+  /// No description provided for @withForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get withForm;
+
+  /// No description provided for @asNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get asNotes;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'12/3\n20 coffee\n76 transport'**
+  String get notesHint;
+
+  /// No description provided for @notesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One item on each line, as in your notes. A date is for the lines below it. Nothing is saved before you review it.'**
+  String get notesHelp;
+
+  /// No description provided for @oldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Old notes'**
+  String get oldNotes;
+
+  /// No description provided for @oldNotesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They count in reports and do not change your wallets'**
+  String get oldNotesHelp;
+
+  /// No description provided for @review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get review;
+
+  /// No description provided for @notesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to save here'**
+  String get notesEmpty;
+
+  /// No description provided for @toCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'To check: {count}'**
+  String toCheck(String count);
+
+  /// No description provided for @allOf.
+  ///
+  /// In en, this message translates to:
+  /// **'All: {count}'**
+  String allOf(String count);
+
+  /// No description provided for @saveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all ({count})'**
+  String saveAll(String count);
+
+  /// No description provided for @savedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {count}'**
+  String savedCount(String count);
+
+  /// No description provided for @checkFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the {count} marked lines first'**
+  String checkFirst(String count);
+
+  /// No description provided for @isRight.
+  ///
+  /// In en, this message translates to:
+  /// **'It is right'**
+  String get isRight;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @leaveOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it out'**
+  String get leaveOut;
+
+  /// No description provided for @noAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'No amount'**
+  String get noAmount;
+
+  /// No description provided for @didYouMean.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean “{word}”?'**
+  String didYouMean(String word);
+
+  /// No description provided for @learnedWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: you chose this {count} times for these words'**
+  String learnedWhy(String category, String count);
+
+  /// No description provided for @doubtNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is not clear'**
+  String get doubtNoAmount;
+
+  /// No description provided for @doubtNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'There is another number or unit in the line'**
+  String get doubtNumbers;
+
+  /// No description provided for @doubtCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'The currency is not known'**
+  String get doubtCurrency;
+
+  /// No description provided for @doubtWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a wallet'**
+  String get doubtWallet;
+
+  /// No description provided for @doubtMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a debt, a refund or a transfer?'**
+  String get doubtMoves;
+
+  /// No description provided for @doubtIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this income?'**
+  String get doubtIncome;
+
+  /// No description provided for @doubtUnusual.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually it is about {amount}'**
+  String doubtUnusual(String amount);
+
+  /// No description provided for @doubtDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the date'**
+  String get doubtDate;
+
+  /// No description provided for @doubtIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is missing'**
+  String get doubtIncomplete;
+
+  /// No description provided for @nightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It is after midnight. Which day are you logging?'**
+  String get nightTitle;
+
   /// No description provided for @foreignMoney.
   ///
   /// In en, this message translates to:
