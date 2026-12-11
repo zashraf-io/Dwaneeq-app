@@ -1,6 +1,6 @@
 # Dwaneeq V2 specification
 
-Status: third draft, 11 December 2026. Phase 1 (core) is done. Phase 2 (the phone app) is next; the app has no screens yet.
+Status: third draft, 11 December 2026. Phase 1 (core) is done. Phase 2 (the phone app) is in progress: first setup, the entry form, home and history work.
 
 This file is public with the repo. It must never contain real balances, names or entries. All examples are invented.
 

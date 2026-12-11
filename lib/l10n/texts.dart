@@ -1,0 +1,834 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'texts_ar.dart';
+import 'texts_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of Texts
+/// returned by `Texts.of(context)`.
+///
+/// Applications need to include `Texts.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/texts.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: Texts.localizationsDelegates,
+///   supportedLocales: Texts.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the Texts.supportedLocales
+/// property.
+abstract class Texts {
+  Texts(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static Texts of(BuildContext context) {
+    return Localizations.of<Texts>(context, Texts)!;
+  }
+
+  static const LocalizationsDelegate<Texts> delegate = _TextsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dwaneeq'**
+  String get appName;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get deleted;
+
+  /// No description provided for @newItem.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newItem;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @otherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Other day'**
+  String get otherDay;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @subcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory'**
+  String get subcategory;
+
+  /// No description provided for @wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get wallet;
+
+  /// No description provided for @person.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get person;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expense;
+
+  /// No description provided for @income.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get income;
+
+  /// No description provided for @transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transfer;
+
+  /// No description provided for @debt.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get debt;
+
+  /// No description provided for @refund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get refund;
+
+  /// No description provided for @refundHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Money back for something you bought. It lowers your spending.'**
+  String get refundHelp;
+
+  /// No description provided for @fromWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fromWallet;
+
+  /// No description provided for @toWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get toWallet;
+
+  /// No description provided for @arrivedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount that arrived'**
+  String get arrivedAmount;
+
+  /// No description provided for @fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee (optional)'**
+  String get fee;
+
+  /// No description provided for @feeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get feeNote;
+
+  /// No description provided for @rate.
+  ///
+  /// In en, this message translates to:
+  /// **'1 {from} in {to}'**
+  String rate(String from, String to);
+
+  /// No description provided for @given.
+  ///
+  /// In en, this message translates to:
+  /// **'I gave'**
+  String get given;
+
+  /// No description provided for @received.
+  ///
+  /// In en, this message translates to:
+  /// **'I received'**
+  String get received;
+
+  /// No description provided for @forgivenByMe.
+  ///
+  /// In en, this message translates to:
+  /// **'I forgave'**
+  String get forgivenByMe;
+
+  /// No description provided for @forgivenToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'They forgave me'**
+  String get forgivenToMe;
+
+  /// No description provided for @givenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You lent, or paid back what you owed.'**
+  String get givenHelp;
+
+  /// No description provided for @receivedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You borrowed, or were paid back.'**
+  String get receivedHelp;
+
+  /// No description provided for @forgivenByMeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They will not pay it back. It counts as spending.'**
+  String get forgivenByMeHelp;
+
+  /// No description provided for @forgivenToMeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not pay it back. It counts as income.'**
+  String get forgivenToMeHelp;
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// No description provided for @willItReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Will it come back?'**
+  String get willItReturn;
+
+  /// No description provided for @returnsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No, it is for them'**
+  String get returnsNone;
+
+  /// No description provided for @returnsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, all of it'**
+  String get returnsAll;
+
+  /// No description provided for @returnsPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, their part'**
+  String get returnsPart;
+
+  /// No description provided for @myPart.
+  ///
+  /// In en, this message translates to:
+  /// **'My part'**
+  String get myPart;
+
+  /// No description provided for @addPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'For someone'**
+  String get addPerson;
+
+  /// No description provided for @newCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get newCategory;
+
+  /// No description provided for @newSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New subcategory'**
+  String get newSubcategory;
+
+  /// No description provided for @newPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'New person'**
+  String get newPerson;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @alreadyThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Already there:'**
+  String get alreadyThere;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @duplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already logged'**
+  String get duplicateTitle;
+
+  /// No description provided for @duplicateText.
+  ///
+  /// In en, this message translates to:
+  /// **'The same amount is already saved for this day. Add it again?'**
+  String get duplicateText;
+
+  /// No description provided for @addAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Add again'**
+  String get addAgain;
+
+  /// No description provided for @todaysEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged today'**
+  String get todaysEntries;
+
+  /// No description provided for @nothingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged today yet'**
+  String get nothingToday;
+
+  /// No description provided for @nothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Your entries will appear here by day.'**
+  String get nothingYet;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes, categories, people'**
+  String get search;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get noResults;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @cannotEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'This group can only be deleted here.'**
+  String get cannotEdit;
+
+  /// No description provided for @unsorted.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get unsorted;
+
+  /// No description provided for @unrecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecorded'**
+  String get unrecorded;
+
+  /// No description provided for @correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance correction'**
+  String get correction;
+
+  /// No description provided for @onlyInReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Old history, not in any wallet'**
+  String get onlyInReports;
+
+  /// No description provided for @ofWhichMine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of it is mine'**
+  String ofWhichMine(String amount);
+
+  /// No description provided for @withFee.
+  ///
+  /// In en, this message translates to:
+  /// **'fee {amount}'**
+  String withFee(String amount);
+
+  /// No description provided for @inWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'In your wallets'**
+  String get inWallets;
+
+  /// No description provided for @notYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yours'**
+  String get notYours;
+
+  /// No description provided for @reallyYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Really yours'**
+  String get reallyYours;
+
+  /// No description provided for @wallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets'**
+  String get wallets;
+
+  /// No description provided for @addWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add wallet'**
+  String get addWallet;
+
+  /// No description provided for @defaultWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultWallet;
+
+  /// No description provided for @makeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Make default'**
+  String get makeDefault;
+
+  /// No description provided for @correctBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct balance'**
+  String get correctBalance;
+
+  /// No description provided for @realBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'What is really in it now'**
+  String get realBalance;
+
+  /// No description provided for @willRecordDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be saved as unrecorded spending.'**
+  String willRecordDown(String amount);
+
+  /// No description provided for @willRecordUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be added as a correction. It is not income.'**
+  String willRecordUp(String amount);
+
+  /// No description provided for @debts.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get debts;
+
+  /// No description provided for @owesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'owes you'**
+  String get owesYou;
+
+  /// No description provided for @youOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'you owe'**
+  String get youOwe;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonth;
+
+  /// No description provided for @spending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get spending;
+
+  /// No description provided for @walletName.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet name'**
+  String get walletName;
+
+  /// No description provided for @walletType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get walletType;
+
+  /// No description provided for @typeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get typeCash;
+
+  /// No description provided for @typeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get typeCard;
+
+  /// No description provided for @typeBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get typeBank;
+
+  /// No description provided for @typeOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get typeOnline;
+
+  /// No description provided for @openingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'What is in it now'**
+  String get openingBalance;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is your money?'**
+  String get welcome;
+
+  /// No description provided for @welcomeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add each place that holds your money, with what is in it now. You can add more later.'**
+  String get welcomeText;
+
+  /// No description provided for @mainCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Main currency'**
+  String get mainCurrency;
+
+  /// No description provided for @mainCurrencyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports use it. It cannot be changed after the first entry.'**
+  String get mainCurrencyHelp;
+
+  /// No description provided for @cashName.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get cashName;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @problemAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero'**
+  String get problemAmount;
+
+  /// No description provided for @problemNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get problemNumber;
+
+  /// No description provided for @problemArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount that arrived'**
+  String get problemArrived;
+
+  /// No description provided for @problemRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the exchange rate'**
+  String get problemRate;
+
+  /// No description provided for @problemPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get problemPerson;
+
+  /// No description provided for @problemWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a wallet'**
+  String get problemWallet;
+
+  /// No description provided for @problemToWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where it went'**
+  String get problemToWallet;
+
+  /// No description provided for @problemPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part must be less than the total'**
+  String get problemPart;
+
+  /// No description provided for @problemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get problemName;
+
+  /// No description provided for @problemNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is already used'**
+  String get problemNameTaken;
+
+  /// No description provided for @problemFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'The date is in the future'**
+  String get problemFuture;
+
+  /// No description provided for @problemOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Check the values and try again.'**
+  String get problemOther;
+
+  /// No description provided for @openFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data could not be opened'**
+  String get openFailed;
+
+  /// No description provided for @openFailedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted. Do not uninstall the app, because that would remove your data.'**
+  String get openFailedText;
+
+  /// No description provided for @openTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was saved by a newer version. Update the app.'**
+  String get openTooNew;
+}
+
+class _TextsDelegate extends LocalizationsDelegate<Texts> {
+  const _TextsDelegate();
+
+  @override
+  Future<Texts> load(Locale locale) {
+    return SynchronousFuture<Texts>(lookupTexts(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_TextsDelegate old) => false;
+}
+
+Texts lookupTexts(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return TextsAr();
+    case 'en':
+      return TextsEn();
+  }
+
+  throw FlutterError(
+    'Texts.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

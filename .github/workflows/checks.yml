@@ -37,8 +37,8 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib packages test
       - run: flutter analyze
-      - run: flutter test
       - name: Install SQLite for the database tests
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: flutter test
       - run: dart test
         working-directory: packages/dwaneeq_core

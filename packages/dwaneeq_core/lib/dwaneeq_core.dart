@@ -24,3 +24,4 @@ export 'src/domain/money.dart' hide proportion;
 export 'src/domain/reports.dart';
 export 'src/domain/schedules.dart';
 export 'src/domain/validation.dart';
+export 'src/parsing/text.dart';

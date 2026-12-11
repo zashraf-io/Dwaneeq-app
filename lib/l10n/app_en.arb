@@ -1,0 +1,158 @@
+{
+  "@@locale": "en",
+  "appName": "Dwaneeq",
+  "add": "Add",
+  "home": "Home",
+  "history": "History",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "undo": "Undo",
+  "saved": "Saved",
+  "deleted": "Deleted",
+  "newItem": "New",
+  "none": "None",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "otherDay": "Other day",
+  "amount": "Amount",
+  "note": "Note",
+  "category": "Category",
+  "subcategory": "Subcategory",
+  "wallet": "Wallet",
+  "person": "Person",
+  "date": "Date",
+  "expense": "Expense",
+  "income": "Income",
+  "transfer": "Transfer",
+  "debt": "Debt",
+  "refund": "Refund",
+  "refundHelp": "Money back for something you bought. It lowers your spending.",
+  "fromWallet": "From",
+  "toWallet": "To",
+  "arrivedAmount": "Amount that arrived",
+  "fee": "Fee (optional)",
+  "feeNote": "Fee",
+  "rate": "1 {from} in {to}",
+  "@rate": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "given": "I gave",
+  "received": "I received",
+  "forgivenByMe": "I forgave",
+  "forgivenToMe": "They forgave me",
+  "givenHelp": "You lent, or paid back what you owed.",
+  "receivedHelp": "You borrowed, or were paid back.",
+  "forgivenByMeHelp": "They will not pay it back. It counts as spending.",
+  "forgivenToMeHelp": "You will not pay it back. It counts as income.",
+  "currency": "Currency",
+  "willItReturn": "Will it come back?",
+  "returnsNone": "No, it is for them",
+  "returnsAll": "Yes, all of it",
+  "returnsPart": "Yes, their part",
+  "myPart": "My part",
+  "addPerson": "For someone",
+  "newCategory": "New category",
+  "newSubcategory": "New subcategory",
+  "newPerson": "New person",
+  "name": "Name",
+  "alreadyThere": "Already there:",
+  "create": "Create",
+  "duplicateTitle": "Already logged",
+  "duplicateText": "The same amount is already saved for this day. Add it again?",
+  "addAgain": "Add again",
+  "todaysEntries": "Logged today",
+  "nothingToday": "Nothing logged today yet",
+  "nothingYet": "Nothing here yet. Your entries will appear here by day.",
+  "search": "Search notes, categories, people",
+  "noResults": "Nothing matches",
+  "edit": "Edit",
+  "cannotEdit": "This group can only be deleted here.",
+  "unsorted": "No category",
+  "unrecorded": "Unrecorded",
+  "correction": "Balance correction",
+  "onlyInReports": "Old history, not in any wallet",
+  "ofWhichMine": "{amount} of it is mine",
+  "@ofWhichMine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "withFee": "fee {amount}",
+  "@withFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "inWallets": "In your wallets",
+  "notYours": "Not yours",
+  "reallyYours": "Really yours",
+  "wallets": "Wallets",
+  "addWallet": "Add wallet",
+  "defaultWallet": "Default",
+  "makeDefault": "Make default",
+  "correctBalance": "Correct balance",
+  "realBalance": "What is really in it now",
+  "willRecordDown": "{amount} will be saved as unrecorded spending.",
+  "@willRecordDown": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "willRecordUp": "{amount} will be added as a correction. It is not income.",
+  "@willRecordUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debts": "People",
+  "owesYou": "owes you",
+  "youOwe": "you owe",
+  "thisMonth": "This month",
+  "spending": "Spending",
+  "walletName": "Wallet name",
+  "walletType": "Type",
+  "typeCash": "Cash",
+  "typeCard": "Card",
+  "typeBank": "Bank",
+  "typeOnline": "Online",
+  "openingBalance": "What is in it now",
+  "welcome": "Where is your money?",
+  "welcomeText": "Add each place that holds your money, with what is in it now. You can add more later.",
+  "mainCurrency": "Main currency",
+  "mainCurrencyHelp": "Reports use it. It cannot be changed after the first entry.",
+  "cashName": "Cash",
+  "start": "Start",
+  "language": "Language",
+  "remove": "Remove",
+  "problemAmount": "Enter an amount above zero",
+  "problemNumber": "Enter a number",
+  "problemArrived": "Enter the amount that arrived",
+  "problemRate": "Enter the exchange rate",
+  "problemPerson": "Choose a person",
+  "problemWallet": "Choose a wallet",
+  "problemToWallet": "Choose where it went",
+  "problemPart": "Your part must be less than the total",
+  "problemName": "Enter a name",
+  "problemNameTaken": "This name is already used",
+  "problemFuture": "The date is in the future",
+  "problemOther": "Not saved. Check the values and try again.",
+  "openFailed": "Your data could not be opened",
+  "openFailedText": "Nothing was deleted. Do not uninstall the app, because that would remove your data.",
+  "openTooNew": "Your data was saved by a newer version. Update the app."
+}
