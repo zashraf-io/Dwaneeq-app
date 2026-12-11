@@ -40,5 +40,9 @@ jobs:
       - name: Install SQLite for the database tests
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
       - run: flutter test
+      - name: Test the server's SQL and access rules
+        run: npm ci --ignore-scripts && npm test
+        working-directory: supabase/tests
+      # The sync tests use that server too.
       - run: dart test
         working-directory: packages/dwaneeq_core

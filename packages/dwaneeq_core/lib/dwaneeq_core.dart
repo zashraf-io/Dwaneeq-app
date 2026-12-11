@@ -28,3 +28,5 @@ export 'src/domain/validation.dart';
 export 'src/parsing/note_reader.dart';
 export 'src/parsing/text.dart';
 export 'src/parsing/word_memory.dart' show wordsOf;
+export 'src/sync/server.dart';
+export 'src/sync/sync.dart';

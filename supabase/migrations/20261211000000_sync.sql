@@ -447,6 +447,8 @@ end $$;
 -- every row that was sent, as it is now.
 create function public.push_changes(changes jsonb, sync_version int) returns jsonb
 language plpgsql security definer set search_path = ''
+-- An import is one large change.
+set statement_timeout = '60s'
 as $$
 declare
   me uuid := private.enter(sync_version);
