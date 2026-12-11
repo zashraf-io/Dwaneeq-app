@@ -55,7 +55,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -eu
-          test -n "$KEY_FILE"
+          test -n "$KEY_FILE" || { echo "::error::The secret ANDROID_KEY_BASE64 is missing"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::The secret ANDROID_KEY_PASSWORD is missing"; exit 1; }
           echo "$KEY_FILE" | base64 -d > "$RUNNER_TEMP/release.jks"
           {
             echo "storeFile=$RUNNER_TEMP/release.jks"
