@@ -57,7 +57,16 @@ jobs:
           set -eu
           test -n "$KEY_FILE" || { echo "::error::The secret ANDROID_KEY_BASE64 is missing"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "::error::The secret ANDROID_KEY_PASSWORD is missing"; exit 1; }
-          echo "$KEY_FILE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          # Ignores line breaks and spaces that come with pasting.
+          echo "$KEY_FILE" | base64 -d -i > "$RUNNER_TEMP/release.jks" ||
+            { echo "::error::ANDROID_KEY_BASE64 is not a base64 text"; exit 1; }
+          keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEY_PASSWORD" > "$RUNNER_TEMP/keys.txt" 2>&1 ||
+            { echo "::error::ANDROID_KEY_PASSWORD does not open the key file, or the file is damaged"; exit 1; }
+          keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEY_PASSWORD" -alias dwaneeq > /dev/null 2>&1 || {
+            names=$(grep -oE '^[^,]+, ' "$RUNNER_TEMP/keys.txt" | sed 's/, $//' | paste -sd, -)
+            echo "::error::The key file has no key named dwaneeq. Its keys: $names"
+            exit 1
+          }
           {
             echo "storeFile=$RUNNER_TEMP/release.jks"
             echo "storePassword=$KEY_PASSWORD"
