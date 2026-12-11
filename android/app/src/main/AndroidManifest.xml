@@ -3,6 +3,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Plans the evening reminder again after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Installs a new version downloaded from the app's releases. Android
+         still asks the user, and accepts only an APK signed with the same key. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:label="Dwaneeq"
         android:name="${applicationName}"
@@ -44,6 +47,9 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".UpdateAnswer"
+            android:exported="false" />
         <receiver
             android:name=".ShortcutsWidget"
             android:exported="false">

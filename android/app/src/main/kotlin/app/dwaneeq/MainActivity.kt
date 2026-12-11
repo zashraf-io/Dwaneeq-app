@@ -34,6 +34,22 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.dwaneeq/update")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "install") return@setMethodCallHandler result.notImplemented()
+                val path = call.argument<String>("path")
+                    ?: return@setMethodCallHandler result.error("path", null, null)
+                // Copying the APK to the installer takes a moment.
+                Thread {
+                    val answer = runCatching { UpdateInstaller.install(this, path) }
+                    runOnUiThread {
+                        answer.fold(
+                            { result.success(it) },
+                            { result.error("install", it.message, null) },
+                        )
+                    }
+                }.start()
+            }
     }
 
     override fun onNewIntent(intent: Intent) {

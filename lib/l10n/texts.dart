@@ -2209,6 +2209,54 @@ abstract class Texts {
   /// **'Download version {number}'**
   String updateGet(String number);
 
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to version {number}'**
+  String updateInstall(String number);
+
+  /// No description provided for @updateAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to version {number}?'**
+  String updateAskTitle(String number);
+
+  /// No description provided for @updateAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'Dwaneeq will close, install the new version and open again. Your data stays as it is.'**
+  String get updateAskText;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the update: {percent}%'**
+  String updateDownloading(String percent);
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update could not be downloaded. Try again, or download it from the website.'**
+  String get updateFailed;
+
+  /// No description provided for @updateAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Dwaneeq to install apps, then tap Update again.'**
+  String get updateAllow;
+
+  /// No description provided for @updateFromSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Download from the website'**
+  String get updateFromSite;
+
   /// No description provided for @updateNone.
   ///
   /// In en, this message translates to:

@@ -543,18 +543,24 @@ Rules for either option:
 
 The apps are not in a store. Each version is on the Releases page of the public `dwaneeq-app` repo.
 
-**Publishing:** pushing a version tag starts a GitHub Action that runs all tests, builds and signs the Android APK, and builds the Windows app as a zip file. The release is a draft until the owner publishes it.
+**Publishing:** pushing a version tag starts a GitHub Action that runs all tests, builds and signs the Android APK, and builds the Windows installer (`Dwaneeq-x.y.z-setup.exe`) and a portable zip file. It adds `SHA256SUMS`, with the SHA-256 of each file. The release is a draft until the owner publishes it. The Action stops if the build number (after the `+` in `pubspec.yaml`) did not go up, because Android refuses such an update.
+
+**Installing on Windows:** the installer is made with Inno Setup (`windows/installer/dwaneeq.iss`). It installs for the current user only, in `%LOCALAPPDATA%\Programs\Dwaneeq`, so it never asks for an administrator. Its fixed AppId lets a newer installer replace the installed version. The data is not in that folder, so installing, updating and uninstalling leave it alone.
 
 **Updating:**
 
-1. The app asks GitHub for the newest version when it opens, or on request.
-2. If there is one, Home and Settings show a button that opens the Releases page in the browser. The address is fixed in the app.
-3. The user downloads and installs it. Android accepts an update only if it is signed with the same key. On Windows the new folder replaces the old one, and the data is not in that folder.
-4. Before changing the local database's structure, the new version makes a copy of it. If the change fails, the copy is restored and the error is shown.
+1. The app asks GitHub for the newest published release when it opens, or on request.
+2. If there is a newer one, Home and Settings show "Update to version x.y.z".
+3. The app takes the file for its device from that release (the APK, or the Windows installer), and only from `github.com/<owner>/dwaneeq-app/releases/download/`. Downloads follow redirects only to GitHub's own sites, over HTTPS.
+4. It downloads the file, and refuses it if its size or SHA-256 differs from the release's `SHA256SUMS`.
+5. **Windows** asks first, because the app closes: "Dwaneeq will close, install the new version and open again." The installer then runs silently, and opens the new version.
+6. **Android** hands the APK to the system's installer, which shows its own Install screen. The first time, Android asks the user to allow Dwaneeq to install apps. Android accepts the update only if it is signed with the same key.
+7. If anything fails, the app says so and offers the Releases page instead.
+8. Before changing the local database's structure, the new version makes a copy of it. If the change fails, the copy is restored and the error is shown.
 
-The app does not download or install anything by itself. This needs no second signing key and no permission to install apps. A Windows installer can be added later.
+The checksum protects against a broken or changed download, but it comes from the same release as the file. Someone who took over the GitHub account could replace both. On Android the signing key still protects against that; on Windows it does not, because the app has no paid certificate.
 
-Updates are never forced. An app older than the oldest supported version keeps working offline and only stops syncing. Windows may show a warning because the app has no paid certificate.
+Updates are never forced. An app older than the oldest supported version keeps working offline and only stops syncing. Windows may show a SmartScreen warning when the installer is first run by hand, because it is not signed. Updates the app installs itself do not show it.
 
 The Android signing key is a GitHub secret in `dwaneeq-app` and in two safe places outside GitHub. On the owner's PC its passwords are in `android/key.properties`, which git ignores.
 
@@ -595,7 +601,7 @@ Each phase ends with something that can be checked. The next one starts only whe
 | **1. Core** | `domain`, SQLite, backup file format, V1 importer | V1 data imports, and monthly totals match V1 apart from the listed exclusions |
 | **2. Phone, offline** | First setup, Add, Home, History, wallets, transfers, automatic rates, reports, people, categories, schedules, reminder, import/export | **The owner stops using phone notes for 2 weeks** |
 | **3. Sync** | Supabase, Google sign-in, sync, encrypted backups, update check | All sync and security tests pass, and a backup is restored successfully |
-| **4. Windows** | Wide layout, bulk changes, schedule calendar, zip file | A month is reviewed and corrected on the desktop, and the changes appear on the phone |
+| **4. Windows** | Wide layout, bulk changes, schedule calendar, installer and self-update | A month is reviewed and corrected on the desktop, and the changes appear on the phone |
 | **5. Insight** | More reports (subcategories, conversions, price history), shortcut and schedule suggestions, home-screen widget | Figures match hand-checked examples |
 | **6. Friends** | Invitations, privacy note, account deletion | After 2–4 weeks of the owner's use without lost or doubled entries, 2–3 friends join |
 

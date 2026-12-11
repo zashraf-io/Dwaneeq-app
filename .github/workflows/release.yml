@@ -20,9 +20,23 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Check that the tag is the app's version
         run: grep -q "^version: ${TAG#v}+" pubspec.yaml
+      # Android installs an update only if its build number (after the +) is
+      # higher than the installed one's.
+      - name: Check that the build number went up
+        run: |
+          set -eu
+          build() { sed -n 's/^version: [0-9.]*+\([0-9]*\)$/\1/p'; }
+          now=$(build < pubspec.yaml)
+          before=$(git describe --tags --abbrev=0 --match 'v*.*.*' "$TAG^" 2>/dev/null || true)
+          if [ -n "$before" ]; then
+            old=$(git show "$before:pubspec.yaml" | build)
+            echo "Build $now, and $old in $before"
+            test "$now" -gt "$old"
+          fi
       - name: Install Flutter
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -51,7 +65,8 @@ jobs:
           flutter build apk --release --target-platform android-arm,android-arm64
           rm android/key.properties "$RUNNER_TEMP/release.jks"
           mv build/app/outputs/flutter-apk/app-release.apk "Dwaneeq-${TAG#v}.apk"
-      - run: gh release create "$TAG" "Dwaneeq-${TAG#v}.apk" --draft --verify-tag --title "Dwaneeq ${TAG#v}" --generate-notes
+          sha256sum "Dwaneeq-${TAG#v}.apk" > SHA256SUMS
+      - run: gh release create "$TAG" "Dwaneeq-${TAG#v}.apk" SHA256SUMS --draft --verify-tag --title "Dwaneeq ${TAG#v}" --generate-notes
 
   windows:
     needs: android
@@ -66,6 +81,13 @@ jobs:
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP\\flutter\\bin" >> "$GITHUB_PATH"
       - run: flutter pub get --enforce-lockfile
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
       - run: powershell -ExecutionPolicy Bypass -File tool/package_windows.ps1
-      - shell: bash
-        run: gh release upload "$TAG" build/Dwaneeq-*-windows.zip
+      - name: Upload, with the Android job's sums
+        shell: bash
+        run: |
+          set -eu
+          gh release download "$TAG" --pattern SHA256SUMS --output android.sums
+          cat android.sums build/SHA256SUMS > SHA256SUMS
+          gh release upload "$TAG" build/Dwaneeq-*-setup.exe build/Dwaneeq-*-windows.zip SHA256SUMS --clobber

@@ -1191,6 +1191,39 @@ class TextsEn extends Texts {
   }
 
   @override
+  String updateInstall(String number) {
+    return 'Update to version $number';
+  }
+
+  @override
+  String updateAskTitle(String number) {
+    return 'Update to version $number?';
+  }
+
+  @override
+  String get updateAskText =>
+      'Dwaneeq will close, install the new version and open again. Your data stays as it is.';
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String updateDownloading(String percent) {
+    return 'Downloading the update: $percent%';
+  }
+
+  @override
+  String get updateFailed =>
+      'The update could not be downloaded. Try again, or download it from the website.';
+
+  @override
+  String get updateAllow =>
+      'Allow Dwaneeq to install apps, then tap Update again.';
+
+  @override
+  String get updateFromSite => 'Download from the website';
+
+  @override
   String get updateNone => 'No newer version was found';
 
   @override

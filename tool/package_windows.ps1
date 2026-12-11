@@ -1,5 +1,7 @@
-# Builds the Windows app and puts everything it needs in one zip file:
+# Builds the Windows app, then its installer and a zip file with everything it
+# needs, and adds their SHA-256 to build\SHA256SUMS:
 #   powershell -ExecutionPolicy Bypass -File tool/package_windows.ps1
+# Needs Inno Setup 6 (https://jrsoftware.org/isinfo.php, or `choco install innosetup`).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 Set-Location $root
@@ -18,9 +20,31 @@ foreach ($name in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
 }
 
 $version = (Select-String -Path pubspec.yaml -Pattern '^version: ([\d.]+)').Matches[0].Groups[1].Value
-$zip = Join-Path $root "build\Dwaneeq-$version-windows.zip"
-$folder = Join-Path $root 'build\Dwaneeq'
+$out = Join-Path $root 'build'
+
+$zip = Join-Path $out "Dwaneeq-$version-windows.zip"
+$folder = Join-Path $out 'Dwaneeq'
 if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
 Copy-Item $release $folder -Recurse
 Compress-Archive -Path $folder -DestinationPath $zip -Force
-Write-Output $zip
+
+$iscc = @(
+    (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if (-not $iscc) { throw 'Inno Setup 6 is not installed.' }
+& $iscc /Q "/DAppVersion=$version" "/DSourceDir=$release" "/DOutputDir=$out" `
+    (Join-Path $root 'windows\installer\dwaneeq.iss')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$setup = Join-Path $out "Dwaneeq-$version-setup.exe"
+
+# The app checks a downloaded update against this file. The Android job may
+# add its line to the same file in the release.
+$sums = Join-Path $out 'SHA256SUMS'
+$lines = foreach ($file in $setup, $zip) {
+    '{0}  {1}' -f (Get-FileHash $file -Algorithm SHA256).Hash.ToLower(), (Split-Path $file -Leaf)
+}
+[IO.File]::WriteAllText($sums, ($lines -join "`n") + "`n")
+Write-Output $setup $zip $sums

@@ -675,6 +675,35 @@
       }
     }
   },
+  "updateInstall": "Update to version {number}",
+  "@updateInstall": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAskTitle": "Update to version {number}?",
+  "@updateAskTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAskText": "Dwaneeq will close, install the new version and open again. Your data stays as it is.",
+  "updateNow": "Update now",
+  "updateDownloading": "Downloading the update: {percent}%",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFailed": "The update could not be downloaded. Try again, or download it from the website.",
+  "updateAllow": "Allow Dwaneeq to install apps, then tap Update again.",
+  "updateFromSite": "Download from the website",
   "updateNone": "No newer version was found",
   "licences": "Licences",
   "foreignMoney": "Foreign money",

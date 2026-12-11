@@ -1175,6 +1175,39 @@ class TextsAr extends Texts {
   }
 
   @override
+  String updateInstall(String number) {
+    return 'التحديث إلى الإصدار $number';
+  }
+
+  @override
+  String updateAskTitle(String number) {
+    return 'التحديث إلى الإصدار $number؟';
+  }
+
+  @override
+  String get updateAskText =>
+      'سيُغلق دوانيق، ثم يثبّت الإصدار الجديد ويفتح من جديد. تبقى بياناتك كما هي.';
+
+  @override
+  String get updateNow => 'حدّث الآن';
+
+  @override
+  String updateDownloading(String percent) {
+    return 'جارٍ تنزيل التحديث: $percent٪';
+  }
+
+  @override
+  String get updateFailed =>
+      'تعذّر تنزيل التحديث. حاول مرة أخرى، أو نزّله من الموقع.';
+
+  @override
+  String get updateAllow =>
+      'اسمح لدوانيق بتثبيت التطبيقات، ثم اضغط تحديث مرة أخرى.';
+
+  @override
+  String get updateFromSite => 'التنزيل من الموقع';
+
+  @override
   String get updateNone => 'لم يُعثر على إصدار أحدث';
 
   @override

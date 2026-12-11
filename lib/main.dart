@@ -15,6 +15,7 @@ import 'data/reminders.dart';
 import 'data/section.dart';
 import 'data/server_config.dart';
 import 'data/home_widget.dart';
+import 'data/update.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,6 +51,15 @@ Future<void> main() async {
                   ref.read(sectionProvider.notifier).open(Section.add),
             ),
           ),
+        if (Platform.isAndroid)
+          updateInstallerProvider.overrideWithValue(AndroidInstaller()),
+        if (Platform.isWindows)
+          updateInstallerProvider.overrideWithValue(WindowsInstaller()),
+        updateFolderProvider.overrideWithValue(
+          () async => Directory(
+            p.join((await getTemporaryDirectory()).path, 'dwaneeq-update'),
+          ),
+        ),
         appearanceFileProvider.overrideWithValue(
           File(p.join(folder.path, 'appearance.json')),
         ),

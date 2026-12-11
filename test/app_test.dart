@@ -1,3 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:dwaneeq/app.dart';
@@ -30,6 +35,7 @@ void main() {
   late _Phone phone;
   late _Widget widget;
   late String? newRelease;
+  late _Installer? installer;
 
   /// What can be downloaded. Nothing, as if there were no internet.
   late Map<String, String> online;
@@ -42,6 +48,7 @@ void main() {
     phone = _Phone();
     widget = _Widget();
     newRelease = null;
+    installer = null;
     chosenFile = savedFile = null;
     database = LocalDatabase(
       DatabaseConnection(
@@ -89,6 +96,10 @@ void main() {
           ),
           notificationsProvider.overrideWithValue(phone),
           releaseSourceProvider.overrideWithValue(() async => newRelease),
+          updateInstallerProvider.overrideWithValue(installer),
+          updateFetchProvider.overrideWithValue(
+            (url) async => Stream.value(utf8.encode(online['$url']!)),
+          ),
           homeWidgetProvider.overrideWithValue(widget),
           openFileProvider.overrideWithValue(() async => chosenFile),
           saveFileProvider.overrideWithValue((name, text) async {
@@ -859,6 +870,47 @@ void main() {
     expect(find.text('Download version 99.0.0'), findsOneWidget);
   });
 
+  testWidgets('on Windows the update is installed after asking', (
+    tester,
+  ) async {
+    await setUpCash();
+    const site =
+        'https://github.com/zashraf-io/Dwaneeq-app/releases/download/v99.0.0';
+    const app = 'the new app';
+    online = {
+      '$site/Dwaneeq-99.0.0-setup.exe': app,
+      '$site/SHA256SUMS':
+          '${sha256.convert(utf8.encode(app))}  Dwaneeq-99.0.0-setup.exe\n',
+    };
+    newRelease = jsonEncode({
+      'tag_name': 'v99.0.0',
+      'assets': [
+        for (final (name, size) in [
+          ('Dwaneeq-99.0.0-setup.exe', app.length),
+          ('SHA256SUMS', 100),
+        ])
+          {'name': name, 'browser_download_url': '$site/$name', 'size': size},
+      ],
+    });
+    final windows = installer = _Installer();
+    await start(tester);
+    await tap(tester, 'Update to version 99.0.0');
+    expect(find.text('Update to version 99.0.0?'), findsOneWidget);
+    await tap(tester, 'Cancel');
+    expect(windows.installed, isNull);
+
+    await tap(tester, 'Update to version 99.0.0');
+    await tester.tap(find.text('Update now'));
+    // The download writes a real file, which takes real time.
+    for (var i = 0; i < 200 && !windows.done.isCompleted; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    expect(windows.installed, app);
+  });
+
   testWidgets('a wish is kept and compared with the free money', (
     tester,
   ) async {
@@ -963,4 +1015,22 @@ class _Widget implements HomeWidget {
   @override
   Future<void> show(List<({String id, String label})> shortcuts) async =>
       shown = shortcuts;
+}
+
+class _Installer implements UpdateInstaller {
+  String? installed;
+  final done = Completer<void>();
+
+  @override
+  String get fileEnding => '-setup.exe';
+
+  @override
+  bool get asksFirst => true;
+
+  @override
+  Future<InstallStart> install(File file) async {
+    installed = file.readAsStringSync();
+    done.complete();
+    return InstallStart.started;
+  }
 }
