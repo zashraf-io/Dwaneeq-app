@@ -11,6 +11,7 @@ String problemText(BuildContext context, ActionProblem problem) {
     ActionProblem.inUse => texts.problemInUse,
     ActionProblem.isDefaultWallet => texts.problemDefaultWallet,
     ActionProblem.mergeNotAllowed => texts.problemMerge,
+    ActionProblem.builtInCategory => texts.problemBuiltIn,
     ActionProblem.baseCurrencyFixed => texts.problemCurrencyFixed,
     ActionProblem.openingRateMissing => texts.problemCurrencyWallet,
     ActionProblem.scheduleStartTooEarly => texts.problemScheduleStart,

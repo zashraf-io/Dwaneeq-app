@@ -941,4 +941,98 @@ void main() {
       expect(await waiting(), ['2026-03-05']);
     });
   });
+
+  group('built-in categories', () {
+    Future<List<Category>> categories() => actions.read.categories.get();
+
+    Future<String> cardWallet() => actions.wallets.add(
+      WalletInput(
+        name: 'Card',
+        type: WalletType.card,
+        opening: e('500'),
+        openingDate: day('2026-01-01'),
+      ),
+    );
+
+    Future<void> transferWithFee(String card, {String? category}) =>
+        actions.entries.add([
+          EntryInput(
+            kind: EntryKind.transfer,
+            occurredOn: day('2026-03-10'),
+            amount: e('200'),
+            walletId: card,
+            toWalletId: cash,
+            toAmount: e('200'),
+          ),
+          expense('5', wallet: card, category: category),
+        ]);
+
+    test('a fee in the category makes it, once', () async {
+      final card = await cardWallet();
+      await transferWithFee(card, category: BuiltInCategory.transferFees);
+      await transferWithFee(card, category: BuiltInCategory.transferFees);
+      final found = (await categories()).where((c) => c.isBuiltIn).toList();
+      expect(found.map((c) => c.id), [BuiltInCategory.transferFees]);
+      expect(found.single.type, CategoryType.expense);
+    });
+
+    test('ensuring moves old fees into it, only the first time', () async {
+      final card = await cardWallet();
+      await transferWithFee(card);
+      await actions.entries.add([expense('9')]);
+      await actions.categories.ensureBuiltIn();
+      Future<Map<String, String?>> categoryByAmount() async => {
+        for (final entry in await entries())
+          '${entry.kind.name} ${entry.amount.toDecimalString()}':
+              entry.categoryId,
+      };
+      expect(await categoryByAmount(), {
+        'transfer 200.00': null,
+        'expense 5.00': BuiltInCategory.transferFees,
+        'expense 9.00': null,
+      });
+      // The user takes the fee out of it. It stays out.
+      final saved = await entries();
+      final fee = saved.singleWhere((entry) => entry.amount == e('5'));
+      final transfer = saved.singleWhere(
+        (entry) => entry.kind == EntryKind.transfer,
+      );
+      await actions.entries.edit(fee.id, [
+        EntryInput(
+          id: fee.id,
+          kind: EntryKind.expense,
+          occurredOn: fee.occurredOn,
+          amount: fee.amount,
+          walletId: fee.walletId,
+        ),
+        EntryInput(
+          id: transfer.id,
+          kind: EntryKind.transfer,
+          occurredOn: transfer.occurredOn,
+          amount: transfer.amount,
+          walletId: transfer.walletId,
+          toWalletId: transfer.toWalletId,
+          toAmount: transfer.toAmount,
+        ),
+      ]);
+      await actions.categories.ensureBuiltIn();
+      expect((await categoryByAmount())['expense 5.00'], isNull);
+    });
+
+    test('the user cannot change them', () async {
+      await actions.categories.ensureBuiltIn();
+      const id = BuiltInCategory.transferFees;
+      final other = await actions.categories.add('Food', CategoryType.expense);
+      for (final action in [
+        () => actions.categories.edit(id, name: 'Fees', parentId: null),
+        () => actions.categories.archive(id),
+        () => actions.categories.delete(id),
+        () => actions.categories.merge(id, other),
+        () => actions.categories.merge(other, id),
+        () => actions.categories.add('Sub', CategoryType.expense, parentId: id),
+      ]) {
+        await expectLater(action(), refuses(ActionProblem.builtInCategory));
+      }
+    });
+  });
 }

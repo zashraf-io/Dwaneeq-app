@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 /// The same as in `pubspec.yaml`. A test checks it.
-const appVersion = '2.0.1';
+const appVersion = '2.1.0';
 
 const _repo = 'zashraf-io/Dwaneeq-app';
 

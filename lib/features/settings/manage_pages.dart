@@ -92,6 +92,7 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
               items: ledger.categories.where(
                 (category) =>
                     category.id != from.id &&
+                    !category.isBuiltIn &&
                     category.type == from.type &&
                     category.mergedIntoId == null &&
                     category.parentId != from.id,
@@ -120,7 +121,10 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
     final all = [
       for (final category
           in ref.watch(ledgerProvider)?.categories ?? const <Category>[])
-        if (category.mergedIntoId == null && category.type == _type) category,
+        if (category.mergedIntoId == null &&
+            !category.isBuiltIn &&
+            category.type == _type)
+          category,
     ];
     return _ListPage(
       title: texts.categories,

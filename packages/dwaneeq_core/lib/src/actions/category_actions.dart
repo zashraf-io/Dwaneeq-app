@@ -12,9 +12,43 @@ final class CategoryActions {
   final ActionContext _context;
   LocalDatabase get _db => _context.database;
 
+  /// Makes the categories that the app needs, if this device or the server
+  /// does not have them yet. Where one is new, the entries that belong in it
+  /// are moved into it: fees of transfers that were saved without a category.
+  Future<void> ensureBuiltIn() => _context.change((change) async {
+    if (await insertBuiltIn(_context, change)) {
+      await _adoptTransferFees(change);
+    }
+  });
+
+  Future<void> _adoptTransferFees(Change change) async {
+    final entries = await _context.read.entries().get();
+    final transfers = {
+      for (final entry in entries)
+        if (entry.kind == EntryKind.transfer && entry.groupId != null)
+          entry.groupId,
+    };
+    for (final entry in entries) {
+      if (entry.kind == EntryKind.expense &&
+          entry.categoryId == null &&
+          transfers.contains(entry.groupId)) {
+        await change.update(
+          _db.entries,
+          entry.id,
+          EntriesCompanion(
+            categoryId: const Value(BuiltInCategory.transferFees),
+          ),
+        );
+      }
+    }
+  }
+
   Future<String> add(String name, CategoryType type, {String? parentId}) =>
       _context.change((change) async {
         final all = await _current();
+        if (BuiltInCategory.contains(parentId)) {
+          throw const ActionRefused(ActionProblem.builtInCategory);
+        }
         if (parentId != null) _checkParent(all, parentId, type);
         final id = newId();
         await change.insert(
@@ -38,6 +72,10 @@ final class CategoryActions {
   }) => _context.change((change) async {
     final all = await _current();
     final category = all.find((category) => category.id == id);
+    _refuseBuiltIn(id);
+    if (BuiltInCategory.contains(parentId)) {
+      throw const ActionRefused(ActionProblem.builtInCategory);
+    }
     if (parentId != null) {
       _checkParent(all, parentId, category.type);
       if (parentId == id || _childrenOf(all, id).isNotEmpty) {
@@ -61,6 +99,8 @@ final class CategoryActions {
   /// Moves everything in [fromId], with its subcategories, to [intoId].
   Future<void> merge(String fromId, String intoId) =>
       _context.change((change) async {
+        _refuseBuiltIn(fromId);
+        _refuseBuiltIn(intoId);
         final all = await _current();
         final from = all.find((category) => category.id == fromId);
         final into = all.find((category) => category.id == intoId);
@@ -92,6 +132,7 @@ final class CategoryActions {
 
   /// Only for a category that was never used.
   Future<void> delete(String id) => _context.change((change) async {
+    _refuseBuiltIn(id);
     final all = await _current();
     all.find((category) => category.id == id);
     final isUsed = await _context.isReferenced(id, {
@@ -106,8 +147,15 @@ final class CategoryActions {
     await change.delete(_db.categories, id);
   });
 
+  void _refuseBuiltIn(String id) {
+    if (BuiltInCategory.contains(id)) {
+      throw const ActionRefused(ActionProblem.builtInCategory);
+    }
+  }
+
   Future<void> _setArchived(String id, bool isArchived) =>
       _context.change((change) async {
+        _refuseBuiltIn(id);
         (await _current()).find((category) => category.id == id);
         await change.update(
           _db.categories,
@@ -189,4 +237,26 @@ final class CategoryActions {
     }
     return clean;
   }
+}
+
+/// Adds the built-in categories that this device does not have. Returns
+/// whether it added one.
+Future<bool> insertBuiltIn(ActionContext context, Change change) async {
+  final db = context.database;
+  final have = {for (final row in await db.select(db.categories).get()) row.id};
+  var isAdded = false;
+  for (final id in BuiltInCategory.ids) {
+    if (have.contains(id)) continue;
+    await change.insert(
+      db.categories,
+      CategoriesCompanion.insert(
+        id: id,
+        createdAt: change.at,
+        name: BuiltInCategory.names[id]!,
+        type: CategoryType.expense,
+      ),
+    );
+    isAdded = true;
+  }
+  return isAdded;
 }

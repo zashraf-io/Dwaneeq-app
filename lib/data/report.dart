@@ -3,6 +3,13 @@ import 'package:dwaneeq_core/dwaneeq_core.dart';
 import '../ui/charts.dart' show MonthAmounts;
 import 'ledger.dart';
 
+/// A top-level category, its amount, and the parts that make it up.
+typedef CategoryShare = ({
+  String? id,
+  Money amount,
+  List<(String?, Money)> parts,
+});
+
 /// Where the spending of one period went. Every amount is in base currency,
 /// and the lines add up to the total.
 final class Report {
@@ -53,6 +60,45 @@ final class Report {
             (id, own),
     ];
   }();
+
+  /// Top-level income categories, the largest first. The key is null for
+  /// income without a category.
+  late final List<(String?, Money)> incomeCategories = _sorted(
+    incomeByCategory(_entries, ledger.tree, ledger.base, topLevelOnly: true),
+  );
+
+  /// Debts that were forgiven to the user. They count as income.
+  late final Money forgivenToMe = _entries
+      .where((entry) => entry.kind == EntryKind.forgivenToMe)
+      .fold(
+        Money.zero(ledger.base),
+        (sum, entry) => sum + incomeOf(entry, ledger.base),
+      );
+
+  /// The top-level categories of spending or income, each with its parts: the
+  /// subcategories, and its own id for what is in none of them. A category
+  /// without subcategories has one part.
+  List<CategoryShare> shares({required bool income}) {
+    final top = income ? incomeCategories : categories;
+    final parts = _sorted(
+      income
+          ? incomeByCategory(_entries, ledger.tree, ledger.base)
+          : spendingByCategory(_entries, ledger.tree, ledger.base),
+    );
+    return [
+      for (final (id, amount) in top)
+        (
+          id: id,
+          amount: amount,
+          parts: id == null
+              ? const []
+              : [
+                  for (final part in parts)
+                    if (ledger.tree.topLevel(part.$1)?.id == id) part,
+                ],
+        ),
+    ];
+  }
 
   /// What was received in each foreign currency, and its value.
   late final List<(Money, Money)> foreignIncome = () {

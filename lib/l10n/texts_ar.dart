@@ -416,6 +416,27 @@ class TextsAr extends Texts {
   String get monthCategories => 'توزيع النفقات للشهر';
 
   @override
+  String get rangeSpendingTitle => 'أين ذهبت الأموال';
+
+  @override
+  String get rangeIncomeTitle => 'من أين جاء الدخل';
+
+  @override
+  String get noIncomeYet => 'لا يوجد دخل في هذه الفترة';
+
+  @override
+  String get lastMonth => 'الشهر الماضي';
+
+  @override
+  String get thisYear => 'هذه السنة';
+
+  @override
+  String get otherDates => 'تواريخ أخرى';
+
+  @override
+  String get showSubcategories => 'إظهار الفئات الفرعية';
+
+  @override
   String get noSpendingYet => 'لا توجد نفقات بعد';
 
   @override
@@ -584,6 +605,12 @@ class TextsAr extends Texts {
 
   @override
   String get problemMerge => 'لا يمكن دمج هذين البندين';
+
+  @override
+  String get problemBuiltIn => 'هذا البند من التطبيق ولا يمكن تغييره.';
+
+  @override
+  String get transferFees => 'رسوم التحويل';
 
   @override
   String get problemDefaultWallet => 'اجعل محفظة أخرى هي الأساسية أولًا';

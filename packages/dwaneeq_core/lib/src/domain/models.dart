@@ -35,6 +35,22 @@ final class Wallet {
 
 enum CategoryType { expense, income }
 
+/// Categories that the app makes for itself. Each has the same id on every
+/// device, so that devices that make it separately end up with one row. The
+/// user cannot rename, merge or delete them, and does not pick them when
+/// adding an entry.
+abstract final class BuiltInCategory {
+  /// What a transfer costs, paid apart from the transferred amount.
+  static const transferFees = '5a1b0d3e-7c24-4f6a-9b58-0d2f7e41c001';
+
+  static const ids = {transferFees};
+
+  /// The name before the app knows the user's language.
+  static const names = {transferFees: 'Transfer fees'};
+
+  static bool contains(String? id) => ids.contains(id);
+}
+
 final class Category {
   Category({
     required this.id,
@@ -53,6 +69,17 @@ final class Category {
   /// Where this category's entries went when it was merged.
   final String? mergedIntoId;
   final bool isArchived;
+
+  bool get isBuiltIn => BuiltInCategory.contains(id);
+
+  Category withName(String name) => Category(
+    id: id,
+    name: name,
+    type: type,
+    parentId: parentId,
+    mergedIntoId: mergedIntoId,
+    isArchived: isArchived,
+  );
 }
 
 final class Person {

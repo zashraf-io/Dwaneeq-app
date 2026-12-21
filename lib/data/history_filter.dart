@@ -21,6 +21,15 @@ enum KindFilter {
     refund => kind == EntryKind.refund,
     correction => kind == EntryKind.adjustUp || kind == EntryKind.adjustDown,
   };
+
+  /// The categories that fit this choice: both while nothing is chosen, and
+  /// none for kinds that take no category.
+  Set<CategoryType> get categoryTypes => switch (this) {
+    all => CategoryType.values.toSet(),
+    expense || refund => {CategoryType.expense},
+    income => {CategoryType.income},
+    transfer || debt || correction => const {},
+  };
 }
 
 /// What History shows. A group of entries is shown if one of them passes.
@@ -74,6 +83,29 @@ final class HistoryFilter {
     from: from == null ? this.from : from(),
     to: to == null ? this.to : to(),
   );
+
+  /// Changes the kind, and drops a category that no longer fits it.
+  HistoryFilter withKind(KindFilter newKind, Ledger ledger) {
+    final id = categoryId;
+    final category = id == null || id == unsorted
+        ? null
+        : ledger.tree.resolve(id);
+    final fits =
+        id == null ||
+        (id == unsorted
+            ? newKind.categoryTypes.isNotEmpty
+            : category != null &&
+                  newKind.categoryTypes.contains(category.type));
+    return HistoryFilter(
+      search: search,
+      kind: newKind,
+      walletId: walletId,
+      categoryId: fits ? id : null,
+      currency: currency,
+      from: from,
+      to: to,
+    );
+  }
 
   bool matches(Ledger ledger, List<Entry> group) {
     final text = comparable(search);

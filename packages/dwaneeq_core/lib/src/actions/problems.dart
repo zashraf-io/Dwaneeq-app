@@ -25,6 +25,9 @@ enum ActionProblem {
   parentNotAllowed,
   mergeNotAllowed,
 
+  /// A category that the app made cannot be changed.
+  builtInCategory,
+
   /// The schedule's values do not fit together.
   scheduleWrong,
 

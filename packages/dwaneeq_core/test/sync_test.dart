@@ -341,6 +341,43 @@ void _sessionTests() {
     ]);
   });
 
+  test('takes a session that another part of the app renewed', () async {
+    answer = (request) => request.uri.path.startsWith('/auth/')
+        ? (200, session('3'))
+        : (200, '"${request.headers.value('authorization')}"');
+    Session make(String name, Duration lasts) => Session(
+      userId: 'me',
+      email: 'me@example.com',
+      accessToken: 'access-$name',
+      refreshToken: 'refresh-$name',
+      expiresAt: now.add(lasts),
+    );
+    final stored = <String>[];
+    var saved = make('1', const Duration(seconds: 30));
+    final signedIn = SignedInServer(
+      project,
+      saved,
+      now: () => now,
+      reload: () async => saved,
+      onRenewed: (session) async => stored.add(session.refreshToken),
+    );
+    // A background job renewed it, so the old key is used up.
+    saved = make('2', const Duration(hours: 1));
+    expect(await signedIn.call('a', const {}), 'Bearer access-2');
+    expect(requests.where((r) => r.startsWith('/auth/')), isEmpty);
+    expect(stored, isEmpty);
+
+    // Nobody else renewed it, or the stored one has ended too: this renews,
+    // from the newest key.
+    now = now.add(const Duration(hours: 2));
+    saved = make('2', const Duration(hours: 1));
+    expect(await signedIn.call('b', const {}), 'Bearer access-3');
+    expect(requests.where((r) => r.startsWith('/auth/')), [
+      '/auth/v1/token?grant_type=refresh_token {"refresh_token":"refresh-2"}',
+    ]);
+    expect(stored, ['refresh-3']);
+  });
+
   test('tells the problems apart', () async {
     Future<void> expectProblem(int status, String text, ServerProblem problem) {
       answer = (_) => (status, text);

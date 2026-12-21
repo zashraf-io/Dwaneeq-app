@@ -91,6 +91,10 @@ class _ShellState extends ConsumerState<Shell> {
           .run()
           .timeout(const Duration(seconds: 10), onTimeout: () {});
       if (!mounted) return;
+      // After the sync, so that a category made by another device is not
+      // made again.
+      await ref.read(actionsProvider).categories.ensureBuiltIn();
+      if (!mounted) return;
       final saved = await ref.read(actionsProvider).schedules.saveAutomatic();
       if (saved.isEmpty || !mounted) return;
       final names = {for (final entry in saved) entry.note}.join(' · ');

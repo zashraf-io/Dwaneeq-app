@@ -85,6 +85,34 @@ void main() {
       expect(month('2026-02-01', '2026-02-28').spending, e('-300'));
     });
 
+    test('income is grouped by its top-level category', () {
+      final tree = CategoryTree([
+        Category(id: 'job', name: 'Job', type: CategoryType.income),
+        Category(
+          id: 'bonus',
+          name: 'Bonus',
+          type: CategoryType.income,
+          parentId: 'job',
+        ),
+        Category(id: 'food', name: 'Food', type: CategoryType.expense),
+      ]);
+      final entries = [
+        entry(EntryKind.income, e('800'), category: 'job'),
+        entry(EntryKind.income, e('200'), category: 'bonus'),
+        entry(EntryKind.income, e('5')),
+        entry(EntryKind.expense, e('30'), category: 'food'),
+      ];
+      expect(incomeByCategory(entries, tree, egp, topLevelOnly: true), {
+        'job': e('1000'),
+        null: e('5'),
+      });
+      expect(incomeByCategory(entries, tree, egp), {
+        'job': e('800'),
+        'bonus': e('200'),
+        null: e('5'),
+      });
+    });
+
     test('correcting a balance', () {
       expect(balanceCorrection(calculated: e('100'), real: e('100')), isNull);
       final down = balanceCorrection(calculated: e('100'), real: e('70'))!;

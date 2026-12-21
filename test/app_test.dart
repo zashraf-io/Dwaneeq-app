@@ -447,6 +447,142 @@ void main() {
     expect(find.text('2026-03-04 · Cash'), findsOneWidget);
   });
 
+  testWidgets('Stats looks at any dates, for income too, with subcategories', (
+    tester,
+  ) async {
+    await setUpCash();
+    final wallet = (await actions.read.wallets.get()).single.id;
+    final food = await actions.categories.add('Food', CategoryType.expense);
+    final job = await actions.categories.add('Job', CategoryType.income);
+    final bonus = await actions.categories.add(
+      'Bonus',
+      CategoryType.income,
+      parentId: job,
+    );
+    for (final (on, kind, amount, category) in [
+      ('2026-01-05', EntryKind.expense, '70', food),
+      ('2026-02-10', EntryKind.expense, '20', food),
+      ('2026-03-03', EntryKind.expense, '30', food),
+      ('2026-03-04', EntryKind.expense, '10', null),
+      ('2026-03-05', EntryKind.income, '800', job),
+      ('2026-03-06', EntryKind.income, '200', bonus),
+    ]) {
+      await actions.entries.add([
+        EntryInput(
+          kind: kind,
+          occurredOn: CalendarDate.parse(on),
+          amount: e(amount),
+          walletId: wallet,
+          categoryId: category,
+          note: on,
+        ),
+      ]);
+    }
+    await start(tester, open: 'Stats');
+    // This month by default: 30 of 40.
+    expect(find.text('\u206675.0%\u2069'), findsOneWidget);
+    await tap(tester, 'Last month');
+    expect(find.text('\u2066100.0%\u2069'), findsOneWidget);
+    await tap(tester, 'This year');
+    expect(find.text('\u206692.3%\u2069'), findsOneWidget);
+    expect(find.text('\u20667.7%\u2069'), findsOneWidget);
+
+    await tap(tester, 'Income');
+    expect(find.text('Job'), findsOneWidget);
+    expect(find.text('Bonus'), findsNothing);
+    await tap(tester, 'Show subcategories');
+    expect(find.text('Bonus'), findsOneWidget);
+    expect(find.text('Without a subcategory'), findsOneWidget);
+    expect(find.text('\u206620.0%\u2069'), findsOneWidget);
+    expect(find.text('\u206680.0%\u2069'), findsOneWidget);
+    // A subcategory opens its own entries.
+    await tap(tester, 'Bonus');
+    expect(find.text('2026-03-06 · Cash'), findsOneWidget);
+    expect(find.text('2026-03-05 · Cash'), findsNothing);
+  });
+
+  testWidgets('History filters offer the categories that fit the type', (
+    tester,
+  ) async {
+    await setUpCash();
+    final wallet = (await actions.read.wallets.get()).single.id;
+    final food = await actions.categories.add('Food', CategoryType.expense);
+    final snacks = await actions.categories.add(
+      'Snacks',
+      CategoryType.expense,
+      parentId: food,
+    );
+    await actions.categories.add('Salary', CategoryType.income);
+    for (final (note, category) in [('bread', food), ('chips', snacks)]) {
+      await actions.entries.add([
+        EntryInput(
+          kind: EntryKind.expense,
+          occurredOn: CalendarDate.parse('2026-03-10'),
+          amount: e('20'),
+          walletId: wallet,
+          categoryId: category,
+          note: note,
+        ),
+      ]);
+    }
+    await start(tester, open: 'History');
+
+    // Income lists only income categories.
+    await tap(tester, 'Type: All');
+    await tap(tester, 'Income');
+    await tap(tester, 'Category: All');
+    expect(find.text('Salary'), findsOneWidget);
+    expect(find.text('Food'), findsNothing);
+    await tester.tapAt(Offset.zero);
+    await settle(tester);
+
+    // Expenses list the others, and a chosen category offers its own.
+    await tap(tester, 'Type: Income');
+    await tap(tester, 'Expense');
+    await tap(tester, 'Category: All');
+    expect(find.text('Salary'), findsNothing);
+    await tap(tester, 'Food');
+    await tap(tester, 'Subcategory: All');
+    await tap(tester, 'Snacks');
+    expect(find.text('chips · Cash'), findsOneWidget);
+    expect(find.text('bread · Cash'), findsNothing);
+
+    // A type that has no such category clears it.
+    await tap(tester, 'Type: Expense');
+    await tap(tester, 'Income');
+    expect(find.textContaining('Subcategory'), findsNothing);
+    expect(find.textContaining('Category'), findsOneWidget);
+  });
+
+  testWidgets('transfer fees are found in History, and not offered to pick', (
+    tester,
+  ) async {
+    await setUpCash();
+    final wallet = (await actions.read.wallets.get()).single.id;
+    await actions.categories.add('Food', CategoryType.expense);
+    await actions.entries.add([
+      EntryInput(
+        kind: EntryKind.expense,
+        occurredOn: CalendarDate.parse('2026-03-10'),
+        amount: e('5'),
+        walletId: wallet,
+        categoryId: BuiltInCategory.transferFees,
+        note: 'bank',
+      ),
+    ]);
+    await start(tester, open: 'History');
+    await tap(tester, 'Category: All');
+    // The entry shows it too.
+    expect(find.text('Transfer fees'), findsNWidgets(2));
+    await tap(tester, 'Transfer fees');
+    expect(find.text('bank · Cash'), findsOneWidget);
+
+    await tap(tester, 'Add');
+    await tap(tester, 'Expense');
+    expect(find.text('Food'), findsWidgets);
+    expect(find.text('Transfer fees'), findsNothing);
+  });
+
   testWidgets('several entries are deleted and brought back together', (
     tester,
   ) async {
@@ -501,7 +637,12 @@ void main() {
     await tap(tester, 'Rename');
     await tester.enterText(find.byType(TextFormField).last, 'Meals');
     await tap(tester, 'Save');
-    expect((await actions.read.categories.get()).single.name, 'Meals');
+    expect(
+      (await actions.read.categories.get())
+          .singleWhere((category) => !category.isBuiltIn)
+          .name,
+      'Meals',
+    );
   });
 
   testWidgets('the calculator and the plan use the latest rate', (

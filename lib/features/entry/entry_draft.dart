@@ -372,7 +372,7 @@ final class EntryDraft {
               occurredOn: date ?? today,
               amount: fee,
               walletId: walletId,
-              categoryId: _fee?.categoryId,
+              categoryId: _fee?.categoryId ?? BuiltInCategory.transferFees,
               personId: _fee?.personId,
               rate: rate,
               note: _fee?.note ?? feeNote,

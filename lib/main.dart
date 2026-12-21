@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dwaneeq_core/dwaneeq_core.dart';
@@ -10,6 +11,7 @@ import 'app.dart';
 import 'data/account.dart';
 import 'data/app_lock.dart';
 import 'data/appearance.dart';
+import 'data/background_sync.dart';
 import 'data/device_notifications.dart';
 import 'data/google_sign_in.dart';
 import 'data/reminders.dart';
@@ -21,21 +23,37 @@ import 'data/update.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final project = Supabase(url: projectUrl, publicKey: projectPublicKey);
+  final vault = SystemVault();
+  final BackgroundSync? backgroundSync = Platform.isAndroid
+      ? AndroidBackgroundSync()
+      : null;
   final AccountKeeper keeper;
   final Directory folder;
   try {
     folder = await getApplicationSupportDirectory();
     keeper = await AccountKeeper.open(
       folder: folder,
-      vault: SystemVault(),
-      connect: (session, onRenewed) =>
-          SignedInServer(project, session, onRenewed: onRenewed),
+      vault: vault,
+      connect: (session, onRenewed) => SignedInServer(
+        project,
+        session,
+        onRenewed: onRenewed,
+        // A background job may renew the session while the app is open.
+        reload: () => readStoredSession(vault, session.userId),
+      ),
       endSession: project.signOut,
     );
   } catch (error) {
     runApp(OpenFailedApp(error));
     return;
   }
+  // Failing to plan it must not stop the app. It is planned again at the next
+  // start.
+  unawaited(
+    backgroundSync?.keepSyncing().catchError(
+      (Object error) => debugPrint('Background sync was not planned: $error'),
+    ),
+  );
   runApp(
     AccountScope(
       keeper: keeper,
@@ -43,6 +61,7 @@ Future<void> main() async {
         googleSignInWayProvider.overrideWithValue(
           Platform.isAndroid ? AndroidSignIn(project) : BrowserSignIn(project),
         ),
+        backgroundSyncProvider.overrideWithValue(backgroundSync),
         if (Platform.isAndroid)
           homeWidgetProvider.overrideWithValue(HomeWidget()),
         if (Platform.isAndroid)

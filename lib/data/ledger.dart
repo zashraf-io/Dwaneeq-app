@@ -1,5 +1,8 @@
 import 'package:dwaneeq_core/dwaneeq_core.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../l10n/texts.dart';
 
 /// Set when the app starts, once the database is open.
 final actionsProvider = Provider<Actions>(
@@ -48,16 +51,28 @@ final ledgerProvider = Provider<Ledger?>((ref) {
       events == null) {
     return null;
   }
+  // The app's own categories are named in the user's language.
+  final texts = lookupTexts(Locale(profile.language));
   return Ledger(
     base: profile.baseCurrency,
     wallets: wallets,
-    categories: categories,
+    categories: [
+      for (final category in categories)
+        category.isBuiltIn
+            ? category.withName(_builtInName(texts, category.id))
+            : category,
+    ],
     people: people,
     entries: entries,
     schedules: schedules,
     events: events,
   );
 });
+
+String _builtInName(Texts texts, String id) => switch (id) {
+  BuiltInCategory.transferFees => texts.transferFees,
+  _ => BuiltInCategory.names[id]!,
+};
 
 extension<T> on AsyncValue<T> {
   /// The value, or null while loading. An error is thrown, not hidden.
@@ -131,19 +146,24 @@ final class Ledger {
 
   /// The place of each top-level expense category in the chart colours. It
   /// follows spending over all time, so a category has one colour everywhere.
-  late final categoryPlaces = () {
-    final amounts =
-        spendingByCategory(
-          entries,
-          tree,
-          base,
-          topLevelOnly: true,
-        ).entries.where((amount) => amount.key != null).toList()..sort((a, b) {
-          final bySize = b.value.compareTo(a.value);
-          return bySize != 0 ? bySize : a.key!.compareTo(b.key!);
-        });
-    return {for (final (place, amount) in amounts.indexed) amount.key!: place};
-  }();
+  late final categoryPlaces = _places(
+    spendingByCategory(entries, tree, base, topLevelOnly: true),
+  );
+
+  /// The same for income categories.
+  late final incomePlaces = _places(
+    incomeByCategory(entries, tree, base, topLevelOnly: true),
+  );
+
+  static Map<String, int> _places(Map<String?, Money> amounts) {
+    final sorted =
+        amounts.entries.where((amount) => amount.key != null).toList()
+          ..sort((a, b) {
+            final bySize = b.value.compareTo(a.value);
+            return bySize != 0 ? bySize : a.key!.compareTo(b.key!);
+          });
+    return {for (final (place, amount) in sorted.indexed) amount.key!: place};
+  }
 
   List<Wallet> get activeWallets => [
     for (final wallet in wallets)
@@ -178,16 +198,22 @@ final class Ledger {
   }
 
   /// The categories to choose from under [parentId], or at the top if null.
-  List<Category> categoriesFor(CategoryType type, {String? parentId}) =>
-      _mostUsedFirst(
-        categories.where(
-          (category) =>
-              !category.isArchived &&
-              category.type == type &&
-              category.parentId == parentId,
-        ),
-        (category) => category.id,
-      );
+  /// The app's own are for finding entries, not for choosing: they are only
+  /// listed if [withBuiltIn].
+  List<Category> categoriesFor(
+    CategoryType type, {
+    String? parentId,
+    bool withBuiltIn = false,
+  }) => _mostUsedFirst(
+    categories.where(
+      (category) =>
+          !category.isArchived &&
+          (withBuiltIn || !category.isBuiltIn) &&
+          category.type == type &&
+          category.parentId == parentId,
+    ),
+    (category) => category.id,
+  );
 
   late final activePeople = _mostUsedFirst(
     people.where((person) => !person.isArchived),

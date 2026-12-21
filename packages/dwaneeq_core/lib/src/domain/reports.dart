@@ -117,6 +117,27 @@ Map<String?, Money> spendingByCategory(
   return result;
 }
 
+/// Income by category id, in the same way as [spendingByCategory]. Debts
+/// forgiven to the user have no category, and are not here.
+Map<String?, Money> incomeByCategory(
+  Iterable<Entry> entries,
+  CategoryTree categories,
+  Currency baseCurrency, {
+  bool topLevelOnly = false,
+}) {
+  final result = <String?, Money>{};
+  for (final entry in entries) {
+    if (entry.kind.categoryType != CategoryType.income) continue;
+    final category = topLevelOnly
+        ? categories.topLevel(entry.categoryId)
+        : categories.resolve(entry.categoryId);
+    result[category?.id] =
+        (result[category?.id] ?? Money.zero(baseCurrency)) +
+        incomeOf(entry, baseCurrency);
+  }
+  return result;
+}
+
 /// Spending for each person, by person id.
 Map<String, Money> spendingByPerson(
   Iterable<Entry> entries,

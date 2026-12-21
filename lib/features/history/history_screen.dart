@@ -205,13 +205,23 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   Widget _filters(Ledger ledger, HistoryFilter filter) {
     final texts = context.texts;
+    final types = filter.kind.categoryTypes;
     final categories = [
-      for (final type in CategoryType.values) ...ledger.categoriesFor(type),
+      for (final type in CategoryType.values)
+        if (types.contains(type))
+          ...ledger.categoriesFor(type, withBuiltIn: true),
     ];
+    // A subcategory is chosen in its own menu, under its top-level category.
+    final chosen = filter.categoryId == HistoryFilter.unsorted
+        ? null
+        : ledger.tree.resolve(filter.categoryId);
+    final top = ledger.tree.topLevel(chosen?.id);
+    final subcategories = top == null
+        ? const <Category>[]
+        : ledger.categoriesFor(top.type, parentId: top.id);
+    // A hidden category that another screen asked for.
     final isListed =
-        filter.categoryId == null ||
-        filter.categoryId == HistoryFilter.unsorted ||
-        categories.any((category) => category.id == filter.categoryId);
+        top == null || categories.any((category) => category.id == top.id);
     final currencies = {for (final w in ledger.wallets) w.currency};
     String orAll(String? name) => name ?? texts.filterAll;
     return Column(
@@ -245,23 +255,39 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 KindFilter.correction => texts.correction,
               },
               value: filter.kind,
-              onChanged: (kind) => _show(filter.copyWith(kind: kind)),
+              onChanged: (kind) => _show(filter.withKind(kind, ledger)),
             ),
-            OptionMenu<String?>(
-              label: texts.category,
-              items: [
-                null,
-                for (final category in categories) category.id,
-                HistoryFilter.unsorted,
-                // A hidden one or a subcategory that another screen asked for.
-                if (!isListed) filter.categoryId,
-              ],
-              labelOf: (id) => id == HistoryFilter.unsorted
-                  ? texts.unsorted
-                  : orAll(ledger.categoryName(id)),
-              value: filter.categoryId,
-              onChanged: (id) => _show(filter.copyWith(categoryId: () => id)),
-            ),
+            if (types.isNotEmpty)
+              OptionMenu<String?>(
+                label: texts.category,
+                items: [
+                  null,
+                  for (final category in categories) category.id,
+                  HistoryFilter.unsorted,
+                  if (!isListed) top.id,
+                ],
+                labelOf: (id) => id == HistoryFilter.unsorted
+                    ? texts.unsorted
+                    : orAll(ledger.categoryName(id)),
+                value: filter.categoryId == HistoryFilter.unsorted
+                    ? HistoryFilter.unsorted
+                    : top?.id,
+                onChanged: (id) => _show(filter.copyWith(categoryId: () => id)),
+              ),
+            if (subcategories.isNotEmpty)
+              OptionMenu<String?>(
+                label: texts.subcategory,
+                items: [
+                  null,
+                  for (final category in subcategories) category.id,
+                ],
+                labelOf: (id) => id == null
+                    ? texts.filterAll
+                    : ledger.tree.resolve(id)!.name,
+                value: chosen?.parentId == null ? null : chosen!.id,
+                onChanged: (id) =>
+                    _show(filter.copyWith(categoryId: () => id ?? top!.id)),
+              ),
             OptionMenu<String?>(
               label: texts.wallet,
               items: [null, for (final wallet in ledger.wallets) wallet.id],

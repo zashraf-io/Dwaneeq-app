@@ -14,7 +14,7 @@ import '../entry/entry_tile.dart';
 import '../person/person_page.dart';
 import '../schedule/due_panel.dart';
 import '../settings/about_panel.dart';
-import '../stats/spending_panel.dart';
+import '../stats/breakdown_panel.dart';
 import '../wallet/wallet_dialogs.dart';
 import '../wallet/wallet_sheet.dart';
 
@@ -124,7 +124,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
             ],
           ),
-        SpendingPanel(report: month, title: texts.monthCategories),
+        BreakdownPanel(report: month, title: texts.monthCategories),
         Panel(
           title: texts.recent,
           children: [

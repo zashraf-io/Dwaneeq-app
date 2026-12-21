@@ -224,6 +224,7 @@ final class SignedInServer implements SyncServer {
     this._project,
     this._session, {
     required this.onRenewed,
+    this.reload,
     DateTime Function() now = DateTime.now,
   }) : _now = now;
 
@@ -232,6 +233,11 @@ final class SignedInServer implements SyncServer {
 
   /// Must store the session: the previous one no longer works.
   final Future<void> Function(Session session) onRenewed;
+
+  /// Reads the session that is stored. Another part of the app, such as a
+  /// background job, may have renewed it since. Renewing again with the old key
+  /// would then fail and sign the user out.
+  final Future<Session?> Function()? reload;
 
   Session _session;
   Session get session => _session;
@@ -253,9 +259,28 @@ final class SignedInServer implements SyncServer {
     }
   }
 
+  /// Takes the stored session if it is another one of the same user. Returns
+  /// whether that session can be used now, without renewing.
+  Future<bool> _adoptStored() async {
+    Session? stored;
+    try {
+      stored = await reload?.call();
+    } catch (_) {
+      return false; // Unreadable. Renewing is then the best that can be done.
+    }
+    if (stored == null ||
+        stored.userId != _session.userId ||
+        stored.refreshToken == _session.refreshToken) {
+      return false;
+    }
+    _session = stored;
+    return stored.expiresAt.isAfter(_now().add(const Duration(minutes: 1)));
+  }
+
   /// Two calls at once share one renewal.
   Future<void> _renew() => _renewing ??= () async {
     try {
+      if (await _adoptStored()) return;
       _session = await _project.refresh(_session);
       await onRenewed(_session);
     } finally {

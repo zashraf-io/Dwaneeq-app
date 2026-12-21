@@ -15,7 +15,8 @@ export 'src/actions/shortcut_actions.dart';
 export 'src/actions/wallet_actions.dart';
 export 'src/data/backup_file.dart' show BackupFault, BackupUnreadable;
 export 'src/data/database.dart' show LocalDatabase;
-export 'src/data/open.dart' show DatabaseTooNew, openLocalDatabase;
+export 'src/data/open.dart'
+    show DatabaseNeedsUpgrade, DatabaseTooNew, openLocalDatabase;
 export 'src/data/reader.dart' show LatestRates, Query, Reader;
 export 'src/domain/balances.dart';
 export 'src/domain/calendar_date.dart';

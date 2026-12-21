@@ -370,7 +370,13 @@ final class NoteReader {
     if (named != null && categories.resolve(learnedId)?.parentId != named.id) {
       return (id: named.id, uses: null);
     }
-    return learnedId == null ? null : (id: learnedId, uses: learned!.uses);
+    if (learnedId != null) return (id: learnedId, uses: learned!.uses);
+    // Nothing else fits a line that is about a fee. This leaves out the word
+    // for "expenses", which is too common.
+    if (kind == EntryKind.expense && words.any(_transferFeeWords.contains)) {
+      return (id: BuiltInCategory.transferFees, uses: null);
+    }
+    return null;
   }
 
   late final _categoryPatterns = [
@@ -535,6 +541,8 @@ const _maybeIncomeWords = {
   'مرتب', 'راتب', 'قبضت', 'استلمت', 'جالي', 'جاني', 'ارباح', //
   'salary', 'received', 'earned',
 };
+
+const _transferFeeWords = {'رسوم', 'عموله', 'fee', 'fees', 'commission'};
 
 const _feeWords = {'رسوم', 'عموله', 'مصاريف', 'fee', 'fees', 'commission'};
 

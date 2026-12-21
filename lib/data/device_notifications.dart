@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../ui/look.dart';
 import 'reminders.dart';
 
 /// Notifications of an Android phone.
@@ -53,10 +54,13 @@ final class DeviceNotifications implements Notifications {
       await _plugin.cancel(id: id);
     }
     for (final (id, reminder) in reminders.take(_mostPlanned).indexed) {
+      // Folded, the notification is one short line with everything in it.
+      // Opened, each fact has its own line.
+      final lines = reminder.text.split('\n');
       await _plugin.zonedSchedule(
         id: id,
         title: reminder.title,
-        body: reminder.text,
+        body: lines.join(' · '),
         scheduledDate: tz.TZDateTime.from(reminder.at, tz.UTC),
         // A few minutes late is fine, and needs no special permission.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -64,7 +68,12 @@ final class DeviceNotifications implements Notifications {
           android: AndroidNotificationDetails(
             'reminder',
             reminder.title,
-            styleInformation: BigTextStyleInformation(reminder.text),
+            category: AndroidNotificationCategory.reminder,
+            color: Look.gold,
+            showWhen: false,
+            styleInformation: lines.length > 1
+                ? InboxStyleInformation(lines, contentTitle: reminder.title)
+                : BigTextStyleInformation(reminder.text),
           ),
         ),
       );

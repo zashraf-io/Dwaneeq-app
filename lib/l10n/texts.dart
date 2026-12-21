@@ -883,6 +883,48 @@ abstract class Texts {
   /// **'Where the money went'**
   String get monthCategories;
 
+  /// No description provided for @rangeSpendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the money went'**
+  String get rangeSpendingTitle;
+
+  /// No description provided for @rangeIncomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the income came from'**
+  String get rangeIncomeTitle;
+
+  /// No description provided for @noIncomeYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No income in these dates'**
+  String get noIncomeYet;
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get lastMonth;
+
+  /// No description provided for @thisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get thisYear;
+
+  /// No description provided for @otherDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Other dates'**
+  String get otherDates;
+
+  /// No description provided for @showSubcategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Show subcategories'**
+  String get showSubcategories;
+
   /// No description provided for @noSpendingYet.
   ///
   /// In en, this message translates to:
@@ -1176,6 +1218,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'These two cannot be merged'**
   String get problemMerge;
+
+  /// No description provided for @problemBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The app made this category, so it cannot be changed.'**
+  String get problemBuiltIn;
+
+  /// No description provided for @transferFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer fees'**
+  String get transferFees;
 
   /// No description provided for @problemDefaultWallet.
   ///

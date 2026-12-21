@@ -255,6 +255,21 @@ void main() {
       expect(one('20ج شيء آخر').categoryId, isNull);
     });
 
+    test('is transfer fees for a line about a fee, if nothing else fits', () {
+      for (final text in ['5 رسوم تحويل', '5 عمولة', '5 bank fee']) {
+        expect(
+          one(text).categoryId,
+          BuiltInCategory.transferFees,
+          reason: text,
+        );
+      }
+      // A named category wins. So does money that is not spent.
+      expect(one('5 عمولة قهوة').categoryId, 'coffee');
+      expect(one('100 دخل fee').categoryId, isNull);
+      // "Expenses" is too common to mean a fee.
+      expect(one('20 مصاريف').categoryId, isNull);
+    });
+
     test('is learned from three equal choices', () {
       List<Entry> times(int count, [String category = 'transport']) => [
         for (var i = 0; i < count; i++) noted('أوبر', '50', category: category),

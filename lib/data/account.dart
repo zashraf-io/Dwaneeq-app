@@ -69,7 +69,9 @@ final class AccountKeeper extends ChangeNotifier {
     return keeper;
   }
 
-  static const _sessionName = 'session';
+  /// Where the signed-in session is kept in the [Vault]. A background job
+  /// reads it from there too.
+  static const sessionName = 'session';
 
   final Directory _folder;
   final Vault _vault;
@@ -136,7 +138,7 @@ final class AccountKeeper extends ChangeNotifier {
   Future<Session?> _savedSession() async {
     if (_account == null) return null;
     try {
-      final text = await _vault.read(_sessionName);
+      final text = await _vault.read(sessionName);
       final session = text == null ? null : Session.decode(text);
       return session?.userId == _account!.userId ? session : null;
     } catch (_) {
@@ -155,7 +157,7 @@ final class AccountKeeper extends ChangeNotifier {
   Future<void> _onRenewed(Session session) async {
     if (session.userId != _account?.userId) return;
     _session = session;
-    await _vault.write(_sessionName, session.encode());
+    await _vault.write(sessionName, session.encode());
   }
 
   /// Checks a new session. Nothing on this device changes yet.
@@ -184,7 +186,7 @@ final class AccountKeeper extends ChangeNotifier {
     if (!isSame && plan.hasDataThere) {
       await _prepare(session, plan, combine: combine);
     }
-    await _vault.write(_sessionName, session.encode());
+    await _vault.write(sessionName, session.encode());
     if (!isSame) {
       _writeAccount((userId: session.userId, email: session.email));
     }
@@ -237,7 +239,7 @@ final class AccountKeeper extends ChangeNotifier {
   Future<void> _leave() async {
     final userId = _account!.userId;
     _accountFile.deleteSync();
-    await _vault.delete(_sessionName);
+    await _vault.delete(sessionName);
     await _reopen(remove: _fileOf(userId));
   }
 

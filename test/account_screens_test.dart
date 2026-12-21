@@ -73,6 +73,9 @@ void main() {
     expect(find.text('owner@example.com'), findsOneWidget);
     expect(find.text('Not yet'), findsNothing);
 
+    // The app's own category was sent after signing in. Let that end.
+    await settle();
+    await settle();
     server.isOffline = true;
     await tap('Sync now');
     expect(find.textContaining('No connection to the server'), findsOneWidget);

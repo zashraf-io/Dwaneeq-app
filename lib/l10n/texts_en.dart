@@ -422,6 +422,27 @@ class TextsEn extends Texts {
   String get monthCategories => 'Where the money went';
 
   @override
+  String get rangeSpendingTitle => 'Where the money went';
+
+  @override
+  String get rangeIncomeTitle => 'Where the income came from';
+
+  @override
+  String get noIncomeYet => 'No income in these dates';
+
+  @override
+  String get lastMonth => 'Last month';
+
+  @override
+  String get thisYear => 'This year';
+
+  @override
+  String get otherDates => 'Other dates';
+
+  @override
+  String get showSubcategories => 'Show subcategories';
+
+  @override
   String get noSpendingYet => 'No expenses yet';
 
   @override
@@ -590,6 +611,13 @@ class TextsEn extends Texts {
 
   @override
   String get problemMerge => 'These two cannot be merged';
+
+  @override
+  String get problemBuiltIn =>
+      'The app made this category, so it cannot be changed.';
+
+  @override
+  String get transferFees => 'Transfer fees';
 
   @override
   String get problemDefaultWallet => 'Make another wallet the default first';

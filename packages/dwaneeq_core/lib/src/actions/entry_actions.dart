@@ -11,6 +11,7 @@ import '../domain/money.dart';
 import '../domain/reports.dart';
 import '../domain/schedules.dart';
 import '../domain/validation.dart';
+import 'category_actions.dart';
 import 'context.dart';
 import 'problems.dart';
 import 'rate_actions.dart';
@@ -344,6 +345,9 @@ final class EntryActions {
     final wallets = {
       for (final wallet in await _context.read.wallets.get()) wallet.id: wallet,
     };
+    if (inputs.any((input) => BuiltInCategory.contains(input.categoryId))) {
+      await insertBuiltIn(_context, change);
+    }
     final allCategories = await _context.read.categories.get();
     final categories = {for (final c in allCategories) c.id: c};
     final tree = CategoryTree(allCategories);

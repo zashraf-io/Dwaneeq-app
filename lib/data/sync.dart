@@ -6,11 +6,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'account.dart';
+import 'background_sync.dart';
 
 typedef SyncWork = ({bool isRunning, ServerException? problem});
 
-/// Runs sync without being asked: soon after a save, every few minutes while
-/// the app is open, and again after a failure.
+/// Runs sync without being asked: right after a save, every minute while the
+/// app is open, and again after a failure. When the app goes to the background
+/// with changes that were not sent, or the server cannot be reached, the phone
+/// is asked to sync as soon as it is online, even with the app closed.
 final syncProvider = NotifierProvider<Sync, SyncWork>(Sync.new);
 
 final syncStatusProvider = StreamProvider<SyncStatus?>((ref) {
@@ -19,10 +22,13 @@ final syncStatusProvider = StreamProvider<SyncStatus?>((ref) {
 });
 
 class Sync extends Notifier<SyncWork> {
-  static const _afterSave = Duration(seconds: 3);
-  static const _whileOpen = Duration(minutes: 5);
+  // Short, so that a change is on the server before the user leaves the
+  // Wi-Fi. Saves that come together still go in one push.
+  static const _afterSave = Duration(seconds: 1);
+  // Another device's changes show up this soon in an open app.
+  static const _whileOpen = Duration(minutes: 1);
   static const _firstRetry = Duration(seconds: 15);
-  static const _lastRetry = Duration(minutes: 10);
+  static const _lastRetry = Duration(minutes: 1);
 
   SyncEngine? _engine;
   Timer? _next;
@@ -42,12 +48,33 @@ class Sync extends Notifier<SyncWork> {
         final state = WidgetsBinding.instance.lifecycleState;
         if (state == null || state != AppLifecycleState.paused) run();
       });
+      // Leaving the app is the moment to hand unsent changes to the phone.
+      final lifecycle = AppLifecycleListener(
+        onHide: _syncInBackgroundIfWaiting,
+        onPause: _syncInBackgroundIfWaiting,
+      );
       ref.onDispose(() {
         regular.cancel();
+        lifecycle.dispose();
         _next?.cancel();
       });
     }
     return (isRunning: false, problem: null);
+  }
+
+  void _syncInBackgroundIfWaiting() {
+    final waiting = ref.read(syncStatusProvider).value?.waiting ?? 0;
+    if (waiting > 0) _syncInBackground();
+  }
+
+  void _syncInBackground() {
+    final background = ref.read(backgroundSyncProvider);
+    // Failing to plan it must not stop the app.
+    unawaited(
+      background?.syncWhenOnline().catchError(
+        (Object error) => debugPrint('Background sync was not planned: $error'),
+      ),
+    );
   }
 
   void _runIn(Duration delay) {
@@ -74,6 +101,7 @@ class Sync extends Notifier<SyncWork> {
     if (!ref.mounted) return;
     state = (isRunning: false, problem: problem);
     if (problem?.problem == ServerProblem.unreachable) {
+      _syncInBackground();
       _runIn(_retry);
       _retry = Duration(
         seconds: min(_retry.inSeconds * 2, _lastRetry.inSeconds),
