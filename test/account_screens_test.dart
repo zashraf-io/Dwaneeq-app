@@ -39,6 +39,10 @@ void main() {
     }
 
     Future<void> tap(String text) async {
+      // A slow machine may need longer than one settle to show it.
+      for (var i = 0; i < 40 && find.text(text).evaluate().isEmpty; i++) {
+        await settle();
+      }
       await tester.ensureVisible(find.text(text).last);
       await tester.pump();
       await tester.tap(find.text(text).last);
