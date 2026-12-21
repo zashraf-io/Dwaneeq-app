@@ -79,6 +79,7 @@ Dwaneeq is built for exactly that:
   - Each line becomes a card with its amount, kind, category, wallet and date. You fix anything that is wrong, then save them all together, or nothing.
   - It reads Arabic and English, Arabic and Western digits, and currency words and symbols.
   - Paste several days of old notes at once, or import them only for reports without touching wallet balances.
+  - A line that mentions a fee or commission (`رسوم`, `عمولة`, `fee`, `commission`) goes to the built-in **Transfer fees** category when nothing else fits.
 - **Learning from you.** The app suggests the category, person and wallet you usually choose for the same words, and tells you why. It only fills a field when you have chosen the same thing often enough.
 - **An Android home-screen widget** with your first four shortcuts and a button for a new transaction.
 
@@ -92,7 +93,7 @@ Dwaneeq is built for exactly that:
 ### Wallets and transactions
 - **Wallets** for cash, cards, bank accounts and online wallets, each in one currency, with an opening balance. The app never asks for card numbers.
 - **Kinds of transaction:** expense, income, transfer, debt and refund.
-- **Transfers with a fee:** withdrawing 200 with a fee of 5 records both, as one transaction.
+- **Transfers with a fee:** withdrawing 200 with a fee of 5 records both, as one transaction. The fee is put in the built-in **Transfer fees** category.
 - **Shared payments:** pay for a group, and only your share counts as your spending. The rest becomes what others owe you.
 - **Refunds** lower that category's spending instead of counting as income. They can be linked to the original purchase.
 - **Correct balance:** type a wallet's real balance, and the app records the difference.
@@ -110,6 +111,7 @@ Dwaneeq is built for exactly that:
 - Two levels, category and subcategory, for expenses or for income.
 - **Rename, archive, merge** or delete categories. Merged ones keep working on devices that were offline.
 - Transactions without a category wait in a **To sort** list, which you can sort many at a time.
+- **Transfer fees** is a built-in category. It is made for you, in your language, and it is not offered when you add a transaction. You find it in History and Stats, and you cannot rename, merge or delete it. The first time it is made, old fees without a category are moved into it, once.
 
 ### Currencies
 - **EGP, USD, SAR, AED, EUR, GBP and KWD.** You choose your main currency at setup.
@@ -134,12 +136,15 @@ Dwaneeq is built for exactly that:
 - Due items wait on Home and on the Add screen: **confirm** the real amount, **postpone** or **skip**.
 - Optional automatic saving for fixed amounts.
 - **A calendar** of what is due.
-- **An evening reminder** at the time you choose, with what is missing and what is due. It shows no amounts, because others can see a locked phone.
+- **An evening reminder** at the time you choose, with what is missing and what is due. It shows no amounts, because others can see a locked phone. Folded, it is one short line. Opened, it shows one fact per line.
 
 ### History and reports
-- **History** by day, with search and filters by type, category, wallet, currency and dates.
+- **History** by day, with search and filters by type, category, **subcategory**, wallet, currency and dates. The category list shows only what fits the type you chose: income categories for Income, expense categories for Expense.
 - Edit any transaction, or select several to delete or to change their category, person or wallet at once.
-- **Stats:** totals, income and spending by month, and each month by category and by person. A category opens its transactions in History.
+- **Stats:** totals, and income and spending by month. Tap a month, or choose **This month**, **Last month**, **This year** or your own **From** and **To** dates. The tiles and the pie below follow those dates.
+  - **The pie** shows where the money went, or where the income came from. A category opens its transactions in History.
+  - **Show subcategories** splits each category into shades of its own colour, so Transport in red has its subcategories in lighter and darker reds.
+  - Spending per person is listed for the same dates.
 - **More reports:**
   - foreign income in its own currency;
   - your conversion rates against the market;
@@ -154,6 +159,8 @@ Dwaneeq is built for exactly that:
 - **A full backup file** to save and restore at any time. Restoring shows a preview first, then writes everything or nothing. It also moves data to another account without making copies twice.
 - **CSV export** for spreadsheets, which opens with correct Arabic text in Excel.
 - **Sync** between your phone and computer with a Google account, for invited users.
+  - A saved change is sent after about a second, and an open app checks for news every minute.
+  - **On Android, sync also runs in the background.** Changes made offline are sent when the phone is back online, even with the app closed or the phone locked. Android decides the exact time, usually within about 15 minutes.
 - **Delete your account** and its data from the server at any time.
 
 ### Comfort and safety
@@ -192,6 +199,8 @@ Every download is checked against the release's `SHA256SUMS` file before it is i
   - the Dwaneeq server, if you sign in;
   - a public exchange-rate service, which receives only a date;
   - GitHub, to check for a new version.
+
+Background sync on Android talks to the Dwaneeq server only, and only if you are signed in.
 - **You stay in control.** You can save a copy of everything, or delete your account, at any time.
 
 ## Built with
@@ -227,6 +236,8 @@ flutter run
 ```
 
 The app works fully offline without signing in. Syncing works only for people invited to the Dwaneeq server. To sync through a server of your own, see the server sections of [docs/SPEC.md](docs/SPEC.md).
+
+The Android build uses **Gradle 9.5.0** with **Android Gradle Plugin 8.13.2**. Do not move to a newer Gradle yet: plugin versions 8.x do not work with Gradle 9.6 or newer, and plugin version 9 needs a newer Flutter than 3.38.4.
 
 ## Licence
 
